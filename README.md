@@ -15,4 +15,4 @@
 
 ## Ссылка на игру
 
-(https://alexeyptsk.github.io/game-world-culture/game/)
+https://alexeyptsk.github.io/game-world-culture/game/
