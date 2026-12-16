@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мировая культура — бэклог, WBS и доска</title>
+<meta name="description" content="Бэклог, WBS и доска проекта «Мировая культура».">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#252420;--mute:#716f68;--hair:#e6e3dc;--line:#d7d4ca;--paper:#fffefa;--cream:#f6f4ee;--accent:#80362e;--wine:#6a2b24;--gutter:clamp(20px,4vw,86px);font:100%/1.45 'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body>header,main{width:min(100%,1960px);margin-inline:auto;padding-inline:var(--gutter)}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button{border:0;background:none;text-align:inherit;padding:0}
+button:disabled{opacity:.55;cursor:default}
+input,select,textarea{border:1px solid var(--line);border-radius:5px;background:var(--paper);padding:9px 11px}
+input[type=search]::-webkit-search-cancel-button{appearance:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+[hidden]{display:none!important}
+svg{display:block;width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.flex,.controls,.viewtabs,.tab,.saver,.btn,.tool,.heading,.group button,.lane h2,.cardmeta,.actionbar{display:flex;align-items:center}
+header{height:80px;flex:none;justify-content:space-between;position:relative}
+header:after{content:'';position:absolute;inset:auto var(--gutter) 0;height:1px;background:var(--hair)}
+h1{font:600 1.75rem/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.036em}
+.saver{gap:18px;position:relative}
+#saved:empty{display:none}
+#saved{font-size:.8125rem;color:var(--mute)}
+#saved.warn,.danger{color:var(--accent)}
+.tool{width:36px;height:36px;justify-content:center;border-radius:5px}
+.tool:hover,.tool[aria-expanded=true],.plain:hover{background:#eeebe4}
+#more svg{width:22px;height:22px}
+.menu{position:absolute;z-index:10;right:0;top:calc(100% + 6px);width:min(218px,90vw);border:1px solid var(--hair);padding:6px;border-radius:8px;background:var(--paper);box-shadow:0 6px 26px #22160416}
+.menu button{padding:10px 12px;width:100%;font-size:.93rem;display:flex;align-items:center;gap:12px;border-radius:4px}
+.menu button:hover{background:var(--cream)}
+main{display:flex;flex:1;flex-direction:column;min-height:0}
+.heading{justify-content:space-between;gap:18px;padding:34px 0 25px;flex:none}
+.viewtabs{gap:24px}
+.tab{gap:9px;font:400 clamp(1.7rem,2.4vw,2.35rem)/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.036em;color:#89857e}
+.tab[aria-pressed=true]{color:var(--ink)}
+.tab:hover{color:var(--accent)}
+#count{font-size:.95rem;line-height:1.55;font-weight:500;letter-spacing:.005em;color:var(--mute);padding-left:22px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.controls{gap:18px;font-size:.91rem}
+.search,.pick{position:relative;display:flex;align-items:center}
+.search{width:clamp(145px,16vw,270px);border-bottom:1px solid var(--line);color:var(--mute);gap:9px}
+.search:focus-within{border-color:var(--accent)}
+.search input{padding:8px 0;background:none;width:100%;box-shadow:none;border:0;color:var(--ink);font-size:.93rem}
+.search input::placeholder{color:var(--mute)}
+.search button{flex:none;width:24px;height:30px}
+.pick select{appearance:none;padding:9px 30px 9px 10px;width:100%;text-overflow:ellipsis}
+.pick svg{pointer-events:none;position:absolute;right:11px;width:15px;height:15px}
+.controls .pick{max-width:205px}
+.controls .pick select{border:0;padding:9px 24px 9px 3px;box-shadow:none;background:none;field-sizing:content;max-width:100%}
+.controls .pick select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.controls .pick svg{right:1px}
+.btn{justify-content:center;border-radius:5px;font-weight:500;line-height:22px;padding:9px 16px;gap:8px;font-size:.92rem;white-space:nowrap}
+.primary{color:#fffdf9;background:var(--accent)}
+.primary:hover{background:var(--wine)}
+.primary svg{stroke-width:1.8}
+#viewport{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#d1cec6 transparent;border-top:1px solid var(--line);overscroll-behavior:contain}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left}
+col:nth-child(1){width:7%}col:nth-child(2){width:42%}col:nth-child(3){width:12.5%}col:nth-child(4){width:12.5%}col:nth-child(5){width:12.5%}col:nth-child(6),col:nth-child(7){width:6.75%}
+thead{position:sticky;top:0;z-index:2}
+thead th{font-weight:500;font-size:.89rem;line-height:1.3;background:var(--paper);color:#615e57;border-bottom:1px solid var(--line);padding:14px 13px;text-align:left}
+tbody td{border-bottom:1px solid var(--hair);padding:0;overflow-wrap:anywhere;position:relative;vertical-align:middle}
+td+td,thead th+th{border-left:1px solid #eeece6}
+tr.task:hover{background:#faf9f5}
+.num{text-align:right}
+.group th{background:#f4f2eb;padding:0;border-bottom:1px solid var(--hair)}
+.group button{padding:10px 13px;gap:10px;font-weight:600;line-height:1.4;font-size:.935rem;max-width:100%;color:#413e37}
+.group button:hover{color:var(--accent)}
+.group svg{color:var(--accent);width:15px;height:15px;stroke-width:2}
+.group [aria-expanded=false] svg{transform:rotate(-90deg)}
+.group small,.lane small{font-size:.82rem;color:var(--mute);font-weight:400}
+.group span{overflow-wrap:anywhere}
+.work{display:block;width:100%;padding:13px 15px;line-height:1.45;font-size:1rem;overflow-wrap:anywhere}
+.work:hover{color:var(--accent)}
+.work:focus-visible,.group button:focus-visible,.card:focus-visible,.cell:focus-visible{outline-offset:-2px}
+.cell{display:block;width:100%;text-align:inherit;padding:12px 11px;font-size:.94rem;min-height:46px;cursor:text;overflow-wrap:anywhere}
+td:not(:nth-child(2)):hover{background:#f1eee7}
+td:has(.cell:empty) .cell,td:has(.choice) .cell{position:absolute;inset:0;height:100%;min-height:0}
+td:has(.choice) .cell{cursor:pointer}
+td:has(.choice) .cell:empty:hover:after{content:"";display:block;width:6px;height:6px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 6px 4px auto}
+.inline-editor{width:100%;border:0;position:absolute;inset:0;border-radius:0;height:100%;background:#fff;font-size:.95rem;text-align:inherit;padding:8px;z-index:1}
+.inline-editor:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.stat{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:.9rem}
+.stat:before,.lane h2:before{content:'';display:block;width:8px;height:8px;border-radius:50%;background:var(--dot,#b9b6ad);flex:none}
+[data-status="План"]{--dot:#858fa6}
+[data-status="В работе"]{--dot:#c58d3f}
+[data-status="Готово"]{--dot:#55816b}
+#board{height:100%;display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:18px;min-width:980px}
+.lane{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.lane h2{flex:none;gap:9px;font-size:1rem;font-weight:600;padding:18px 4px 14px}
+.lane small{margin-left:auto;font-size:.88rem}
+.stack{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding:8px 8px 32px;background:var(--cream);border-radius:7px 7px 0 0;scrollbar-color:#d5d1c7 transparent}
+.lane.over .stack{background:#f3e7df;box-shadow:inset 0 0 0 1px #b58b79}
+.card{display:block;width:100%;background:var(--paper);border:1px solid #dfdbd1;border-radius:5px;padding:15px 16px;line-height:1.4;overflow-wrap:anywhere;cursor:grab;margin-bottom:8px}
+.card:hover{border-color:#b39687}
+.card.dragging{opacity:.45}
+.cardmeta{gap:8px;justify-content:space-between;font-size:.825rem;color:var(--mute);margin-bottom:7px}
+.cardmeta b{font-weight:500;color:var(--accent)}
+.cardinfo{display:block;font-size:.875rem;margin-top:11px;color:var(--mute)}
+.emptylane{text-align:center;font-size:.9rem;color:var(--mute);padding:26px 8px}
+.empty{text-align:center;margin:15vh auto}
+.empty h2{font:normal 1.55rem Georgia,serif;margin-bottom:14px}
+.link{color:var(--accent);text-decoration:underline;text-underline-offset:4px;font-size:.94rem}
+dialog{color:var(--ink);background:var(--paper);margin:auto;border:1px solid var(--line);padding:0;border-radius:10px;width:min(630px,94vw);max-height:92dvh;box-shadow:0 18px 80px #23190918}
+dialog::backdrop{background:#28231e50}
+#form{padding:26px 30px}
+#form .flex{justify-content:space-between;margin-bottom:19px}
+#form h2{font:400 1.75rem/1.2 Georgia,serif;letter-spacing:-.03em}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fields label{color:#625e56;display:flex;flex-direction:column;gap:6px;font-size:.89rem;min-width:0}
+.fields input,.fields textarea,.fields select{font-size:1rem;color:var(--ink);width:100%;background:#fff}
+.full{grid-column:1/-1}
+textarea{resize:vertical;min-height:100px}
+.actionbar{gap:7px;margin-top:25px;flex-wrap:wrap}
+.danger{margin-right:auto;font-size:.9rem}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:11;background:var(--ink);color:#fff;padding:12px 19px;font-size:.93rem;border-radius:6px;max-width:95vw;width:max-content;text-align:center}
+#toast button{margin-left:15px;text-decoration:underline;text-underline-offset:3px}
+#mobile{display:none}
+@media(min-width:1650px){col:nth-child(2){width:38%}col:nth-child(3){width:16.5%}}
+@media(max-width:1180px){
+:root{--gutter:24px}
+.heading{gap:16px}.controls{gap:12px}.controls .pick{max-width:173px}
+.viewtabs{gap:17px}#count{padding-left:16px;font-size:.9rem}
+thead th{padding:12px 8px}.work{padding:12px}.cell{padding:10px 7px}
+col:nth-child(2){width:37%}col:nth-child(3){width:13%}col:nth-child(4),col:nth-child(5){width:13.5%}col:nth-child(6),col:nth-child(7){width:7.75%}
+}
+@media(max-width:940px){
+:root{--gutter:18px}
+header{height:68px}.heading{flex-wrap:wrap;gap:14px;padding:21px 0 16px}
+.controls{width:100%;gap:16px}.search{flex:1;width:auto;min-width:0}.controls .pick{max-width:34%}
+#viewport:has(#board:not([hidden])){scroll-snap-type:x proximity}
+#board{gap:10px;grid-template-columns:repeat(4,minmax(250px,1fr));min-width:1030px}.lane{scroll-snap-align:start}
+}
+@media(max-width:820px){
+#table{display:none}
+#mobile{display:block}
+.mobile-row{display:flex;width:100%;flex-direction:column;gap:7px;padding:14px 7px;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}
+.mobile-row small{color:var(--mute);font-size:.88rem}
+#mobile .group{background:var(--cream);border-bottom:1px solid var(--hair)}
+#mobile .group button{padding:10px 8px}
+.tab{font-size:1.85rem}
+}
+@media(max-width:610px){
+:root{--gutter:15px}
+header{height:63px}h1{font-size:1.55rem}
+#saved{display:none}
+.heading{position:relative;gap:12px}.controls{gap:10px}
+.controls .pick{max-width:46%}#add{position:absolute;top:20px;right:0;padding:7px 11px}
+#board{grid-template-columns:repeat(4,minmax(min(79vw,348px),1fr));min-width:min(calc(316vw + 30px),1422px)}
+#form{padding:18px}.fields{gap:13px}.actionbar .btn{padding:8px 11px}
+}
+@media(max-width:400px){#add span{display:none}.actionbar .btn{padding:8px}.fields label{font-size:.875rem}}
+@media(max-width:500px){
+ .viewtabs{gap:13px}#count{font-size:.88rem;padding-left:13px}
+ #add span{display:none}.tab{font-size:1.72rem}
+}
+@media(max-width:365px){.viewtabs{gap:9px}#count{padding-left:9px}.tab{font-size:1.52rem}#add{padding:6px 8px;top:17px}}
+@media(prefers-reduced-motion:no-preference){.btn,.tab,.cell,.card{transition:background .12s,border-color .12s,color .12s}}
+@media(max-width:940px){thead th{font-size:.875rem;padding-inline:5px}col:nth-child(2){width:34%}col:nth-child(4){width:16.5%}}
+
+/* Единый список и доска */
+#table col:nth-child(1){width:9%}#table col:nth-child(2){width:38%}#table col:nth-child(3){width:22%}#table col:nth-child(4){width:11%}#table col:nth-child(5){width:13%}#table col:nth-child(6){width:7%}
+#table .cell{padding:14px 12px;line-height:1.4}
+#table td:first-child .cell{font-size:.875rem;letter-spacing:.015em;font-weight:500;color:#685d52;padding-inline:9px}
+#table td:nth-child(3) .cell{cursor:pointer;font-size:.91rem;color:#484640;text-align:left}
+#table td:has(.choice) .cell{position:static;height:auto;padding-bottom:2px;cursor:pointer}
+#table td:has(.choice){padding:0 0 11px}
+#table .due{display:block;color:#736c64;font-size:.81rem;padding:0 12px;text-align:left;cursor:pointer}
+#table .due:hover{color:var(--accent);text-decoration:underline}
+#table .work{line-height:1.4}
+.era{display:block;color:var(--accent);margin-bottom:3px;font-size:.84rem;font-weight:500}
+.remark{display:block;margin:8px 0 2px;padding:1px 0 1px 10px;border-left:2px solid #c9ab93;color:#67594b;font-size:.9rem;line-height:1.42;white-space:pre-line}
+#table td:last-child .cell{font-weight:500}
+#table td:first-child{overflow-wrap:normal}
+#scope{width:146px}.controls .pick{max-width:170px}
+#board{grid-template-columns:repeat(3,minmax(240px,1fr));min-width:780px}
+#board .lane small{font-size:.85rem}
+#board .card{padding:15px 17px;cursor:grab}
+#board .cardmeta{margin:0 0 8px;flex-wrap:wrap}
+.cardmeta .date{color:#554b41;font-size:.86rem}
+.cardmeta .today{color:var(--accent);font-weight:600}
+#board .cardinfo{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #ebe8e1;padding-top:9px;margin-top:12px;font-size:.92rem;color:#48423d}
+#board .cardinfo b{font-weight:500}
+#board .remark{font-size:.855rem}
+#boardLine{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;color:#665f56;font-size:.88rem;margin:-4px 0 14px}
+#boardLine .pick{max-width:100%}
+#boardLine .pick select{padding-block:5px;max-width:270px;min-width:0;font-size:.89rem}
+#boardLine .pick svg{width:14px}
+#fcomment{min-height:64px}
+#form .fields{gap:12px}
+#form .fields .full{grid-column:1/-1}
+#form .fields label{gap:4px}
+#form .fields input,#form .fields select{padding-block:7px}
+#form{padding-block:18px}
+#form textarea{min-height:66px}
+#refNote{color:#665f56;font-size:.89rem;margin-top:15px}
+#form #fpbs{white-space:normal;line-height:1.35;padding-right:32px;height:auto}
+#refNote:empty{display:none}
+#form .actionbar{margin-top:16px}
+#table tr.task:hover .cell.choice{color:var(--accent)}
+#table .inline-editor{font-size:.92rem}
+.card .stage{display:block;font-size:.825rem;color:var(--mute);margin-block:5px 0}
+@media(max-width:1180px){
+ #table .cell,#table .work{padding-inline:10px}#table .due{padding-inline:10px}
+ #table col:nth-child(1){width:10%}#table col:nth-child(2){width:33%}#table col:nth-child(3){width:22%}#table col:nth-child(4){width:13%}#table col:nth-child(5){width:14%}#table col:nth-child(6){width:8%}
+}
+@media(max-width:960px){#table .cell,#table .work,#table .due{padding-inline:7px}#table td:first-child .cell{font-size:.81rem;padding-inline:5px}}
+@media(max-width:940px){.controls .pick{max-width:43%}#boardLine{margin-top:0;font-size:.86rem}}
+@media(max-width:820px){#board{grid-template-columns:repeat(3,minmax(254px,1fr));min-width:782px;gap:10px}#mobile .mobile-row{padding:15px 5px;gap:6px}#mobile .mobile-row .flex{width:100%;justify-content:space-between;font-size:.9rem}#mobile .mobile-row .remark{margin:1px 0 3px}}
+@media(max-width:610px){#board{grid-template-columns:repeat(3,minmax(min(81vw,345px),1fr));min-width:min(calc(243vw + 20px),1055px)}#boardLine{gap:5px}#boardLine .pick select{max-width:calc(100vw - 42px)}#boardLine .pick{width:100%}#boardLine .pick select{max-width:100%}.search{max-width:100%}#board .lane h2{padding-block:12px}}
+
+@media(max-width:610px){
+ .viewtabs:has(#count.partial){flex-wrap:wrap;width:100%;row-gap:6px}
+ #count.partial{flex-basis:100%;padding-left:0;border-left:0}
+}
+
+#wTools,.wModes,.wRight,.wFold,#wFoot,#wFoot>span,.wtToggle{display:flex;align-items:center}
+#wTools{justify-content:space-between;gap:12px;padding:0 0 15px;flex-wrap:wrap}
+.wModes{gap:4px;padding:3px;border-radius:6px;background:#f0eee7}
+.wModes button{font-size:.902rem;font-weight:500;line-height:1.35;color:#68635e;padding:7px 14px;border:1px solid transparent;border-radius:4px}
+.wModes button[aria-pressed=true]{color:#2e2822;background:#fffefa;border-color:#e4e0d7;box-shadow:0 1px 2px #4e391510}
+.wModes button:hover,.wFold:hover{color:var(--accent)}
+.wRight{gap:18px}
+.wRight .pick{max-width:min(25vw,340px)}
+#wFilter{font-size:.92rem;padding:8px 32px 8px 11px;min-width:170px}
+.wFold{gap:9px;color:#62584f;font-size:.91rem;white-space:nowrap;min-height:36px}
+.wFold:before{content:'';width:14px;height:9px;display:inline-block;background:linear-gradient(to bottom,currentColor 1.5px,transparent 1.5px 4px,currentColor 4px 5.5px,transparent 5.5px 8px,currentColor 8px)}
+#workTree{font-size:.93rem}
+#workTree col:nth-child(1){width:9%}
+#workTree col:nth-child(2){width:43%}
+#workTree col:nth-child(3){width:11%}
+#workTree col:nth-child(4){width:11%}
+#workTree col:nth-child(5){width:12%}
+#workTree col:nth-child(6),#workTree col:nth-child(7){width:7%}
+#workTree th,#workTree td{padding:12px 13px;overflow-wrap:anywhere;line-height:1.4;border-left:0}
+#workTree thead th{padding-block:13px;font-weight:500;color:#686259}
+#workTree thead th:first-child{padding-left:22px}
+#workTree tbody tr{cursor:pointer}
+#workTree tbody th{font-weight:500;border-bottom:1px solid var(--hair);padding:0}
+#workTree tbody td{font-size:.925rem}
+#workTree .wtDate,.wtId,.wtMeta{color:#655f58}
+#workTree .wtDate,.wtPlan,.wtFact{white-space:nowrap}
+#workTree .wtPlan{font-weight:550}
+#workTree .wtFact{color:#635e56}
+#workTree .wtState{padding-inline:10px}
+.wtMain{background:#f4f2eb}
+.wtMain:hover{background:#efebe2}
+.wtMain .wtName{font:600 1.055rem/1.35 'Segoe UI',system-ui,sans-serif;letter-spacing:-.014em}
+.wtMain[data-open=true] .wtName{color:var(--wine)}
+.wtToggle{text-align:left;gap:13px;padding:15px 13px 15px 18px;width:100%;line-height:1.4}
+.wtToggle:focus-visible,.wtOpen:focus-visible{outline-offset:-3px}
+.wtArrow{display:inline-block;flex:0 0 8px;width:8px;height:8px;border:solid #72665c;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);margin:0 3px 1px 0}
+.wtToggle[aria-expanded=true] .wtArrow{transform:rotate(45deg);border-color:var(--accent);margin-bottom:4px}
+.wtNumber{font-size:.875rem;letter-spacing:.015em;font-weight:500;color:var(--accent);min-width:24px}
+.wtText{display:flex;align-items:flex-start;flex-direction:column;gap:5px}
+.wtEvidence,.wtParent,.wtMeta{font-weight:400;font-size:.875rem;line-height:1.4;color:#68615a}
+.wtParent{font-size:.815rem}
+.wtBranch .wtToggle{padding-left:42px;padding-block:12px;gap:11px}
+.wtBranch .wtName{font-size:.96rem;font-weight:550}
+.wtBranch:hover,.wtTask:hover{background:#f9f7f1}
+.wtBranch:hover .wtName,.wtTask:hover .wtOpen{color:var(--accent)}
+.wtBranch .wtNumber{min-width:42px;color:#655f58}
+.wtBranch .wtArrow{width:7px;height:7px;flex-basis:7px}
+.wtBranch .wtToggle:before{content:'';display:block;position:absolute;left:21px;top:0;height:50%;width:11px;border:solid #d2ccc1;border-width:0 0 1px 1px}
+#workTree .wtBranch th{position:relative}
+#workTree .wProgress{display:flex;flex-direction:column;gap:5px;font-size:.84rem;color:#615b51;max-width:90px;white-space:nowrap}
+.wMeter{height:3px;border-radius:3px;background:linear-gradient(to right,#63836e 0 var(--ready),#dedad1 var(--ready) 100%)}
+#workTree .wtTask .wtId{padding-left:10px;padding-right:3px;font-size:.86rem;text-align:right;white-space:nowrap;color:#745441}
+#workTree .wtTask .wtWork{padding:0}
+.wtOpen{text-align:left;font-size:.96rem;padding:13px;width:100%;display:flex;flex-direction:column;gap:5px;line-height:1.42;overflow-wrap:anywhere}
+.wtMeta{font-size:.84rem;color:#746c62}
+.wtContext{color:var(--accent);font-size:.86rem}
+#wFoot{gap:22px;border-top:1px solid var(--line);font-size:.92rem;line-height:1.5;flex-wrap:wrap;color:#645e55;min-height:57px;flex:none;padding:12px 13px 13px}
+#wFoot>span{gap:8px}
+#wFoot strong{color:var(--ink);font-weight:600;white-space:nowrap}
+#wFoot>span:nth-last-child(2){margin-left:auto}
+#wFoot>span:last-child{padding-left:22px;border-left:1px solid var(--line)}
+#pathField select{padding-right:33px}
+#wLinks{margin-top:12px;color:#514b43;font-size:.89rem}
+#wLinks summary{cursor:pointer;padding:7px 0;border-top:1px solid var(--hair)}
+.wlHint{font-size:.875rem;color:var(--mute);margin-block:4px 8px}
+.wlItem{padding:6px 0 12px;display:grid;grid-template-columns:6.5rem auto;column-gap:5px}
+.wlItem b{color:var(--accent);font-weight:500}
+.wlItem small{color:#655e54;font-size:.85rem;grid-column:2}
+@media(min-width:1450px){#workTree .wtToggle{padding-block:17px}#workTree .wtBranch .wtToggle{padding-block:14px}}
+@media(max-width:1180px){
+ #workTree td,#workTree th{padding-inline:7px}
+ #workTree col:nth-child(1){width:10%}#workTree col:nth-child(2){width:36%}
+ #workTree col:nth-child(3),#workTree col:nth-child(4){width:12%}#workTree col:nth-child(5){width:14%}
+ #workTree col:nth-child(6),#workTree col:nth-child(7){width:8%}
+ #workTree .wtToggle{gap:8px}#workTree .wtState{padding-inline:4px}
+ #workTree .wtTask .wtId{font-size:.81rem;padding-left:4px}
+ #workTree tbody td,.wtOpen{font-size:.91rem}
+ .wModes button{padding-inline:11px}
+}
+@media(max-width:940px){
+ #wTools{gap:9px}.wRight{gap:10px}#wFilter{min-width:140px}
+ .wModes button{padding-inline:8px}
+ #workTree th,#workTree td{font-size:.875rem;padding-inline:4px}
+ #workTree .wtState .stat{font-size:.85rem;gap:6px}
+ #workTree tbody td{font-size:.87rem}
+ #wFoot{gap:13px;padding-inline:1px}
+}
+@media(max-width:820px){
+ #workTree,#workTree tbody{display:block;width:100%}
+ #workTree thead,#workTree colgroup{display:none}
+ #workTree tbody tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:7px;padding:14px 10px 15px;border-bottom:1px solid var(--hair)}
+ #workTree tbody th,#workTree tbody td{display:block;padding:0!important;border:none}
+ #workTree tbody th{width:100%}
+ #workTree .wtToggle{padding:0;gap:7px}
+ .wtBranch .wtToggle:before{content:none}
+ #workTree .wtNumber{min-width:0}#workTree .wtMain .wtName{font-size:1rem}
+ #workTree .wtBranch .wtName{font-size:.955rem}
+ #workTree .wtBranch{border-left:2px solid #d5c8b7;padding-left:14px}
+ #workTree .wtTask{padding-left:19px;border-left:2px solid #e7ded2}
+ #workTree .wtTask .wtOpen{padding:0;font-size:.95rem}
+ .wtWork{flex-basis:100%}.wtState{order:-2;margin-left:auto}
+ .wtTask .wtId{order:-3}.wtTask .wtDate{order:-1}
+ .wtBranch .wtState,.wtMain .wtState{order:0;margin-left:0}
+ #workTree .wtReady .wProgress{font-size:.84rem}
+ #workTree .wtPlan{margin-left:auto}
+ .wtPlan:before,.wtFact:before{font-weight:400;color:#756e64}
+ .wtPlan:before{content:'План '}.wtFact:before{content:'Факт '}
+ .wtPlan:after,.wtFact:after{content:' ч'}
+ .wtMeta{font-size:.84rem}
+ #wTools{flex-direction:column;align-items:stretch}
+ .wRight{justify-content:space-between}
+ .wRight .pick{max-width:calc(100% - 125px)}
+ .wModes{justify-content:space-between}
+ .wModes button{flex-grow:1;text-align:center;padding:7px 5px}
+ #wFoot{font-size:.88rem;min-height:0;gap:8px 14px}
+ #wFoot>span:last-child{padding-left:0;border-left:none}
+ #wFoot>span{gap:6px}
+}
+@media(max-width:610px){
+ .viewtabs{flex-wrap:wrap;row-gap:5px;gap:6px 14px;padding-right:48px;width:100%}
+ .viewtabs #count,.viewtabs:has(#count.partial) #count{flex-basis:100%;padding:0;border:none;font-size:.86rem}
+ #add span{display:none}
+ .tab{font-size:clamp(1.43rem,6.65vw,1.8rem)}
+ #wTools{padding-bottom:10px}.wModes button,.wFold,#wFilter{font-size:.875rem}
+ #wFilter{padding-block:5px}
+ #workTree tbody tr{column-gap:10px;row-gap:9px}
+ #workTree .wtState .stat{font-size:.85rem}
+ .wtMain .wtReady,.wtBranch .wtReady{flex-basis:100%}
+ #workTree .wtReady .wProgress{max-width:none;flex-direction:row;align-items:center;gap:10px}
+ .wMeter{flex:1}
+ #wFoot{display:grid;grid-template-columns:1fr 1fr;padding-block:8px;row-gap:3px}
+ #wFoot>span:nth-last-child(2){margin-left:0}
+ #wFoot .wFootTitle{display:none}
+ #wFoot>span:nth-child(odd){justify-content:end}
+ .wtEvidence{font-size:.86rem}
+}
+@media(max-width:379px){
+ .viewtabs{column-gap:9px}.tab{font-size:1.35rem}
+ .wModes button{font-size:.83rem;padding-inline:3px}.wModes{gap:0}
+ #workTree tbody tr{column-gap:9px}
+ #workTree .wtBranch .wtDate,#workTree .wtMain .wtDate{order:-1}
+ .wtBranch .wtState,.wtMain .wtState{order:-1;margin-left:auto}
+}
+
+
+.wtNumber{flex:none;white-space:nowrap}
+.wtText{min-width:0}
+#workTree .wtSummary .stat{display:none}
+#workTree .wtSummary .wProgress{max-width:107px}
+#workTree .wtSummary .wProgress>span:first-child:before{content:'Готово ';color:#695f55}
+#workTree .wtSummary .wProgress>span:first-child{font-size:.84rem}
+#workTree .wtOwners{color:#655f58}
+#workTree .wtFact.noFact:after{content:none}
+#workTree .wtBranch .wtToggle:before{height:100%;border:0;border-left:1px solid #d5cbbf}
+#workTree .wtBranch .wtToggle:after{content:'';position:absolute;left:21px;top:50%;width:11px;height:1px;background:#d5cbbf}
+@media(min-width:821px) and (max-width:1024px){
+ #workTree .wtSummary .wProgress>span:first-child{font-size:.79rem}
+ #workTree .wtSummary .wProgress>span:first-child:before{content:none}
+}
+@media(max-width:820px){
+ #workTree .wtBranch .wtToggle:after{content:none}
+ #workTree .wtSummary{flex-basis:100%;order:2;margin:0}
+ #workTree .wtSummary .wProgress{display:flex;flex-direction:row;align-items:center;gap:12px;max-width:none}
+ #workTree .wtBranch .wtDate,#workTree .wtMain .wtDate{order:0}
+ #workTree .wtOwners{white-space:nowrap}
+}
+@media(max-width:390px){
+ #workTree .wtBranch .wtOwners,#workTree .wtMain .wtOwners{font-size:.82rem}
+ #workTree .wtTask .wtDate{order:0}
+ #workTree tbody tr{column-gap:8px}
+}
+@media(max-width:360px){
+ #workTree .wtBranch .wtDate,#workTree .wtMain .wtDate{order:-2;margin-left:auto}
+ #workTree .wtMain .wtOwners,#workTree .wtBranch .wtOwners{order:-3}
+ #workTree .wtTask .wtDate{order:-1}
+}
+
+#table col:nth-child(1){width:9%}#table col:nth-child(2){width:34%}#table col:nth-child(3){width:19%}#table col:nth-child(4){width:11%}#table col:nth-child(5){width:12%}#table col:nth-child(6){width:7%}#table col:nth-child(7){width:8%}
+#table .hoursCell{display:block;width:100%;padding:10px 12px;text-align:right;font-size:.94rem}
+#table .hoursCell:hover{color:var(--accent)}
+.modelTag,.planRange{display:block;font-size:.785rem;font-weight:400;color:#746b5f;line-height:1.3;margin-top:3px}
+#workTree .wtPlan .planRange{margin-left:auto}
+#workTree .wtFact.computed, #table .hoursCell.computed{color:#554b40}
+.tmItem{display:flex;justify-content:space-between;font-size:.895rem;gap:12px;padding:4px 0}
+.tmItem>span:first-child{color:#675e55;flex-shrink:0}.tmItem>span:last-child{text-align:right}
+#timeDetail{padding:10px 0;border-top:1px solid var(--hair);margin-top:14px}
+#form .actionbar{padding-bottom:1px}
+@media(max-width:1220px){#table th,#table td .cell,#table .hoursCell{padding-inline:7px}#table th{font-size:.86rem}#table col:nth-child(1){width:10%}#table col:nth-child(2){width:31%}#table col:nth-child(3){width:19%}#table col:nth-child(4){width:12%}#table col:nth-child(5){width:12%}#table col:nth-child(6){width:7%}#table col:nth-child(7){width:9%}}
+@media(max-width:1040px){
+ #table .stat{font-size:.82rem;gap:4px}#table th{padding-inline:4px;font-size:.82rem}#table .due{padding-inline:6px}
+ .modelTag,.planRange{font-size:.76rem}#workTree .wtPlan,#workTree .wtFact{padding-inline:5px}
+ .wModes button{padding-inline:7px}
+}
+@media(max-width:900px){#wTools{gap:9px}.wModes button{padding-inline:6px;font-size:.85rem}}
+@media(max-width:820px){
+ .modelTag,.planRange{display:inline;margin-left:4px}.wtPlan:has(.planRange):after,.wtFact:has(.modelTag):after{content:none}
+ #workTree .wtPlan .planRange{margin-left:5px}
+ .wtPlan .planRange:before{content:'· '}.wtFact .modelTag:before{content:'ч · '}
+ #wFoot>span{gap:4px}.tmItem{flex-wrap:wrap;gap:3px}
+}
+@media(max-width:610px){
+ .wModes{display:flex;gap:2px;width:100%}
+ .wModes button{font-size:.87rem;padding:6px 1px}
+ .wModes button{white-space:nowrap}
+ #wFoot>span:last-child{font-size:.825rem}
+}
+@media(max-width:380px){.wModes{gap:0}.wModes button{font-size:.81rem;padding-inline:0}#wFoot{column-gap:5px;font-size:.82rem}}
+@media(max-width:350px){.wModes button{white-space:normal;line-height:1.15;padding-inline:1px}.wModes button:first-child{max-width:39%}}
+
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></symbol>
+<symbol id="x" viewBox="0 0 20 20"><path d="m5 5 10 10M5 15 15 5"/></symbol>
+</defs></svg>
+<header class="flex">
+<h1>Мировая культура</h1>
+<div class="saver">
+<span role="status" id="saved"></span>
+<button class="tool" id="more" title="Скачать" aria-label="Скачать" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="1.55"/><circle cx="12" cy="12" r="1.55"/><circle cx="19" cy="12" r="1.55"/></svg></button>
+<div class="menu" id="menu" hidden>
+<button id="copy"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Скачать в HTML</button>
+<button id="csv"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M10 10v10"/></svg>Скачать в CSV</button>
+</div>
+</div>
+</header>
+<main>
+<div class="heading">
+<nav class="viewtabs" aria-label="Вид задач">
+<button id="backlogTab" class="tab" aria-pressed="true" aria-controls="list">Бэклог</button>
+<button id="wbsTab" class="tab" aria-pressed="false" aria-controls="wbs">WBS</button>
+<button id="boardTab" class="tab" aria-pressed="false" aria-controls="board">Доска</button>
+<span id="count" aria-live="polite"></span>
+</nav>
+<div class="controls">
+<div class="search">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+<input type="search" id="query" placeholder="Поиск по задачам" aria-label="Поиск по всем полям" autocomplete="off">
+<button class="tool" id="clear" hidden title="Очистить поиск" aria-label="Очистить поиск"><svg><use href="#x"/></svg></button>
+</div>
+<div class="pick" id="boardPicker" hidden><select id="scope" aria-label="Какие задачи на доске"><option value="now">Актуальные</option><option value="all">Все задачи</option></select><svg aria-hidden="true"><use href="#down"/></svg></div>
+<button class="btn primary" id="add" aria-label="Добавить работу"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>Добавить</span></button>
+</div>
+</div>
+<div id="boardLine" hidden><span id="range"></span><div class="pick"><select id="storyFilter" aria-label="Пользовательская история"><option value="">Все истории</option></select><svg aria-hidden="true"><use href="#down"/></svg></div></div>
+<div id="wTools" hidden>
+ <div class="wModes" role="group" aria-label="Группировка WBS">
+  <button data-mode="point" aria-pressed="true">Контрольные точки</button>
+  <button data-mode="pbs" aria-pressed="false">PBS</button>
+  <button data-mode="person" aria-pressed="false">Исполнители</button>
+ </div>
+ <div class="wRight">
+  <div class="pick"><select id="wFilter" aria-label="Раздел плана"></select><svg aria-hidden="true"><use href="#down"/></svg></div>
+  <button id="wFold" type="button" class="wFold">Раскрыть всё</button>
+ </div>
+</div>
+<div id="viewport">
+<div id="wbs" hidden>
+ <table id="workTree" aria-label="Иерархическая структура работ">
+  <colgroup><col><col><col><col><col><col><col></colgroup>
+  <thead><tr><th scope="col">WBS</th><th scope="col" id="wTitle">Результат и работы</th><th scope="col">Исполнитель</th><th scope="col">Срок</th><th scope="col">Учебный статус</th><th scope="col" class="num">План, ч</th><th scope="col" class="num">Факт, ч</th></tr></thead>
+  <tbody id="treeBody"></tbody>
+ </table>
+</div>
+<div id="list">
+<table id="table" aria-label="Бэклог проекта">
+<colgroup><col><col><col><col><col><col><col></colgroup>
+<thead><tr><th scope="col">Код</th><th scope="col">Работа</th><th scope="col">PBS</th><th scope="col">Исполнитель</th><th scope="col">Учебный статус</th><th class="num" scope="col">План, ч</th><th class="num" scope="col">Факт, ч</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div id="mobile"></div>
+</div>
+<div id="board" aria-label="Доска задач" hidden></div>
+<div id="empty" class="empty" hidden><h2>Работы не найдены</h2><button class="link" id="reset">Сбросить фильтры</button></div>
+</div>
+<div id="wFoot" hidden></div>
+</main>
+<dialog id="edit" aria-labelledby="editTitle">
+<form id="form" autocomplete="off">
+<div class="flex"><h2 id="editTitle">Работа</h2><button type="button" class="tool" id="close" aria-label="Закрыть"><svg><use href="#x"/></svg></button></div>
+<div class="fields">
+<label class="full">Работа<textarea id="fwork" name="work" rows="3" required placeholder="Сформулируйте задачу"></textarea></label>
+<label>Код<input required id="fcode" name="code" type="text"></label>
+<label>Срок<input required id="fdue" name="due" type="date"></label>
+<label class="full">PBS<span class="pick"><select required id="fpbs" name="pbs"></select><svg aria-hidden="true"><use href="#down"/></svg></span></label>
+<label class="full" id="pathField">Ветвь WBS<span class="pick"><select id="fbranch" name="branch" required></select><svg aria-hidden="true"><use href="#down"/></svg></span></label>
+<label>Исполнитель<input required id="fperson" name="person" list="people" type="text"></label>
+<label>Учебный статус<span class="pick"><select id="fstatus" name="status"><option>План</option><option>В работе</option><option>Готово</option></select><svg aria-hidden="true"><use href="#down"/></svg></span></label>
+<label>План, ч<input required id="fplan" name="plan" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Количество часов, например 1,5"></label>
+<label>Факт, ч<input id="ffact" name="fact" type="text" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Количество часов, например 1,5"></label>
+<label class="full">Комментарий<textarea id="fcomment" name="comment" rows="2" placeholder="Результат, критерий проверки или договорённость"></textarea></label>
+</div>
+<div id="timeDetail"></div><div id="refNote"></div><div id="wLinks" hidden></div>
+<div class="actionbar"><button type="button" id="delete" class="danger">Удалить</button><button type="button" id="cancel" class="btn plain" style="margin-left:auto">Отмена</button><button class="btn primary" id="apply" type="submit">Сохранить</button></div>
+</form>
+</dialog>
+<datalist id="people"></datalist>
+<div id="toast" role="status" hidden><span></span><button hidden>Отменить</button></div>
+<script id="data" type="application/json">{"id":"wc-20261216-master","previous":["culture.backlog.v4.wc-20261216-master","culture.backlog.v3.wc-20261216-master","culture.backlog.v2.wc-20261216-master","zhrebiy.backlog.v1.wc-20261216-master"],"rows":[{"id":"r0","code":"1.1.1","work":"Команда · Договориться о ролях участников команды и распределить зоны ответственности.","pbs":"Проект определён","person":"Алексей","status":"Готово","plan":"2","due":"2026-10-23","comment":"","fact":"","story":6,"point":"Защита концепции"},{"id":"r1","code":"1.1.2","work":"Интервью · Определить потенциальные образовательные направления для реализации проекта.","pbs":"Проведено интервью","person":"Злата","status":"Готово","plan":"1,5","due":"2026-10-24","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r2","code":"1.1.3","work":"Интервью · Составить список потенциальных заказчиков.","pbs":"Проведено интервью","person":"Антон","status":"Готово","plan":"4","due":"2026-10-24","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r3","code":"1.1.4","work":"Интервью · Изучить курсы и профессиональную деятельность потенциальных заказчиков.","pbs":"Проведено интервью","person":"Ульяна","status":"Готово","plan":"5","due":"2026-10-25","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r4","code":"1.1.5","work":"Интервью · Подготовить вопросы для проведения проблемных интервью.","pbs":"Проведено интервью","person":"Злата","status":"Готово","plan":"2","due":"2026-10-25","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r5","code":"1.1.6","work":"Интервью · Провести интервью с Евгением Плаксенковым (бизнес-финансы).","pbs":"Проведено интервью","person":"Злата","status":"Готово","plan":"1","due":"2026-10-26","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r6","code":"1.1.7","work":"Интервью · Провести интервью с Вероникой Мисютиной (импакт-проектирование).","pbs":"Проведено интервью","person":"Злата","status":"Готово","plan":"1","due":"2026-10-26","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r7","code":"1.1.8","work":"Интервью · Провести интервью с Ларисой Марарицей (психология).","pbs":"Проведено интервью","person":"Злата","status":"Готово","plan":"1","due":"2026-10-27","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r8","code":"1.1.9","work":"Интервью · Провести интервью с Виталием Долгоруковым (алгебра логики).","pbs":"Проведено интервью","person":"Злата","status":"Готово","plan":"1","due":"2026-10-27","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r9","code":"1.1.10","work":"Интервью · Провести интервью с Наталией Антроповой (мировая культура).","pbs":"Проведено интервью","person":"Злата","status":"Готово","plan":"1,5","due":"2026-10-28","comment":"Студентам трудно связать произведения искусства с идеями и культурным контекстом эпохи.","fact":"","story":3,"point":"Защита концепции"},{"id":"r10","code":"1.2.1","work":"Выбор проекта · Провести первый командный созвон для оценки потенциальных проектов с точки зрения наличия конкретной образовательной проблемы, заинтересованности участников команды, пользы для студентов бакалавриата и других критериев.","pbs":"Определена концепция","person":"Алексей","status":"Готово","plan":"1,5","due":"2026-10-29","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r11","code":"1.2.2","work":"Выбор проекта · Провести второй командный созвон для обсуждения результатов сравнения и выбора проекта.","pbs":"Определена концепция","person":"Алексей","status":"Готово","plan":"1,5","due":"2026-10-30","comment":"Для проекта выбран курс «Мировая культура».","fact":"","story":0,"point":"Защита концепции"},{"id":"r12","code":"1.2.3","work":"Выбор проекта · Изучить содержание курса «Мировая культура».","pbs":"Определена концепция","person":"Ульяна","status":"Готово","plan":"4","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r13","code":"1.2.4","work":"Выбор проекта · Определить целевую аудиторию разрабатываемой игры.","pbs":"Определена концепция","person":"Ульяна","status":"Готово","plan":"1","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r14","code":"1.2.5","work":"Выбор проекта · Проанализировать трудности, с которыми сталкиваются студенты при освоении курса.","pbs":"Определена концепция","person":"Злата","status":"Готово","plan":"1,5","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r15","code":"1.2.6","work":"Выбор проекта · Сформулировать предварительные образовательные цели игры.","pbs":"Определена концепция","person":"Злата","status":"Готово","plan":"1","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r16","code":"1.2.7","work":"Выбор проекта · Подобрать игровые референсы.","pbs":"Определена концепция","person":"Ксения","status":"Готово","plan":"7","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r17","code":"1.2.8","work":"Выбор проекта · Подобрать варианты игровых механик с учётом образовательных целей игры.","pbs":"Определена концепция","person":"Злата","status":"Готово","plan":"1,5","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r18","code":"1.2.9","work":"Выбор проекта · Проработать возможные форматы реализации игры.","pbs":"Определена концепция","person":"Алексей","status":"Готово","plan":"5","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r19","code":"1.2.10","work":"Выбор проекта · Предложить вариант концепции игры.","pbs":"Определена концепция","person":"Злата","status":"Готово","plan":"1,5","due":"2026-10-30","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r20","code":"1.3.1","work":"Разработка концепции · Подготовить презентацию для консультации с Софьей Дейкиной.","pbs":"Концепция проверена, внесены правки","person":"Злата","status":"Готово","plan":"1,5","due":"2026-11-01","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r21","code":"1.3.2","work":"Разработка концепции · Провести консультацию с Софьей Дейкиной по обсуждению предварительной концепции игры.","pbs":"Концепция проверена, внесены правки","person":"Злата","status":"Готово","plan":"1","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r22","code":"1.3.3","work":"Разработка концепции · Проработать обратную связь по итогам консультации, конкретизировать образовательную проблему и изучить другие образовательные проекты Сколково в области культуры.","pbs":"Концепция проверена, внесены правки","person":"Злата","status":"Готово","plan":"1","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r23","code":"1.3.4","work":"Разработка концепции · Провести повторный созвон с Наталией Антроповой для согласования концепции игры и дальнейшего сотрудничества в рамках проекта.","pbs":"Концепция проверена, внесены правки","person":"Алексей","status":"Готово","plan":"2","due":"2026-11-02","comment":"Наталия Антропова поддержала концепцию игры и дальнейшую совместную работу над содержанием.","fact":"","story":0,"point":"Защита концепции"},{"id":"r24","code":"1.3.5","work":"Разработка концепции · Внести изменения в концепцию игры по итогам созвона с Наталией Антроповой, отказавшись от единой игровой механики для всех эпох.","pbs":"Концепция проверена, внесены правки","person":"Злата","status":"Готово","plan":"1","due":"2026-11-02","comment":"Для каждой эпохи предусмотрены собственные игровые механики.","fact":"","story":0,"point":"Защита концепции"},{"id":"r25","code":"1.3.6","work":"Разработка концепции · Определить основную игровую механику и обосновать её связь с образовательными целями игры.","pbs":"Определена концепция","person":"Злата","status":"Готово","plan":"1","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r26","code":"1.3.7","work":"Разработка концепции · Определить формат реализации игры.","pbs":"Определена концепция","person":"Алексей","status":"Готово","plan":"3","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r27","code":"1.3.8","work":"Разработка концепции · Определить содержание и формат образовательной рефлексии по итогам прохождения игры.","pbs":"Определена концепция","person":"Ульяна","status":"Готово","plan":"2","due":"2026-11-02","comment":"","fact":"","story":3,"point":"Защита концепции"},{"id":"r28","code":"1.3.9","work":"Разработка концепции · Разработать общую концепцию сюжета игры.","pbs":"Определена концепция","person":"Злата","status":"Готово","plan":"1","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r29","code":"1.3.10","work":"Разработка концепции · Подобрать визуальные референсы и сформировать мудборд игры.","pbs":"Определена концепция","person":"Ксения","status":"Готово","plan":"8","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r30","code":"1.3.11","work":"Разработка концепции · Сформулировать ожидаемые образовательные результаты прохождения игры.","pbs":"Определена концепция","person":"Ульяна","status":"Готово","plan":"1,5","due":"2026-11-02","comment":"","fact":"","story":3,"point":"Защита концепции"},{"id":"r31","code":"1.3.12","work":"Разработка концепции · Определить критерии достижения образовательных целей и способы измерения образовательных результатов.","pbs":"Определена концепция","person":"Ульяна","status":"Готово","plan":"2","due":"2026-11-02","comment":"Критерий — студент объясняет связь артефакта с идеей эпохи и обосновывает её на примере.","fact":"","story":3,"point":"Защита концепции"},{"id":"r32","code":"1.3.13","work":"Разработка концепции · Определить место игры в образовательном процессе курса.","pbs":"Определена концепция","person":"Ульяна","status":"Готово","plan":"1","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r33","code":"1.3.14","work":"Разработка концепции · Проверить соответствие доработанной концепции требованиям к защите.","pbs":"Утверждена концепция","person":"Злата","status":"Готово","plan":"0,5","due":"2026-11-02","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r34","code":"1.4.1","work":"Команда · Зафиксировать распределение ролей в материалах к защите концепции.","pbs":"Проект определён","person":"Алексей","status":"Готово","plan":"1","due":"2026-11-03","comment":"","fact":"","story":6,"point":"Защита концепции"},{"id":"r35","code":"1.4.2","work":"Защита концепции · Оформить концепцию игры по шести полям и подготовить презентацию в соответствии с требованиями к защите концепции.","pbs":"Утверждена концепция","person":"Злата","status":"Готово","plan":"2","due":"2026-11-03","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r36","code":"1.4.3","work":"Защита концепции · Защитить концепцию игры перед Артёмом Егоровым.","pbs":"Утверждена концепция","person":"Злата","status":"Готово","plan":"1","due":"2026-11-03","comment":"","fact":"","story":0,"point":"Защита концепции"},{"id":"r37","code":"1.5.1","work":"Выбор эпох · Сверить с силлабусом перечень эпох для игры и определить порядок их проработки.","pbs":"Определены эпохи для проработки","person":"Ульяна","status":"Готово","plan":"4","due":"2026-11-06","comment":"Античность, Средневековье, Возрождение, XVII век, Модерн и Современность.","fact":"","story":0,"point":"Выбор эпох"},{"id":"r38","code":"1.5.2","work":"Выбор эпох · Выбрать эпоху для первого игрового раунда.","pbs":"Определены эпохи для проработки","person":"Ульяна","status":"Готово","plan":"1","due":"2026-11-06","comment":"Для первого раунда выбрана Античность.","fact":"","story":0,"point":"Выбор эпох"},{"id":"extra-eras","code":"1.6.1","work":"Выбор эпох · Согласовать с преподавателем курса перечень шести эпох и очерёдность их проработки. Зафиксировать решение.","pbs":"Согласованы эпохи для проработки","person":"Антон","status":"Готово","plan":"2","due":"2026-11-07","comment":"","fact":"","story":0,"point":"Выбор эпох"},{"id":"r39","code":"2.2.1","work":"Античность / Материалы · Изучить содержание раздела курса об Античности.","pbs":"Собрана информация","person":"Ульяна","status":"Готово","plan":"4","due":"2026-11-07","comment":"","fact":"","story":0,"point":"MVP Античности"},{"id":"r40","code":"2.2.2","work":"Античность / Материалы · Изучить материалы об Античности, которые направила Наталия Антропова.","pbs":"Собрана информация","person":"Злата","status":"Готово","plan":"3","due":"2026-11-08","comment":"","fact":"","story":0,"point":"MVP Античности"},{"id":"r41","code":"2.2.3","work":"Античность / Материалы · Выделить ключевые идеи эпохи, которые предстоит раскрыть в игровом раунде.","pbs":"Собрана информация","person":"Ульяна","status":"Готово","plan":"2","due":"2026-11-09","comment":"","fact":"","story":0,"point":"MVP Античности"},{"id":"r42","code":"2.2.4","work":"Античность / Материалы · Подобрать материалы о работе античных мастеров и создании произведений искусства на заказ.","pbs":"Собрана информация","person":"Злата","status":"Готово","plan":"1,5","due":"2026-11-09","comment":"","fact":"","story":0,"point":"MVP Античности"},{"id":"r43","code":"2.3.1","work":"Античность / Идея сюжета · Предложить варианты развития сюжета игры на основе собранных материалов.","pbs":"Предложена идея сюжета","person":"Злата","status":"Готово","plan":"2","due":"2026-11-10","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r44","code":"2.3.2","work":"Античность / Идея сюжета · Выбрать вариант сюжета, в котором игрок выступает в роли мастера.","pbs":"Предложена идея сюжета","person":"Злата","status":"Готово","plan":"1","due":"2026-11-11","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r45","code":"2.3.3","work":"Античность / Идея сюжета · Провести созвон с Наталией Антроповой для согласования идеи сюжета о мастере, который изготавливает артефакты на заказ.","pbs":"Идея сюжета проверена и доработана","person":"Антон","status":"Готово","plan":"2","due":"2026-11-12","comment":"Первый вариант о мастере, выполняющем заказы, потребовал пересмотра.","fact":"","story":1,"point":"MVP Античности"},{"id":"r46","code":"2.3.4","work":"Античность / Идея сюжета · Проанализировать обратную связь Наталии Антроповой и определить направление переработки сюжета.","pbs":"Идея сюжета проверена и доработана","person":"Злата","status":"Готово","plan":"1","due":"2026-11-12","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r47","code":"2.3.5","work":"Античность / Идея сюжета · Выбрать новый вариант сюжета о театральном состязании в Афинах с учётом рекомендаций Наталии Антроповой.","pbs":"Идея сюжета проверена и доработана","person":"Злата","status":"Готово","plan":"1,5","due":"2026-11-13","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r48","code":"2.3.6","work":"Античность / Идея сюжета · Согласовать с Наталией Антроповой идею игры, в которой герой по жребию становится судьёй состязания комедий в Афинах.","pbs":"Идея сюжета проверена и доработана","person":"Антон","status":"Готово","plan":"2","due":"2026-11-13","comment":"В согласованном варианте игрок по жребию становится судьёй состязания комедий в Афинах.","fact":"","story":1,"point":"MVP Античности"},{"id":"r49","code":"2.4.1.1","work":"Античность / Сюжет · Изучить дополнительные материалы об историческом контексте Великих Дионисий и о том, как в Афинах выбирали судей.","pbs":"Определён сюжет","person":"Злата","status":"Готово","plan":"1,5","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r50","code":"2.4.1.2","work":"Античность / Сюжет · Изучить исторические тексты, лежащие в основе сюжета, в том числе сохранившиеся материалы о комедиях «Мир», «Льстецы» и «Фратеры».","pbs":"Определён сюжет","person":"Ульяна","status":"Готово","plan":"6","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r51","code":"2.4.1.3","work":"Античность / Сюжет · Определить перечень культурных артефактов, с которыми игрок встретится по ходу сюжета.","pbs":"Определён сюжет","person":"Ульяна","status":"Готово","plan":"3","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r52","code":"2.4.1.4","work":"Античность / Сюжет · Установить связь каждого выбранного артефакта с идеями и культурным контекстом Античности.","pbs":"Определён сюжет","person":"Ульяна","status":"Готово","plan":"3","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r53","code":"2.4.1.5","work":"Античность / Сюжет · Определить состав персонажей и их роли в развитии сюжета.","pbs":"Определён сюжет","person":"Злата","status":"Готово","plan":"1","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r54","code":"2.4.1.6","work":"Античность / Сюжет · Определить игровые локации и места действия ключевых сцен.","pbs":"Определён сюжет","person":"Злата","status":"Готово","plan":"1","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r55","code":"2.4.1.7","work":"Античность / Сюжет · Выстроить последовательность сюжетных событий от начала праздника до оглашения результатов состязания.","pbs":"Определён сюжет","person":"Злата","status":"Готово","plan":"2","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r56","code":"2.4.1.8","work":"Античность / Сюжет · Определить ключевые сюжетные развилки и последствия решений героя.","pbs":"Определён сюжет","person":"Злата","status":"Готово","plan":"1,5","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r57","code":"2.4.1.9","work":"Античность / Сюжет · Проверить, помогает ли сюжет достичь образовательных целей игры.","pbs":"Определён сюжет","person":"Ульяна","status":"Готово","plan":"2","due":"2026-11-14","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r58","code":"2.4.2.1","work":"Античность / Механики · Разработать правила игрового раунда и определить, какие действия доступны игроку в роли судьи.","pbs":"Определены механики эпохи","person":"Злата","status":"Готово","plan":"1","due":"2026-11-16","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r59","code":"2.4.2.2","work":"Античность / Механики · Определить, как игрок перемещается между локациями, взаимодействует с персонажами и собирает артефакты.","pbs":"Определены механики эпохи","person":"Злата","status":"Готово","plan":"1,5","due":"2026-11-16","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r60","code":"2.4.2.3","work":"Античность / Механики · Разработать механику жеребьёвки, оценки выступлений и голосования за лучшую комедию.","pbs":"Определены механики эпохи","person":"Злата","status":"Готово","plan":"2","due":"2026-11-16","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r61","code":"2.4.2.4","work":"Античность / Механики · Определить условия перехода между этапами раунда и его завершения.","pbs":"Определены механики эпохи","person":"Злата","status":"Готово","plan":"0,5","due":"2026-11-16","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r62","code":"2.4.2.5","work":"Античность / Механики · Разработать механику подведения итогов игрового раунда.","pbs":"Определены механики эпохи","person":"Злата","status":"Готово","plan":"1","due":"2026-11-16","comment":"","fact":"","story":1,"point":"MVP Античности"},{"id":"r63","code":"2.4.3.1","work":"Античность / Планирование MVP · Составить перечень функций игры.","pbs":"Собран прототип эпохи","person":"Алексей","status":"Готово","plan":"2,5","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r64","code":"2.4.3.2","work":"Античность / Планирование MVP · Расставить приоритеты функций по методу MoSCoW.","pbs":"Собран прототип эпохи","person":"Злата","status":"Готово","plan":"1","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r65","code":"2.4.3.3","work":"Античность / Планирование MVP · Определить, какие функции необходимы для MVP, а какие можно перенести в следующие версии.","pbs":"Собран прототип эпохи","person":"Алексей","status":"Готово","plan":"2","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r66","code":"2.4.3.4","work":"Античность / Планирование MVP · Сформулировать проверяемую гипотезу MVP.","pbs":"Собран прототип эпохи","person":"Злата","status":"Готово","plan":"1","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r67","code":"2.4.3.5","work":"Античность / Планирование MVP · Определить способ проверки гипотезы MVP.","pbs":"Собран прототип эпохи","person":"Ульяна","status":"Готово","plan":"2","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r68","code":"2.4.3.6","work":"Античность / Планирование MVP · Описать состав MVP и следующих версий игры в документе «MVP и версии».","pbs":"Собран прототип эпохи","person":"Алексей","status":"Готово","plan":"4","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r69","code":"2.4.4.1","work":"Античность / Тексты · Определить требования к содержанию и стилистике текстов.","pbs":"Подготовлены тексты","person":"Василий","status":"Готово","plan":"4","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r75","code":"2.4.5.1","work":"Античность / Визуал · Описать в product.md назначение игры, задачу игрока, его путь и предполагаемое настроение игры.","pbs":"Подготовлен визуал","person":"Алексей","status":"Готово","plan":"6","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r76","code":"2.4.5.2","work":"Античность / Визуал · Подготовить на основе product.md файл design.md с описанием визуального стиля, цветов, типографики и состояний элементов интерфейса.","pbs":"Подготовлен визуал","person":"Ксения","status":"Готово","plan":"5","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r77","code":"2.4.5.3","work":"Античность / Визуал · Сформулировать в ux-rules.md правила взаимодействия игрока с интерфейсом с учётом product.md и design.md.","pbs":"Подготовлен визуал","person":"Ксения","status":"Готово","plan":"4","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r78","code":"2.4.5.4","work":"Античность / Визуал · Определить перечень необходимых визуальных материалов и требования к их оформлению.","pbs":"Подготовлен визуал","person":"Ксения","status":"Готово","plan":"3","due":"2026-11-17","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r70","code":"2.4.4.2","work":"Античность / Тексты · Подготовить повествовательный текст игрового раунда.","pbs":"Подготовлены тексты","person":"Василий","status":"Готово","plan":"8","due":"2026-11-18","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r71","code":"2.4.4.3","work":"Античность / Тексты · Разработать диалоги персонажей и варианты реплик игрока.","pbs":"Подготовлены тексты","person":"Василий","status":"Готово","plan":"8","due":"2026-11-18","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r72","code":"2.4.4.4","work":"Античность / Тексты · Подготовить тексты игровых заданий.","pbs":"Подготовлены тексты","person":"Антон","status":"Готово","plan":"8","due":"2026-11-18","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r73","code":"2.4.4.5","work":"Античность / Тексты · Написать тексты правил игры.","pbs":"Подготовлены тексты","person":"Антон","status":"Готово","plan":"3","due":"2026-11-18","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r79","code":"2.4.5.5","work":"Античность / Визуал · Разработать карту Афин с маршрутами перемещения героя.","pbs":"Подготовлен визуал","person":"Ксения","status":"Готово","plan":"8","due":"2026-11-18","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r83","code":"2.4.5.9","work":"Античность / Визуал · Собрать основной пользовательский сценарий на основе product.md, design.md и ux-rules.md.","pbs":"Собран прототип эпохи","person":"Алексей","status":"Готово","plan":"6","due":"2026-11-18","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"extra-plot0","code":"2.4.6.1","work":"Античность · Согласовать с преподавателем курса сюжет и механики раунда «Античность». Зафиксировать решение и необходимые правки.","pbs":"Сюжет и механики согласованы преподавателем","person":"Антон","status":"Готово","plan":"2","due":"2026-11-19","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r85","code":"2.5.1.1","work":"Античность / Прототип · Собрать MVP игрового раунда в соответствии с сюжетом, используя разработанные механики, тексты и визуальные материалы.","pbs":"Собран прототип эпохи","person":"Злата","status":"Готово","plan":"6","due":"2026-11-20","comment":"Первая версия объединяет сюжет, механику, тексты и визуал одного раунда.","fact":"","story":2,"point":"MVP Античности"},{"id":"r87","code":"2.5.1.2","work":"Античность / Внутренняя проверка · Определить порядок проведения внутреннего тестирования MVP.","pbs":"Прототип протестирован командой","person":"Злата","status":"Готово","plan":"1","due":"2026-11-21","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r88","code":"2.5.1.3","work":"Античность / Внутренняя проверка · Протестировать MVP командой, пройдя основные сценарии и сюжетные развилки.","pbs":"Прототип протестирован командой","person":"Злата","status":"Готово","plan":"2","due":"2026-11-22","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r89","code":"2.5.1.4","work":"Античность / Внутренняя проверка · Зафиксировать ошибки и замечания команды по итогам внутреннего тестирования.","pbs":"Прототип протестирован командой","person":"Злата","status":"Готово","plan":"1","due":"2026-11-22","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r86","code":"1.7.1","work":"Документы · Подготовить и сдать Пентабазис проекта с указанием принимающей стороны.","pbs":"Подготовлен пентабазис","person":"Злата","status":"Готово","plan":"3","due":"2026-11-23","comment":"","fact":"","story":6,"point":"Проектная документация"},{"id":"r90","code":"2.5.2.1","work":"Античность / Внутренняя проверка · Внести правки в MVP по итогам внутреннего тестирования.","pbs":"Внесены правки после внутреннего теста","person":"Злата","status":"Готово","plan":"5","due":"2026-11-25","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r91","code":"2.5.3.1","work":"Античность / Согласование · Провести созвон с Наталией Антроповой для согласования MVP игрового раунда.","pbs":"Проведено согласование с консультантом","person":"Антон","status":"Готово","plan":"1,5","due":"2026-11-26","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r92","code":"2.5.3.2","work":"Античность / Согласование · Проанализировать обратную связь Наталии Антроповой и определить перечень необходимых доработок MVP.","pbs":"Проведено согласование с консультантом","person":"Злата","status":"Готово","plan":"1,5","due":"2026-11-26","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r95","code":"2.5.5.1","work":"Античность / Проверка интерфейса · Провести коридорный тест основного пользовательского сценария с тремя участниками вне команды.","pbs":"Собран прототип эпохи","person":"Ульяна","status":"Готово","plan":"3","due":"2026-11-28","comment":"Основной пользовательский сценарий проверили на трёх участниках вне команды.","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r96","code":"2.5.5.2","work":"Античность / Проверка интерфейса · Записать, на каких этапах участники испытывали затруднения и каких действий ожидали от игры.","pbs":"Собран прототип эпохи","person":"Ульяна","status":"Готово","plan":"2","due":"2026-11-28","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r97","code":"1.9.1","work":"Документы · Подготовить и сдать PBS и PFD. Сверить состав игры с последовательностью создания её компонентов.","pbs":"Подготовлены PBS, WBS, PFD","person":"Антон","status":"Готово","plan":"10","due":"2026-12-04","comment":"","fact":"","story":6,"point":"Проектная документация"},{"id":"r98","code":"1.10.1","work":"Документы · Подготовить и сдать анализ заинтересованных сторон с матрицей влияния и интереса и планом взаимодействия.","pbs":"Подготовлены анализ стейхолдеров и план взаимодействия","person":"Ксения","status":"Готово","plan":"8","due":"2026-12-04","comment":"","fact":"","story":6,"point":"Проектная документация"},{"id":"r74","code":"2.4.4.6","work":"Античность / Тексты · Провести содержательную и стилистическую проверку подготовленных текстов.","pbs":"Подготовлены тексты","person":"Злата","status":"Готово","plan":"6","due":"2026-12-10","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r80","code":"2.4.5.6","work":"Античность / Визуал · Разработать визуальное оформление игровых локаций.","pbs":"Подготовлен визуал","person":"Ксения","status":"Готово","plan":"11","due":"2026-12-12","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r81","code":"2.4.5.7","work":"Античность / Визуал · Создать визуальные образы персонажей и игровых объектов.","pbs":"Подготовлен визуал","person":"Ксения","status":"Готово","plan":"12","due":"2026-12-12","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r93","code":"2.5.4.1","work":"Античность / Согласование · Скорректировать тексты игрового раунда в соответствии с комментариями Наталии Антроповой.","pbs":"Внесены правки по итогам согласования","person":"Василий","status":"Готово","plan":"11","due":"2026-12-12","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r94","code":"2.5.4.2","work":"Античность / Согласование · Повторно согласовать MVP с Наталией Антроповой.","pbs":"Проведено согласование с консультантом","person":"Антон","status":"Готово","plan":"2","due":"2026-12-12","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r103","code":"2.5.7.2","work":"Античность / Первое проведение · Подготовить сценарий первого проведения и вопросы для проверки образовательного результата.","pbs":"Проведён тест на однокурсниках","person":"Ульяна","status":"Готово","plan":"5","due":"2026-12-12","comment":"Критерий проверки — участник может объяснить, какую идею Античности отражает культурный артефакт.","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r84","code":"2.4.5.10","work":"Античность / Визуал · Проверить визуальные материалы и подготовить их к интеграции в игру.","pbs":"Подготовлен визуал","person":"Ксения","status":"Готово","plan":"4","due":"2026-12-13","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r102","code":"2.5.7.1","work":"Античность / Первое проведение · Определить состав однокурсников для первого проведения игры.","pbs":"Проведён тест на однокурсниках","person":"Ульяна","status":"Готово","plan":"1","due":"2026-12-13","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r107","code":"2.5.8.1","work":"Античность / Экспертный тест · Определить состав дополнительных экспертов.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"Готово","plan":"1","due":"2026-12-13","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r82","code":"2.4.5.8","work":"Античность / Визуал · Разработать оформление пользовательского интерфейса игрового раунда.","pbs":"Подготовлен визуал","person":"Алексей","status":"Готово","plan":"8","due":"2026-12-14","comment":"","fact":"","story":2,"point":"MVP Античности"},{"id":"r108","code":"2.5.8.2","work":"Античность / Экспертный тест · Согласовать с дополнительными экспертами порядок тестирования и передать им ссылку на MVP.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"Готово","plan":"1,5","due":"2026-12-14","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r99","code":"2.5.6.1","work":"Античность / Сборка раунда · Объединить согласованные тексты, механики и визуальные материалы в одной игровой сборке.","pbs":"Собран прототип эпохи","person":"Алексей","status":"Готово","plan":"10","due":"2026-12-15","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r100","code":"2.5.6.2","work":"Античность / Сборка раунда · Проверить переходы между сценами, сохранение решений игрока и показ итогового разбора.","pbs":"Собран прототип эпохи","person":"Злата","status":"Готово","plan":"3","due":"2026-12-15","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r101","code":"2.5.6.3","work":"Античность / Сборка раунда · Опубликовать сборку по ссылке и проверить, что участники тестирования могут открыть игру.","pbs":"Собран прототип эпохи","person":"Злата","status":"Готово","plan":"1","due":"2026-12-15","comment":"","fact":"","story":2,"point":"Античность · показ 17.12"},{"id":"r104","code":"2.5.7.3","work":"Античность / Первое проведение · Провести первое тестирование MVP с однокурсниками.","pbs":"Проведён тест на однокурсниках","person":"Ульяна","status":"Готово","plan":"1,5","due":"2026-12-15","comment":"Тестирование с однокурсниками подтвердило достижение образовательных целей игры.","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r105","code":"2.5.7.4","work":"Античность / Первое проведение · Собрать обратную связь и оценить, сколько участников смогли объяснить связь культурных артефактов с идеями Античности.","pbs":"Проведён тест на однокурсниках","person":"Ульяна","status":"Готово","plan":"0,5","due":"2026-12-15","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r106","code":"2.5.7.5","work":"Античность / Первое проведение · Обобщить ответы участников и зафиксировать, достигнуты ли образовательные цели первого раунда.","pbs":"Проведён тест на однокурсниках","person":"Ульяна","status":"Готово","plan":"0,5","due":"2026-12-15","comment":"Образовательные цели достигнуты. Участники смогли объяснить, как идеи Античности отражаются в культурных артефактах.","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r109","code":"2.5.8.3","work":"Античность / Экспертный тест · Провести тестирование MVP игры с дополнительными экспертами.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"Готово","plan":"1,5","due":"2026-12-15","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r110","code":"2.5.8.4","work":"Античность / Экспертный тест · Получить экспертную оценку содержания, игровых механик и образовательной составляющей игры.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"Готово","plan":"0,5","due":"2026-12-15","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r111","code":"2.5.9.1","work":"Античность / Комментарии · Обобщить результаты тестирования MVP и сделать вывод о проверяемой гипотезе.","pbs":"Собраны комментарии","person":"Ульяна","status":"Готово","plan":"0,5","due":"2026-12-15","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r112","code":"2.5.9.2","work":"Античность / Комментарии · Сформировать единый перечень комментариев по итогам тестирования MVP с однокурсниками и дополнительными экспертами.","pbs":"Собраны комментарии","person":"Ульяна","status":"Готово","plan":"0,5","due":"2026-12-15","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r113","code":"2.5.9.3","work":"Античность / Комментарии · Расставить комментарии по приоритету и определить, какие из них команда предлагает взять в работу.","pbs":"Собраны комментарии","person":"Ульяна","status":"Готово","plan":"0,5","due":"2026-12-15","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"extra-plan","code":"1.8.1","work":"Планирование · Составить бэклог плановых задач по результатам PBS. Назначить исполнителей и сверить часы и сроки со сводным планом.","pbs":"Подготовлен бэклог плановых задач","person":"Алексей","status":"Готово","plan":"8","due":"2026-12-15","comment":"","fact":"","story":6,"point":"Проектная документация"},{"id":"r114","code":"2.5.10.1","work":"Античность / Доработка · Согласовать с Наталией Антроповой перечень доработок по итогам тестирования с однокурсниками и экспертами.","pbs":"Собраны комментарии","person":"Антон","status":"В работе","plan":"1,5","due":"2026-12-16","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r115","code":"2.5.11.1","work":"Античность / Доработка · Внести согласованные правки в игровой раунд.","pbs":"Внесены правки","person":"Алексей","status":"В работе","plan":"2","due":"2026-12-16","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r116","code":"2.5.12.1","work":"Античность / Доработка · Проверить внесённые правки и пройти доработанный раунд от запуска до итогового разбора.","pbs":"Эпоха утверждена командой","person":"Алексей","status":"В работе","plan":"1,5","due":"2026-12-16","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"r117","code":"2.5.13.1","work":"Античность / Доработка · Утвердить итоговую версию игрового раунда командой.","pbs":"Эпоха утверждена командой","person":"Алексей","status":"В работе","plan":"0,5","due":"2026-12-16","comment":"","fact":"","story":3,"point":"Античность · показ 17.12"},{"id":"extra-update0","code":"2.6.1","work":"Античность · Обновить бэклог раунда «Античность» с учётом проверок и доработок. Сверить статусы, исполнителей и часы со сводным планом.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"В работе","plan":"0,5","due":"2026-12-16","comment":"","fact":"","story":6,"point":"Античность · показ 17.12"},{"id":"r118","code":"1.11.1","work":"Документы · Подготовить и сдать сводный план проекта. Включить в него WBS, зависимости, трудоёмкость, ресурсы, РОКС, контрольные точки и риски.","pbs":"Подготовлены планы приёмки, приживления и сводный план","person":"Злата","status":"В работе","plan":"9","due":"2026-12-16","comment":"","fact":"","story":6,"point":"Проектная документация"},{"id":"r119","code":"1.11.2","work":"Документы · Подготовить и сдать план приёмки и приживления с критериями приёмки, сценарием первого проведения и договорённостями с преподавателем.","pbs":"Подготовлены планы приёмки, приживления и сводный план","person":"Алексей","status":"В работе","plan":"6","due":"2026-12-16","comment":"","fact":"","story":6,"point":"Проектная документация"},{"id":"r120","code":"2.7.1","work":"Античность / Показ · Представить первый игровой раунд на итоговом занятии.","pbs":"Эпоха создана","person":"Алексей","status":"План","plan":"2","due":"2026-12-17","comment":"Показать путь игрока от получения роли судьи до разбора сделанного выбора.","fact":"","story":6,"point":"Итоговое занятие"},{"id":"r121","code":"4.1.2","work":"Планирование · Распределить задачи по пяти следующим эпохам между участниками команды и согласовать даты встреч с консультантом и экспертами.","pbs":"Подготовлен бэклог плановых задач","person":"Алексей","status":"План","plan":"3","due":"2026-12-20","comment":"Для эпох 2–6 внешнее тестирование проводят дополнительные эксперты. Перерыв команды — с 27 декабря по 10 января включительно.","fact":"","story":6,"point":"Разработка эпох"},{"id":"r122","code":"4.1.1","work":"Подготовка эпох · На основе раунда «Античность» создать общий шаблон раунда с отдельными файлами для данных каждой эпохи.","pbs":"Собран прототип эпохи","person":"Алексей","status":"План","plan":"7","due":"2026-12-21","comment":"","fact":"","story":6,"point":"Разработка эпох"},{"id":"r123","code":"4.2.1.1-01","work":"Средневековье · По силлабусу и материалам Наталии Антроповой отобрать произведения средневекового искусства и связать их с идеями эпохи.","pbs":"Собрана информация","person":"Ульяна","status":"План","plan":"4,5","due":"2026-12-21","comment":"","fact":"","story":1,"point":"Средневековье · утверждение раунда"},{"id":"r124","code":"4.2.6.1-01","work":"Средневековье · Предложить и согласовать с Наталией Антроповой идею сюжета и состав артефактов для раунда.","pbs":"Идея сюжета проверена и доработана","person":"Антон","status":"План","plan":"1,5","due":"2026-12-21","comment":"","fact":"","story":1,"point":"Средневековье · утверждение раунда"},{"id":"r126","code":"4.2.1.1-04","work":"Средневековье · Разработать сюжет раунда с персонажами, локациями, последовательностью событий и ключевыми развилками.","pbs":"Определён сюжет","person":"Злата","status":"План","plan":"3,5","due":"2026-12-23","comment":"","fact":"","story":1,"point":"Средневековье · утверждение раунда"},{"id":"r127","code":"4.2.1.3-01","work":"Средневековье · Определить правила выбора, последствия решений и способ подведения итогов раунда.","pbs":"Определены механики эпохи","person":"Злата","status":"План","plan":"3","due":"2026-12-23","comment":"","fact":"","story":2,"point":"Средневековье · утверждение раунда"},{"id":"extra-plot1","code":"4.2.1.4","work":"Средневековье · Согласовать с преподавателем курса сюжет и механики раунда «Средневековье». Зафиксировать решение и необходимые правки.","pbs":"Сюжет и механики согласованы преподавателем","person":"Антон","status":"План","plan":"1,5","due":"2026-12-23","comment":"","fact":"","story":1,"point":"Средневековье · утверждение раунда"},{"id":"r128","code":"4.3.1.1-01","work":"Возрождение · По силлабусу и материалам Наталии Антроповой отобрать произведения искусства Возрождения и связать их с идеями эпохи.","pbs":"Собрана информация","person":"Ульяна","status":"План","plan":"4,5","due":"2026-12-24","comment":"","fact":"","story":1,"point":"Возрождение · утверждение раунда"},{"id":"r129","code":"4.3.6.1-01","work":"Возрождение · Предложить и согласовать с Наталией Антроповой идею сюжета и состав артефактов для раунда.","pbs":"Идея сюжета проверена и доработана","person":"Антон","status":"План","plan":"1,5","due":"2026-12-24","comment":"","fact":"","story":1,"point":"Возрождение · утверждение раунда"},{"id":"r125","code":"4.1.4","work":"Подготовка эпох · Согласовать с Вероникой формат следующих раундов и место игры в курсе на примере Античности.","pbs":"Внедрение согласовано с Вероникой","person":"Антон","status":"План","plan":"2","due":"2026-12-25","comment":"","fact":"","story":6,"point":"Разработка эпох"},{"id":"r130","code":"4.3.1.1-04","work":"Возрождение · Разработать сюжет раунда с персонажами, локациями, последовательностью событий и ключевыми развилками.","pbs":"Определён сюжет","person":"Злата","status":"План","plan":"3,5","due":"2026-12-26","comment":"","fact":"","story":1,"point":"Возрождение · утверждение раунда"},{"id":"r131","code":"4.3.1.3-01","work":"Возрождение · Определить правила выбора, последствия решений и способ подведения итогов раунда.","pbs":"Определены механики эпохи","person":"Злата","status":"План","plan":"3","due":"2026-12-26","comment":"","fact":"","story":2,"point":"Возрождение · утверждение раунда"},{"id":"extra-plot2","code":"4.3.1.4","work":"Возрождение · Согласовать с преподавателем курса сюжет и механики раунда «Возрождение». Зафиксировать решение и необходимые правки.","pbs":"Сюжет и механики согласованы преподавателем","person":"Антон","status":"План","plan":"1,5","due":"2026-12-26","comment":"","fact":"","story":1,"point":"Возрождение · утверждение раунда"},{"id":"r132","code":"4.4.1.1-01","work":"XVII век · По силлабусу и материалам Наталии Антроповой отобрать произведения искусства XVII века и связать их с идеями эпохи.","pbs":"Собрана информация","person":"Ульяна","status":"План","plan":"4,5","due":"2027-01-12","comment":"","fact":"","story":1,"point":"XVII век · утверждение раунда"},{"id":"r135","code":"4.4.6.1-01","work":"XVII век · Предложить и согласовать с Наталией Антроповой идею сюжета и состав артефактов для раунда.","pbs":"Идея сюжета проверена и доработана","person":"Антон","status":"План","plan":"1,5","due":"2027-01-12","comment":"","fact":"","story":1,"point":"XVII век · утверждение раунда"},{"id":"r133","code":"4.2.2.1","work":"Средневековье · Подготовить и вычитать тексты сцен, диалоги, реплики игрока, задания и правила игры.","pbs":"Подготовлены тексты","person":"Василий","status":"План","plan":"7,5","due":"2027-01-14","comment":"","fact":"","story":2,"point":"Средневековье · утверждение раунда"},{"id":"r134","code":"4.2.3.2-01","work":"Средневековье · Подготовить к сборке карту, локации, персонажей, игровые объекты, элементы интерфейса и звук.","pbs":"Подготовлен визуал","person":"Ксения","status":"План","plan":"7,5","due":"2027-01-14","comment":"","fact":"","story":2,"point":"Средневековье · утверждение раунда"},{"id":"r136","code":"4.2.5.1","work":"Средневековье · Собрать прототип раунда по шаблону Античности с механикой, переходами, текстами и визуалом.","pbs":"Собран прототип эпохи","person":"Алексей","status":"План","plan":"5","due":"2027-01-14","comment":"","fact":"","story":2,"point":"Средневековье · утверждение раунда"},{"id":"r137","code":"4.4.1.1-04","work":"XVII век · Разработать сюжет раунда с персонажами, локациями, последовательностью событий и ключевыми развилками.","pbs":"Определён сюжет","person":"Злата","status":"План","plan":"3,5","due":"2027-01-14","comment":"","fact":"","story":1,"point":"XVII век · утверждение раунда"},{"id":"r138","code":"4.4.1.3-01","work":"XVII век · Определить правила выбора, последствия решений и способ подведения итогов раунда.","pbs":"Определены механики эпохи","person":"Злата","status":"План","plan":"3","due":"2027-01-14","comment":"","fact":"","story":2,"point":"XVII век · утверждение раунда"},{"id":"r139","code":"4.5.1.1-01","work":"Модерн · По силлабусу и материалам Наталии Антроповой отобрать произведения искусства эпохи Модерна и связать их с идеями эпохи.","pbs":"Собрана информация","person":"Ульяна","status":"План","plan":"4,5","due":"2027-01-14","comment":"","fact":"","story":1,"point":"Модерн · утверждение раунда"},{"id":"r140","code":"4.5.6.1-01","work":"Модерн · Предложить и согласовать с Наталией Антроповой идею сюжета и состав артефактов для раунда.","pbs":"Идея сюжета проверена и доработана","person":"Антон","status":"План","plan":"1,5","due":"2027-01-14","comment":"","fact":"","story":1,"point":"Модерн · утверждение раунда"},{"id":"extra-plot3","code":"4.4.1.4","work":"XVII век · Согласовать с преподавателем курса сюжет и механики раунда «XVII век». Зафиксировать решение и необходимые правки.","pbs":"Сюжет и механики согласованы преподавателем","person":"Антон","status":"План","plan":"1,5","due":"2027-01-14","comment":"","fact":"","story":1,"point":"XVII век · утверждение раунда"},{"id":"r143","code":"4.1.3","work":"Планирование · Сопоставить прогресс по пяти эпохам со сводным планом, проверить загрузку и при необходимости перераспределить задачи.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"План","plan":"1,5","due":"2027-01-15","comment":"","fact":"","story":6,"point":"Разработка эпох"},{"id":"r144","code":"4.2.5.2-01","work":"Средневековье · Проверить с командой переходы и подведение итогов, исправить ошибки до передачи прототипа Наталии Антроповой.","pbs":"Прототип протестирован командой","person":"Злата","status":"План","plan":"2","due":"2027-01-15","comment":"","fact":"","story":3,"point":"Средневековье · утверждение раунда"},{"id":"r145","code":"4.5.1.1-04","work":"Модерн · Разработать сюжет раунда с персонажами, локациями, последовательностью событий и ключевыми развилками.","pbs":"Определён сюжет","person":"Злата","status":"План","plan":"3,5","due":"2027-01-16","comment":"","fact":"","story":1,"point":"Модерн · утверждение раунда"},{"id":"r146","code":"4.5.1.3-01","work":"Модерн · Определить правила выбора, последствия решений и способ подведения итогов раунда.","pbs":"Определены механики эпохи","person":"Злата","status":"План","plan":"3","due":"2027-01-16","comment":"","fact":"","story":2,"point":"Модерн · утверждение раунда"},{"id":"r147","code":"4.6.1.1-01","work":"Современность · По силлабусу и материалам Наталии Антроповой отобрать произведения современного искусства и связать их с идеями эпохи.","pbs":"Собрана информация","person":"Ульяна","status":"План","plan":"4,5","due":"2027-01-16","comment":"","fact":"","story":1,"point":"Современность · утверждение раунда"},{"id":"r150","code":"4.2.6.3-01","work":"Средневековье · Согласовать прототип с Наталией Антроповой, внеся при необходимости точечные правки в тексты.","pbs":"Проведено согласование с консультантом","person":"Антон","status":"План","plan":"2","due":"2027-01-16","comment":"","fact":"","story":2,"point":"Средневековье · утверждение раунда"},{"id":"r151","code":"4.2.7.1-03","work":"Средневековье · Провести тест с дополнительными экспертами и получить оценку содержания, механик и связи артефактов с идеями эпохи.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"План","plan":"3","due":"2027-01-16","comment":"","fact":"","story":3,"point":"Средневековье · утверждение раунда"},{"id":"r152","code":"4.6.6.1-01","work":"Современность · Предложить и согласовать с Наталией Антроповой идею сюжета и состав артефактов для раунда.","pbs":"Идея сюжета проверена и доработана","person":"Антон","status":"План","plan":"1,5","due":"2027-01-16","comment":"","fact":"","story":1,"point":"Современность · утверждение раунда"},{"id":"extra-plot4","code":"4.5.1.4","work":"Модерн · Согласовать с преподавателем курса сюжет и механики раунда «Модерн». Зафиксировать решение и необходимые правки.","pbs":"Сюжет и механики согласованы преподавателем","person":"Антон","status":"План","plan":"1,5","due":"2027-01-16","comment":"","fact":"","story":1,"point":"Модерн · утверждение раунда"},{"id":"r141","code":"4.3.2.1","work":"Возрождение · Подготовить и вычитать тексты сцен, диалоги, реплики игрока, задания и правила игры.","pbs":"Подготовлены тексты","person":"Василий","status":"План","plan":"7,5","due":"2027-01-17","comment":"","fact":"","story":2,"point":"Возрождение · утверждение раунда"},{"id":"r142","code":"4.3.3.2-01","work":"Возрождение · Подготовить к сборке карту, локации, персонажей, игровые объекты, элементы интерфейса и звук.","pbs":"Подготовлен визуал","person":"Ксения","status":"План","plan":"7,5","due":"2027-01-17","comment":"","fact":"","story":2,"point":"Возрождение · утверждение раунда"},{"id":"r153","code":"4.3.5.1","work":"Возрождение · Собрать прототип раунда по шаблону Античности с механикой, переходами, текстами и визуалом.","pbs":"Собран прототип эпохи","person":"Алексей","status":"План","plan":"5","due":"2027-01-17","comment":"","fact":"","story":2,"point":"Возрождение · утверждение раунда"},{"id":"r154","code":"4.2.7.2-02","work":"Средневековье · Обобщить комментарии экспертов в протоколе тестирования и расставить доработки по приоритету.","pbs":"Собраны комментарии","person":"Ульяна","status":"План","plan":"1,5","due":"2027-01-17","comment":"","fact":"","story":3,"point":"Средневековье · утверждение раунда"},{"id":"r155","code":"4.2.6.3-02","work":"Средневековье · Согласовать с Наталией Антроповой перечень доработок по итогам экспертного теста.","pbs":"Собраны комментарии","person":"Антон","status":"План","plan":"1","due":"2027-01-17","comment":"","fact":"","story":3,"point":"Средневековье · утверждение раунда"},{"id":"r148","code":"4.4.2.1","work":"XVII век · Подготовить и вычитать тексты сцен, диалоги, реплики игрока, задания и правила игры.","pbs":"Подготовлены тексты","person":"Василий","status":"План","plan":"7,5","due":"2027-01-18","comment":"","fact":"","story":2,"point":"XVII век · утверждение раунда"},{"id":"r149","code":"4.4.3.2-01","work":"XVII век · Подготовить к сборке карту, локации, персонажей, игровые объекты, элементы интерфейса и звук.","pbs":"Подготовлен визуал","person":"Ксения","status":"План","plan":"7,5","due":"2027-01-18","comment":"","fact":"","story":2,"point":"XVII век · утверждение раунда"},{"id":"r156","code":"4.4.5.1","work":"XVII век · Собрать прототип раунда по шаблону Античности с механикой, переходами, текстами и визуалом.","pbs":"Собран прототип эпохи","person":"Алексей","status":"План","plan":"5","due":"2027-01-18","comment":"","fact":"","story":2,"point":"XVII век · утверждение раунда"},{"id":"r157","code":"4.6.1.1-04","work":"Современность · Разработать сюжет раунда с персонажами, локациями, последовательностью событий и ключевыми развилками.","pbs":"Определён сюжет","person":"Злата","status":"План","plan":"3,5","due":"2027-01-18","comment":"","fact":"","story":1,"point":"Современность · утверждение раунда"},{"id":"r158","code":"4.6.1.3-01","work":"Современность · Определить правила выбора, последствия решений и способ подведения итогов раунда.","pbs":"Определены механики эпохи","person":"Злата","status":"План","plan":"3","due":"2027-01-18","comment":"","fact":"","story":2,"point":"Современность · утверждение раунда"},{"id":"r161","code":"4.3.5.2-01","work":"Возрождение · Проверить с командой переходы и подведение итогов, исправить ошибки до передачи прототипа Наталии Антроповой.","pbs":"Прототип протестирован командой","person":"Злата","status":"План","plan":"2","due":"2027-01-18","comment":"","fact":"","story":3,"point":"Возрождение · утверждение раунда"},{"id":"extra-plot5","code":"4.6.1.4","work":"Современность · Согласовать с преподавателем курса сюжет и механики раунда «Современность». Зафиксировать решение и необходимые правки.","pbs":"Сюжет и механики согласованы преподавателем","person":"Антон","status":"План","plan":"1,5","due":"2027-01-18","comment":"","fact":"","story":1,"point":"Современность · утверждение раунда"},{"id":"r162","code":"4.2.7.3","work":"Средневековье · Внести согласованные правки в раунд.","pbs":"Внесены правки","person":"Алексей","status":"План","plan":"2,5","due":"2027-01-19","comment":"","fact":"","story":1,"point":"Средневековье · утверждение раунда"},{"id":"r163","code":"4.3.6.3-01","work":"Возрождение · Согласовать прототип с Наталией Антроповой, внеся при необходимости точечные правки в тексты.","pbs":"Проведено согласование с консультантом","person":"Антон","status":"План","plan":"2","due":"2027-01-19","comment":"","fact":"","story":2,"point":"Возрождение · утверждение раунда"},{"id":"r164","code":"4.3.7.1-03","work":"Возрождение · Провести тест с дополнительными экспертами и получить оценку содержания, механик и связи артефактов с идеями эпохи.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"План","plan":"3","due":"2027-01-19","comment":"","fact":"","story":3,"point":"Возрождение · утверждение раунда"},{"id":"r165","code":"4.4.5.2-01","work":"XVII век · Проверить с командой переходы и подведение итогов, исправить ошибки до передачи прототипа Наталии Антроповой.","pbs":"Прототип протестирован командой","person":"Злата","status":"План","plan":"2","due":"2027-01-19","comment":"","fact":"","story":3,"point":"XVII век · утверждение раунда"},{"id":"r159","code":"4.5.2.1","work":"Модерн · Подготовить и вычитать тексты сцен, диалоги, реплики игрока, задания и правила игры.","pbs":"Подготовлены тексты","person":"Василий","status":"План","plan":"7,5","due":"2027-01-20","comment":"","fact":"","story":2,"point":"Модерн · утверждение раунда"},{"id":"r160","code":"4.5.3.2-01","work":"Модерн · Подготовить к сборке карту, локации, персонажей, игровые объекты, элементы интерфейса и звук.","pbs":"Подготовлен визуал","person":"Ксения","status":"План","plan":"7,5","due":"2027-01-20","comment":"","fact":"","story":2,"point":"Модерн · утверждение раунда"},{"id":"r166","code":"4.5.5.1","work":"Модерн · Собрать прототип раунда по шаблону Античности с механикой, переходами, текстами и визуалом.","pbs":"Собран прототип эпохи","person":"Алексей","status":"План","plan":"5","due":"2027-01-20","comment":"","fact":"","story":2,"point":"Модерн · утверждение раунда"},{"id":"r167","code":"4.2.7.4-01","work":"Средневековье · Проверить исправления силами команды и пройти раунд от старта до подведения итогов.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"2","due":"2027-01-20","comment":"","fact":"","story":3,"point":"Средневековье · утверждение раунда"},{"id":"r168","code":"4.2.7.4-02","work":"Средневековье · Утвердить итоговую версию раунда на командном созвоне.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"1","due":"2027-01-20","comment":"","fact":"","story":3,"point":"Средневековье · утверждение раунда"},{"id":"extra-update1","code":"4.2.8.1","work":"Средневековье · Обновить бэклог раунда «Средневековье» с учётом проверок и доработок. Сверить статусы, исполнителей и часы со сводным планом.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"План","plan":"1","due":"2027-01-20","comment":"","fact":"","story":6,"point":"Средневековье · утверждение раунда"},{"id":"r169","code":"4.3.7.2-02","work":"Возрождение · Обобщить комментарии экспертов в протоколе тестирования и расставить доработки по приоритету.","pbs":"Собраны комментарии","person":"Ульяна","status":"План","plan":"1,5","due":"2027-01-20","comment":"","fact":"","story":3,"point":"Возрождение · утверждение раунда"},{"id":"r170","code":"4.3.6.3-02","work":"Возрождение · Согласовать с Наталией Антроповой перечень доработок по итогам экспертного теста.","pbs":"Собраны комментарии","person":"Антон","status":"План","plan":"1","due":"2027-01-20","comment":"","fact":"","story":3,"point":"Возрождение · утверждение раунда"},{"id":"r173","code":"4.5.5.2-01","work":"Модерн · Проверить с командой переходы и подведение итогов, исправить ошибки до передачи прототипа Наталии Антроповой.","pbs":"Прототип протестирован командой","person":"Злата","status":"План","plan":"2","due":"2027-01-21","comment":"","fact":"","story":3,"point":"Модерн · утверждение раунда"},{"id":"r174","code":"4.3.7.3","work":"Возрождение · Внести согласованные правки в раунд.","pbs":"Внесены правки","person":"Алексей","status":"План","plan":"2,5","due":"2027-01-22","comment":"","fact":"","story":1,"point":"Возрождение · утверждение раунда"},{"id":"r175","code":"4.4.6.3-01","work":"XVII век · Согласовать прототип с Наталией Антроповой, внеся при необходимости точечные правки в тексты.","pbs":"Проведено согласование с консультантом","person":"Антон","status":"План","plan":"2","due":"2027-01-22","comment":"","fact":"","story":2,"point":"XVII век · утверждение раунда"},{"id":"r176","code":"4.4.7.1-03","work":"XVII век · Провести тест с дополнительными экспертами и получить оценку содержания, механик и связи артефактов с идеями эпохи.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"План","plan":"3","due":"2027-01-22","comment":"","fact":"","story":3,"point":"XVII век · утверждение раунда"},{"id":"r171","code":"4.6.2.1","work":"Современность · Подготовить и вычитать тексты сцен, диалоги, реплики игрока, задания и правила игры.","pbs":"Подготовлены тексты","person":"Василий","status":"План","plan":"7,5","due":"2027-01-23","comment":"","fact":"","story":2,"point":"Современность · утверждение раунда"},{"id":"r172","code":"4.6.3.2-01","work":"Современность · Подготовить к сборке карту, локации, персонажей, игровые объекты, элементы интерфейса и звук.","pbs":"Подготовлен визуал","person":"Ксения","status":"План","plan":"7,5","due":"2027-01-23","comment":"","fact":"","story":2,"point":"Современность · утверждение раунда"},{"id":"r177","code":"4.6.5.1","work":"Современность · Собрать прототип раунда по шаблону Античности с механикой, переходами, текстами и визуалом.","pbs":"Собран прототип эпохи","person":"Алексей","status":"План","plan":"5","due":"2027-01-23","comment":"","fact":"","story":2,"point":"Современность · утверждение раунда"},{"id":"r178","code":"4.3.7.4-01","work":"Возрождение · Проверить исправления силами команды и пройти раунд от старта до подведения итогов.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"2","due":"2027-01-23","comment":"","fact":"","story":3,"point":"Возрождение · утверждение раунда"},{"id":"r179","code":"4.3.7.4-02","work":"Возрождение · Утвердить итоговую версию раунда на командном созвоне.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"1","due":"2027-01-23","comment":"","fact":"","story":3,"point":"Возрождение · утверждение раунда"},{"id":"extra-update2","code":"4.3.8.1","work":"Возрождение · Обновить бэклог раунда «Возрождение» с учётом проверок и доработок. Сверить статусы, исполнителей и часы со сводным планом.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"План","plan":"1","due":"2027-01-23","comment":"","fact":"","story":6,"point":"Возрождение · утверждение раунда"},{"id":"r180","code":"4.4.7.2-02","work":"XVII век · Обобщить комментарии экспертов в протоколе тестирования и расставить доработки по приоритету.","pbs":"Собраны комментарии","person":"Ульяна","status":"План","plan":"1,5","due":"2027-01-23","comment":"","fact":"","story":3,"point":"XVII век · утверждение раунда"},{"id":"r181","code":"4.4.6.3-02","work":"XVII век · Согласовать с Наталией Антроповой перечень доработок по итогам экспертного теста.","pbs":"Собраны комментарии","person":"Антон","status":"План","plan":"1","due":"2027-01-23","comment":"","fact":"","story":3,"point":"XVII век · утверждение раунда"},{"id":"r182","code":"4.5.6.3-01","work":"Модерн · Согласовать прототип с Наталией Антроповой, внеся при необходимости точечные правки в тексты.","pbs":"Проведено согласование с консультантом","person":"Антон","status":"План","plan":"2","due":"2027-01-24","comment":"","fact":"","story":2,"point":"Модерн · утверждение раунда"},{"id":"r183","code":"4.5.7.1-03","work":"Модерн · Провести тест с дополнительными экспертами и получить оценку содержания, механик и связи артефактов с идеями эпохи.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"План","plan":"3","due":"2027-01-24","comment":"","fact":"","story":3,"point":"Модерн · утверждение раунда"},{"id":"r184","code":"4.6.5.2-01","work":"Современность · Проверить с командой переходы и подведение итогов, исправить ошибки до передачи прототипа Наталии Антроповой.","pbs":"Прототип протестирован командой","person":"Злата","status":"План","plan":"2","due":"2027-01-24","comment":"","fact":"","story":3,"point":"Современность · утверждение раунда"},{"id":"r185","code":"4.4.7.3","work":"XVII век · Внести согласованные правки в раунд.","pbs":"Внесены правки","person":"Алексей","status":"План","plan":"2,5","due":"2027-01-25","comment":"","fact":"","story":1,"point":"XVII век · утверждение раунда"},{"id":"r186","code":"4.5.7.2-02","work":"Модерн · Обобщить комментарии экспертов в протоколе тестирования и расставить доработки по приоритету.","pbs":"Собраны комментарии","person":"Ульяна","status":"План","plan":"1,5","due":"2027-01-25","comment":"","fact":"","story":3,"point":"Модерн · утверждение раунда"},{"id":"r187","code":"4.5.6.3-02","work":"Модерн · Согласовать с Наталией Антроповой перечень доработок по итогам экспертного теста.","pbs":"Собраны комментарии","person":"Антон","status":"План","plan":"1","due":"2027-01-25","comment":"","fact":"","story":3,"point":"Модерн · утверждение раунда"},{"id":"r188","code":"4.5.7.3","work":"Модерн · Внести согласованные правки в раунд.","pbs":"Внесены правки","person":"Алексей","status":"План","plan":"2,5","due":"2027-01-27","comment":"","fact":"","story":1,"point":"Модерн · утверждение раунда"},{"id":"r189","code":"4.6.6.3-01","work":"Современность · Согласовать прототип с Наталией Антроповой, внеся при необходимости точечные правки в тексты.","pbs":"Проведено согласование с консультантом","person":"Антон","status":"План","plan":"2","due":"2027-01-27","comment":"","fact":"","story":2,"point":"Современность · утверждение раунда"},{"id":"r190","code":"4.6.7.1-03","work":"Современность · Провести тест с дополнительными экспертами и получить оценку содержания, механик и связи артефактов с идеями эпохи.","pbs":"Проведён тест с доп. экспертами","person":"Ульяна","status":"План","plan":"3","due":"2027-01-27","comment":"","fact":"","story":3,"point":"Современность · утверждение раунда"},{"id":"r191","code":"4.4.7.4-01","work":"XVII век · Проверить исправления силами команды и пройти раунд от старта до подведения итогов.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"2","due":"2027-01-28","comment":"","fact":"","story":3,"point":"XVII век · утверждение раунда"},{"id":"r192","code":"4.4.7.4-02","work":"XVII век · Утвердить итоговую версию раунда на командном созвоне.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"1","due":"2027-01-28","comment":"","fact":"","story":3,"point":"XVII век · утверждение раунда"},{"id":"extra-update3","code":"4.4.8.1","work":"XVII век · Обновить бэклог раунда «XVII век» с учётом проверок и доработок. Сверить статусы, исполнителей и часы со сводным планом.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"План","plan":"1","due":"2027-01-28","comment":"","fact":"","story":6,"point":"XVII век · утверждение раунда"},{"id":"r193","code":"4.6.7.2-02","work":"Современность · Обобщить комментарии экспертов в протоколе тестирования и расставить доработки по приоритету.","pbs":"Собраны комментарии","person":"Ульяна","status":"План","plan":"1,5","due":"2027-01-28","comment":"","fact":"","story":3,"point":"Современность · утверждение раунда"},{"id":"r194","code":"4.6.6.3-02","work":"Современность · Согласовать с Наталией Антроповой перечень доработок по итогам экспертного теста.","pbs":"Собраны комментарии","person":"Антон","status":"План","plan":"1","due":"2027-01-28","comment":"","fact":"","story":3,"point":"Современность · утверждение раунда"},{"id":"r195","code":"4.6.7.3","work":"Современность · Внести согласованные правки в раунд.","pbs":"Внесены правки","person":"Алексей","status":"План","plan":"2,5","due":"2027-01-30","comment":"","fact":"","story":1,"point":"Современность · утверждение раунда"},{"id":"r196","code":"4.5.7.4-01","work":"Модерн · Проверить исправления силами команды и пройти раунд от старта до подведения итогов.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"2","due":"2027-01-30","comment":"","fact":"","story":3,"point":"Модерн · утверждение раунда"},{"id":"r197","code":"4.5.7.4-02","work":"Модерн · Утвердить итоговую версию раунда на командном созвоне.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"1","due":"2027-01-30","comment":"","fact":"","story":3,"point":"Модерн · утверждение раунда"},{"id":"extra-update4","code":"4.5.8.1","work":"Модерн · Обновить бэклог раунда «Модерн» с учётом проверок и доработок. Сверить статусы, исполнителей и часы со сводным планом.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"План","plan":"1","due":"2027-01-30","comment":"","fact":"","story":6,"point":"Модерн · утверждение раунда"},{"id":"r198","code":"4.6.7.4-01","work":"Современность · Проверить исправления силами команды и пройти раунд от старта до подведения итогов.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"2","due":"2027-01-31","comment":"","fact":"","story":3,"point":"Современность · утверждение раунда"},{"id":"r199","code":"4.6.7.4-02","work":"Современность · Утвердить итоговую версию раунда на командном созвоне.","pbs":"Эпоха утверждена командой","person":"Ульяна","status":"План","plan":"1","due":"2027-01-31","comment":"","fact":"","story":3,"point":"Современность · утверждение раунда"},{"id":"extra-update5","code":"4.6.8.1","work":"Современность · Обновить бэклог раунда «Современность» с учётом проверок и доработок. Сверить статусы, исполнителей и часы со сводным планом.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"План","plan":"1","due":"2027-01-31","comment":"","fact":"","story":6,"point":"Современность · утверждение раунда"},{"id":"r200","code":"5.1.1","work":"Общая сборка · Проверить, что команда утвердила все шесть раундов и передала для сборки актуальные версии.","pbs":"Эпохи собраны в одну игру","person":"Алексей","status":"План","plan":"3","due":"2027-02-02","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"r201","code":"5.1.2","work":"Общая сборка · Объединить шесть эпох в общем меню и настроить переходы между раундами.","pbs":"Эпохи собраны в одну игру","person":"Злата","status":"План","plan":"16","due":"2027-02-06","comment":"Все шесть эпох должны открываться из общего меню и возвращать игрока к выбору раунда.","fact":"","story":4,"point":"Общая сборка"},{"id":"r202","code":"5.1.3","work":"Общая сборка · Опубликовать единую сборку игры и проверить, что все шесть раундов доступны по одной ссылке.","pbs":"Эпохи собраны в одну игру","person":"Алексей","status":"План","plan":"4","due":"2027-02-07","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"r203","code":"5.1.4","work":"Общая сборка · Сверить оформление экранов, карт, элементов управления и итоговых разборов во всех эпохах.","pbs":"Командой проверена согласованность визуала и оформления","person":"Ксения","status":"План","plan":"7","due":"2027-02-09","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"pbs-visual","code":"5.1.5.1","work":"Общая сборка · Устранить расхождения в оформлении общих элементов интерфейса, сохранив визуальные особенности каждой эпохи.","pbs":"Командой проверена согласованность визуала и оформления","person":"Ксения","status":"План","plan":"9","due":"2027-02-09","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"r204","code":"5.2.1","work":"Проверка всей игры · Подготовить сценарий проверки всех шести раундов и вопросы для дополнительных экспертов.","pbs":"Эпохи собраны в одну игру","person":"Ульяна","status":"План","plan":"4","due":"2027-02-10","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"pbs-exam","code":"5.2.5.1","work":"Проверка всей игры / Финальный тест с однокурсниками · Подготовить задание для самостоятельного прохождения «Античности» в общей сборке и анкету из трёх вопросов.","pbs":"Проведён финальный тест на однокурсниках","person":"Ульяна","status":"План","plan":"3","due":"2027-02-10","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"r205","code":"5.2.2","work":"Проверка всей игры · Проверить с дополнительными экспертами все шесть раундов и переходы между ними в общей сборке.","pbs":"Эпохи собраны в одну игру","person":"Ульяна","status":"План","plan":"5","due":"2027-02-11","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"r206","code":"5.2.3","work":"Проверка всей игры · Собрать комментарии экспертов и выделить ошибки, мешающие прохождению всей игры.","pbs":"Эпохи собраны в одну игру","person":"Ульяна","status":"План","plan":"2","due":"2027-02-11","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"pbs-run","code":"5.2.5.2","work":"Проверка всей игры / Финальный тест с однокурсниками · Провести финальный тест с однокурсниками. Проверить, могут ли они без подсказок открыть «Античность» через меню, пройти раунд и вернуться к выбору эпох.","pbs":"Проведён финальный тест на однокурсниках","person":"Ульяна","status":"План","plan":"2","due":"2027-02-11","comment":"Однокурсники проверяют общую навигацию на примере Античности. Все шесть раундов проверяют эксперты.","fact":"","story":4,"point":"Общая сборка"},{"id":"pbs-record","code":"5.2.5.3","work":"Проверка всей игры / Финальный тест с однокурсниками · Внести в протокол результаты анкеты, число самостоятельных прохождений и трудности, которые нужно устранить до показа.","pbs":"Проведён финальный тест на однокурсниках","person":"Ульяна","status":"План","plan":"2","due":"2027-02-11","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"r207","code":"5.3.1-01","work":"Demo Day · Подготовить сценарий показа всех шести эпох, стенд и материалы для демонстрации.","pbs":"Проект создан","person":"Алексей","status":"План","plan":"7","due":"2027-02-12","comment":"","fact":"","story":6,"point":"Demo Day"},{"id":"r208","code":"5.2.4","work":"Проверка всей игры · Исправить ошибки после общего теста и повторно пройти проблемные участки на итоговой сборке.","pbs":"Эпохи собраны в одну игру","person":"Алексей","status":"План","plan":"7","due":"2027-02-13","comment":"","fact":"","story":4,"point":"Общая сборка"},{"id":"r209","code":"5.3.1-02","work":"Demo Day · Провести репетицию показа на итоговой сборке и проверить технику.","pbs":"Проект создан","person":"Алексей","status":"План","plan":"2","due":"2027-02-13","comment":"","fact":"","story":6,"point":"Demo Day"},{"id":"r210","code":"5.3.2","work":"Demo Day · Продемонстрировать игру по всем шести эпохам.","pbs":"Проект создан","person":"Алексей","status":"План","plan":"4","due":"2027-02-14","comment":"","fact":"","story":6,"point":"Demo Day"},{"id":"pbs-review","code":"6.1.1","work":"Внедрение / Согласование с Вероникой · Представить Веронике игру из шести эпох и согласовать условия её использования на бакалавриате.","pbs":"Внедрение согласовано с Вероникой","person":"Антон","status":"План","plan":"4","due":"2027-02-20","comment":"","fact":"","story":5,"point":"Утверждение игры"},{"id":"pbs-requirements","code":"6.1.2","work":"Внедрение / Правки после согласования · Внести согласованные с Вероникой изменения в игру и сценарий занятия.","pbs":"Внесены правки","person":"Алексей","status":"План","plan":"15","due":"2027-02-25","comment":"","fact":"","story":5,"point":"Утверждение игры"},{"id":"pbs-retest","code":"6.1.3","work":"Внедрение / Тест после правок · Проверить исправленные участки игры по сценарию занятия от запуска раунда до итогового разбора.","pbs":"Проведён тест","person":"Ульяна","status":"План","plan":"6","due":"2027-02-28","comment":"","fact":"","story":5,"point":"Утверждение игры"},{"id":"pbs-approval","code":"6.1.4","work":"Внедрение / Согласование с Вероникой · Показать Веронике результаты проверки и получить письменное подтверждение условий внедрения игры.","pbs":"Внедрение согласовано с Вероникой","person":"Антон","status":"План","plan":"2","due":"2027-03-01","comment":"","fact":"","story":5,"point":"Утверждение игры"},{"id":"pbs-course-review","code":"6.1.5","work":"Утверждение игры с преподавателем · Сверить с преподавателем содержание шести раундов и вопросы для итогового разбора с программой курса.","pbs":"Игра утверждена совместно с преподавателем курса","person":"Антон","status":"План","plan":"6","due":"2027-03-04","comment":"","fact":"","story":5,"point":"Утверждение игры"},{"id":"pbs-course-signoff","code":"6.1.6","work":"Утверждение игры с преподавателем · Утвердить игру вместе с преподавателем курса и зафиксировать решение в письме со ссылкой на итоговую сборку.","pbs":"Игра утверждена совместно с преподавателем курса","person":"Антон","status":"План","plan":"2","due":"2027-03-05","comment":"","fact":"","story":5,"point":"Утверждение игры"},{"id":"pbs-when","code":"7.1.1","work":"Внедрение / Место игры в курсе · Согласовать с преподавателем эпоху, группу и дату занятия после изучения соответствующей темы. Определить, сколько времени займут игра и разбор.","pbs":"Место игры в курсе согласовано с преподавателем","person":"Антон","status":"План","plan":"3","due":"2027-03-14","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-guide","code":"7.1.2","work":"Внедрение / Место игры в курсе · Подготовить памятку преподавателю со ссылкой на игру, вводной инструкцией, заданиями, вариантами ответов и вопросами для разбора.","pbs":"Место игры в курсе согласовано с преподавателем","person":"Злата","status":"План","plan":"9","due":"2027-03-14","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-setup","code":"7.1.3","work":"Внедрение / Проведение эпохи · Проверить в аудитории доступ к игре и анкете с устройств студентов.","pbs":"Проведена эпоха","person":"Алексей","status":"План","plan":"1,5","due":"2027-03-16","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-pilot","code":"7.1.4","work":"Внедрение / Проведение эпохи · Провести игровой раунд со студентами бакалавриата и отметить, на каких этапах им понадобилась помощь.","pbs":"Проведена эпоха","person":"Злата","status":"План","plan":"2","due":"2027-03-16","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-reflection","code":"7.1.5","work":"Внедрение / Проведение эпохи · Обсудить со студентами, какие особенности произведений отражают идеи эпохи, и записать примеры их объяснений.","pbs":"Проведена эпоха","person":"Злата","status":"План","plan":"1,5","due":"2027-03-16","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-survey","code":"7.2.1","work":"Внедрение / Обратная связь · Сразу после раунда собрать ответы студентов на три вопроса об оценке игры, связи артефактов с идеями эпохи и завершении раунда.","pbs":"Собрана обратная связь","person":"Ульяна","status":"План","plan":"1,5","due":"2027-03-16","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-metrics","code":"7.2.2","work":"Внедрение / Обратная связь · Рассчитать итоговую оценку игры по методике Пентабазиса. По ответам студентов проверить, достигнуты ли образовательные цели.","pbs":"Собрана обратная связь","person":"Ульяна","status":"План","plan":"6","due":"2027-03-20","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-feedback","code":"7.2.3","work":"Внедрение / Правки по итогам занятия · Согласовать с преподавателем, какие замечания студентов и ведущего учесть в игре и памятке.","pbs":"Внесены правки по итогам","person":"Антон","status":"План","plan":"2","due":"2027-03-21","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-next","code":"7.2.5","work":"Внедрение / Доработка следующих эпох · Проверить, повторяются ли выявленные трудности в следующих эпохах, и при необходимости доработать соответствующие задания и инструкции.","pbs":"Доработаны следующие эпохи при необходимости","person":"Алексей","status":"План","plan":"13","due":"2027-03-21","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-revise","code":"7.2.4","work":"Внедрение / Правки по итогам занятия · Внести согласованные правки в раунд и памятку преподавателя, затем повторно проверить изменённые задания.","pbs":"Внесены правки по итогам","person":"Алексей","status":"План","plan":"10","due":"2027-03-27","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-repeat","code":"7.2.6","work":"Внедрение / Доработка следующих эпох · Провести следующий согласованный раунд и проверить, удалось ли студентам пройти исправленные этапы без дополнительной помощи.","pbs":"Проведена эпоха","person":"Злата","status":"План","plan":"3","due":"2027-03-28","comment":"","fact":"","story":5,"point":"Пилот в курсе"},{"id":"pbs-handoff","code":"7.2.7","work":"Внедрение / Следующий учебный год · Передать учебному офису и преподавателю результаты пилота, актуальную ссылку на игру и памятку для проведения занятий.","pbs":"Согласовано проведение игры на бакалавриате в следующем году","person":"Антон","status":"План","plan":"2,5","due":"2027-03-28","comment":"","fact":"","story":5,"point":"Передача игры"},{"id":"pbs-nextyear","code":"7.2.8","work":"Внедрение / Следующий учебный год · Согласовать с учебным офисом и преподавателем проведение игры на бакалавриате в следующем учебном году. Письменно закрепить выбор эпох и ответственных за занятия.","pbs":"Согласовано проведение игры на бакалавриате в следующем году","person":"Антон","status":"План","plan":"1,5","due":"2027-03-29","comment":"","fact":"","story":5,"point":"Передача игры"},{"id":"extra-adoption","code":"7.3.1","work":"Внедрение · Актуализировать бэклог после пилота. Закрыть выполненные задачи, указать оставшиеся работы и назначить исполнителей.","pbs":"Бэклог актуализирован по правкам и прогрессу","person":"Алексей","status":"План","plan":"3","due":"2027-04-01","comment":"","fact":"","story":6,"point":"Передача игры"}],"blocks":["Бэклог актуализирован по правкам и прогрессу","Внедрение согласовано с Вероникой","Внесены правки","Внесены правки по итогам","Внесены правки по итогам согласования","Внесены правки после внутреннего теста","Доработаны следующие эпохи при необходимости","Игра утверждена совместно с преподавателем курса","Идея сюжета проверена и доработана","Командой проверена согласованность визуала и оформления","Концепция проверена, внесены правки","Место игры в курсе согласовано с преподавателем","Определён сюжет","Определена концепция","Определены механики эпохи","Определены эпохи для проработки","Подготовлен бэклог плановых задач","Подготовлен визуал","Подготовлен пентабазис","Подготовлены анализ стейхолдеров и план взаимодействия","Подготовлены планы приёмки, приживления и сводный план","Подготовлены тексты","Подготовлены PBS, WBS, PFD","Предложена идея сюжета","Проведён тест","Проведён тест на однокурсниках","Проведён тест с доп. экспертами","Проведён финальный тест на однокурсниках","Проведена эпоха","Проведено интервью","Проведено согласование с консультантом","Проект определён","Проект создан","Прототип протестирован командой","Собран прототип эпохи","Собрана информация","Собрана обратная связь","Собраны комментарии","Согласовано проведение игры на бакалавриате в следующем году","Согласованы эпохи для проработки","Сюжет и механики согласованы преподавателем","Утверждена концепция","Эпоха создана","Эпоха утверждена командой","Эпохи собраны в одну игру"],"legacy":{"r0":{"w":[970457481,389418251]},"r15":{"w":[1592392315]},"r17":{"w":[47506476]},"r25":{"w":[19697406]},"r31":{"w":[4117602051]},"r34":{"w":[390481285,2960834436]},"r37":{"w":[588625164,3618430289]},"r38":{"w":[842450780,3236636923]},"r57":{"w":[3211800701]},"r83":{"w":[1306924519]},"r86":{"w":[3387742074,852969176]},"r97":{"w":[4244194261,1286494758],"c":3311557057},"r98":{"w":[4241633002,380307488]},"r104":{"c":109203677},"r105":{"c":4249618531},"r106":{"w":[257750892,912488515],"c":4157239387},"r110":{"c":908943066},"extra-plan":{"c":2268979411},"r114":{"w":[2467363334,4086626646],"c":1146562927,"s":"План"},"r115":{"s":"План"},"r116":{"w":[667222126,459113613],"c":1924549894,"s":"План"},"r117":{"c":466165523,"s":"План"},"extra-update0":{"c":3852851845},"r118":{"w":[2106559879,2688853809]},"r119":{"w":[3274440545,2606771481],"c":2247245521,"s":"План"},"r121":{"w":[4033718117,1872017844]},"r125":{"c":2266707499},"r133":{"s":"В работе"},"r143":{"w":[3021618235,683751556]},"r205":{"w":[693753758,2258497003]},"pbs-run":{"w":[332210999,2792383326]},"r210":{"c":1046389790},"pbs-course-signoff":{"c":851778555},"pbs-when":{"c":3093467331},"pbs-metrics":{"w":[3812803088],"c":434085497}}}</script>
+<script id="structure" type="application/json">{"points":[{"name":"Защита концепции","result":"Презентация по шести полям. В ней описаны проблема студентов, цели игры, роль игрока и способ проверки результата.","branches":[["Команда и подготовка интервью",["r0","r1","r2","r3","r4"]],["Интервью с преподавателями",["r5","r6","r7","r8","r9"]],["Выбор курса и аудитории",["r10","r11","r12","r13","r14","r15"]],["Игровые референсы и замысел",["r16","r17","r18","r19"]],["Консультации и доработка концепции",["r20","r21","r22","r23","r24"]],["Механика, формат и сюжет",["r25","r26","r27","r28","r29"]],["Результаты обучения и место игры в курсе",["r30","r31","r32"]],["Материалы и защита",["r33","r34","r35","r36"]]]},{"name":"Выбор эпох","result":"Перечень шести эпох в порядке прохождения курса. Первый раунд посвящён Античности.","branches":[["Выбор эпох по силлабусу",["r37","r38"]],["Порядок разработки раундов",["extra-eras"]]]},{"name":"MVP Античности","result":"Игровой сценарий состязания комедий в Афинах. Игрок получает роль судьи, знакомится с выступлениями и голосует.","branches":[["Идеи эпохи и источники",["r39","r40","r41","r42"]],["Выбор сюжета и роли игрока",["r43","r44","r45","r46","r47","r48"]],["Исторический контекст и артефакты",["r49","r50","r51","r52"]],["Персонажи, локации и развилки",["r53","r54","r55","r56","r57"]],["Правила и механики",["r58","r59","r60","r61","r62"]],["Функции и гипотеза MVP",["r63","r64","r65","r66","r67","r68"]],["Сценарные тексты и правила",["r69","r70","r71","r72","r73","r74"]],["Требования к интерфейсу",["r75","r76","r77","r78"]],["Карта, персонажи и оформление",["r79","r80","r81","r84","r82"]],["Сценарий игрока и сборка MVP",["r83","extra-plot0","r85"]]]},{"name":"Античность · показ 17.12","result":"Версия раунда для показа 17 декабря. В протоколе отражены результаты тестов, достижение образовательных целей и проверка исправлений.","branches":[["Внутренний тест и исправления",["r87","r88","r89","r90"]],["Проверка прототипа с консультантом",["r91","r92","r93","r94"]],["Проверка интерфейса",["r95","r96"]],["Сборка раунда и доступ к игре",["r99","r100","r101"]],["Первое проведение с однокурсниками",["r103","r102","r104","r105","r106"]],["Тест с дополнительными экспертами",["r107","r108","r109","r110"]],["Разбор результатов и перечень доработок",["r111","r112","r113","r114"]],["Исправления и выпуск раунда",["r115","r116","r117","extra-update0"]]]},{"name":"Проектная документация","result":"Комплект документов по проекту. Работы, исполнители, сроки и оценки в сводном плане соответствуют бэклогу.","branches":[["Пентабазис и структура продукта",["r86","r97"]],["Заинтересованные стороны и взаимодействие",["r98"]],["Бэклог, WBS и сводный план",["extra-plan","r118"]],["Приёмка и приживление",["r119"]]]},{"name":"Итоговое занятие","result":"Демонстрация первого раунда от жеребьёвки до обсуждения решений игрока.","branches":[["Показ раунда «Античность»",["r120"]]]},{"name":"Разработка эпох","result":"Общий шаблон раунда, распределение работ и график проверки следующих пяти эпох.","branches":[["Распределение задач и общий шаблон",["r121","r122"]],["Формат раундов и загрузка команды",["r125","r143"]]]},{"name":"Средневековье · утверждение раунда","result":"Раунд «Средневековье» проходит от запуска до итогового разбора. В протоколе зафиксированы выводы экспертов и результаты повторной проверки.","branches":[["Источники и идея сюжета",["r123","r124"]],["Сценарий и игровые механики",["r126","r127","extra-plot1"]],["Тексты, визуал и сборка",["r133","r134","r136"]],["Проверка командой и консультантом",["r144","r150"]],["Экспертный тест и разбор замечаний",["r151","r154","r155"]],["Доработка и выпуск раунда",["r162","r167","r168","extra-update1"]]]},{"name":"Возрождение · утверждение раунда","result":"Раунд «Возрождение» проходит от запуска до итогового разбора. В протоколе зафиксированы выводы экспертов и результаты повторной проверки.","branches":[["Источники и идея сюжета",["r128","r129"]],["Сценарий и игровые механики",["r130","r131","extra-plot2"]],["Тексты, визуал и сборка",["r141","r142","r153"]],["Проверка командой и консультантом",["r161","r163"]],["Экспертный тест и разбор замечаний",["r164","r169","r170"]],["Доработка и выпуск раунда",["r174","r178","r179","extra-update2"]]]},{"name":"XVII век · утверждение раунда","result":"Раунд «XVII век» проходит от запуска до итогового разбора. В протоколе зафиксированы выводы экспертов и результаты повторной проверки.","branches":[["Источники и идея сюжета",["r132","r135"]],["Сценарий и игровые механики",["r137","r138","extra-plot3"]],["Тексты, визуал и сборка",["r148","r149","r156"]],["Проверка командой и консультантом",["r165","r175"]],["Экспертный тест и разбор замечаний",["r176","r180","r181"]],["Доработка и выпуск раунда",["r185","r191","r192","extra-update3"]]]},{"name":"Модерн · утверждение раунда","result":"Раунд «Модерн» проходит от запуска до итогового разбора. В протоколе зафиксированы выводы экспертов и результаты повторной проверки.","branches":[["Источники и идея сюжета",["r139","r140"]],["Сценарий и игровые механики",["r145","r146","extra-plot4"]],["Тексты, визуал и сборка",["r159","r160","r166"]],["Проверка командой и консультантом",["r173","r182"]],["Экспертный тест и разбор замечаний",["r183","r186","r187"]],["Доработка и выпуск раунда",["r188","r196","r197","extra-update4"]]]},{"name":"Современность · утверждение раунда","result":"Раунд «Современность» проходит от запуска до итогового разбора. В протоколе зафиксированы выводы экспертов и результаты повторной проверки.","branches":[["Источники и идея сюжета",["r147","r152"]],["Сценарий и игровые механики",["r157","r158","extra-plot5"]],["Тексты, визуал и сборка",["r171","r172","r177"]],["Проверка командой и консультантом",["r184","r189"]],["Экспертный тест и разбор замечаний",["r190","r193","r194"]],["Доработка и выпуск раунда",["r195","r198","r199","extra-update5"]]]},{"name":"Общая сборка","result":"В одной сборке открываются все шесть раундов. После каждого раунда игрок может вернуться к выбору эпохи.","branches":[["Общее меню и переходы между эпохами",["r200","r201","r202"]],["Единое оформление",["r203","pbs-visual"]],["Проверка шести раундов с экспертами",["r204","r205","r206"]],["Финальный тест с однокурсниками",["pbs-exam","pbs-run","pbs-record"]],["Исправления и повторная проверка",["r208"]]]},{"name":"Demo Day","result":"Стенд и рабочая сборка для гостей Demo Day. Сценарий показа охватывает все шесть эпох.","branches":[["Стенд и репетиция",["r207","r209"]],["Демонстрация игры",["r210"]]]},{"name":"Утверждение игры","result":"Итоговая версия игры, письмо преподавателя со ссылкой на неё и подтверждение условий использования на бакалавриате.","branches":[["Условия внедрения",["pbs-review","pbs-requirements","pbs-retest","pbs-approval"]],["Проверка содержания курса и утверждение игры",["pbs-course-review","pbs-course-signoff"]]]},{"name":"Пилот в курсе","result":"Проведение раунда на занятии, ответы студентов и результаты проверки доработок на следующем занятии.","branches":[["Место игры в курсе и материалы для занятия",["pbs-when","pbs-guide","pbs-setup"]],["Проведение раунда и разбор решений",["pbs-pilot","pbs-reflection"]],["Анкета и оценка образовательных результатов",["pbs-survey","pbs-metrics"]],["Доработка и повторное проведение",["pbs-feedback","pbs-next","pbs-revise","pbs-repeat"]]]},{"name":"Передача игры","result":"У учебного офиса и преподавателя есть доступ к игре, памятка и план проведения на следующий учебный год.","branches":[["Материалы и план следующего запуска",["pbs-handoff","pbs-nextyear"]],["Завершение работ по пилоту",["extra-adoption"]]]}],"deps":{"r2":["r1"],"r3":["r2"],"r4":["r3"],"r5":["r4"],"r6":["r4"],"r7":["r4"],"r8":["r4"],"r9":["r4"],"r10":["r5","r6","r7","r8","r9"],"r11":["r10"],"r12":["r11"],"r13":["r12"],"r14":["r13"],"r15":["r14"],"r16":["r11"],"r17":["r15","r16"],"r18":["r17"],"r19":["r18"],"r20":["r19"],"r21":["r20"],"r22":["r21"],"r23":["r22"],"r24":["r23"],"r25":["r24"],"r26":["r25"],"r27":["r25"],"r28":["r25"],"r29":["r28"],"r30":["r15","r25"],"r31":["r30"],"r32":["r27","r31"],"r33":["r26","r29","r32"],"r34":["r0"],"r35":["r33","r34"],"r36":["r35"],"r37":["r36"],"r38":["r37"],"extra-eras":["r38"],"r39":["r38"],"r40":["r38"],"r41":["r39","r40"],"r42":["r41"],"r43":["r42"],"r44":["r43"],"r45":["r44"],"r46":["r45"],"r47":["r46"],"r48":["r47"],"r49":["r48"],"r50":["r48"],"r51":["r49","r50"],"r52":["r51"],"r53":["r50"],"r54":["r53"],"r55":["r52","r54"],"r56":["r55"],"r57":["r56"],"r58":["r57"],"r59":["r58"],"r60":["r59"],"r61":["r60"],"r62":["r61"],"r63":["r62"],"r64":["r63"],"r65":["r64"],"r66":["r65"],"r67":["r66"],"r68":["r67"],"r69":["r57"],"r70":["r69"],"r71":["r70"],"r72":["r70","r62"],"r73":["r62","r69"],"r74":["r71","r72","r73"],"r75":["r65"],"r76":["r75"],"r77":["r76"],"r78":["r76"],"r79":["r54","r78"],"r80":["r79"],"r81":["r53","r78"],"r82":["r77","r84"],"r83":["r77"],"r84":["r80","r81"],"extra-plot0":["r57","r62"],"r85":["extra-plot0","r68","r71","r72","r73","r79","r83"],"r87":["r85"],"r88":["r87"],"r89":["r88"],"r90":["r89"],"r91":["r90"],"r92":["r91"],"r93":["r92"],"r94":["r93"],"r95":["r83"],"r96":["r95"],"r99":["r74","r82","r94","r96"],"r100":["r99"],"r101":["r100"],"r103":["r31","r87"],"r102":["r103"],"r104":["r101","r102"],"r105":["r104"],"r106":["r105"],"r107":["r91"],"r108":["r107"],"r109":["r108","r101"],"r110":["r109"],"r111":["r106","r110"],"r112":["r111"],"r113":["r112"],"r114":["r113"],"r115":["r114"],"r116":["r115"],"r117":["r116"],"extra-update0":["r117"],"r86":["r36"],"r97":["r86","extra-eras"],"r98":["r86"],"extra-plan":["r97"],"r118":["r98","extra-plan"],"r119":["r98","r106"],"r120":["r117"],"r121":["r117"],"r122":["r117"],"r125":["r120"],"r143":["r121","r122"],"r123":["r121","extra-eras"],"r124":["r123"],"r126":["r124"],"r127":["r126"],"extra-plot1":["r127"],"r133":["extra-plot1"],"r134":["extra-plot1"],"r136":["r133","r134","r122"],"r144":["r136"],"r150":["r144"],"r151":["r150"],"r154":["r151"],"r155":["r154"],"r162":["r155"],"r167":["r162"],"r168":["r167"],"extra-update1":["r168"],"r128":["r121","extra-eras"],"r129":["r128"],"r130":["r129"],"r131":["r130"],"extra-plot2":["r131"],"r141":["extra-plot2"],"r142":["extra-plot2"],"r153":["r141","r142","r122"],"r161":["r153"],"r163":["r161"],"r164":["r163"],"r169":["r164"],"r170":["r169"],"r174":["r170"],"r178":["r174"],"r179":["r178"],"extra-update2":["r179"],"r132":["r121","extra-eras"],"r135":["r132"],"r137":["r135"],"r138":["r137"],"extra-plot3":["r138"],"r148":["extra-plot3"],"r149":["extra-plot3"],"r156":["r148","r149","r122"],"r165":["r156"],"r175":["r165"],"r176":["r175"],"r180":["r176"],"r181":["r180"],"r185":["r181"],"r191":["r185"],"r192":["r191"],"extra-update3":["r192"],"r139":["r121","extra-eras"],"r140":["r139"],"r145":["r140"],"r146":["r145"],"extra-plot4":["r146"],"r159":["extra-plot4"],"r160":["extra-plot4"],"r166":["r159","r160","r122"],"r173":["r166"],"r182":["r173"],"r183":["r182"],"r186":["r183"],"r187":["r186"],"r188":["r187"],"r196":["r188"],"r197":["r196"],"extra-update4":["r197"],"r147":["r121","extra-eras"],"r152":["r147"],"r157":["r152"],"r158":["r157"],"extra-plot5":["r158"],"r171":["extra-plot5"],"r172":["extra-plot5"],"r177":["r171","r172","r122"],"r184":["r177"],"r189":["r184"],"r190":["r189"],"r193":["r190"],"r194":["r193"],"r195":["r194"],"r198":["r195"],"r199":["r198"],"extra-update5":["r199"],"r200":["r117","r168","r179","r192","r197","r199"],"r201":["r200"],"r202":["r201"],"r203":["r202"],"pbs-visual":["r203"],"r204":["r202"],"r205":["r204","pbs-visual"],"r206":["r205"],"pbs-exam":["r202"],"pbs-run":["pbs-exam"],"pbs-record":["pbs-run"],"r208":["r206","pbs-record"],"r207":["r202"],"r209":["r207","r208"],"r210":["r209"],"pbs-review":["r125","r210"],"pbs-requirements":["pbs-review"],"pbs-retest":["pbs-requirements"],"pbs-approval":["pbs-retest"],"pbs-course-review":["pbs-approval"],"pbs-course-signoff":["pbs-course-review"],"pbs-when":["pbs-course-signoff"],"pbs-guide":["pbs-when"],"pbs-setup":["pbs-guide"],"pbs-pilot":["pbs-setup"],"pbs-reflection":["pbs-pilot"],"pbs-survey":["pbs-reflection"],"pbs-metrics":["pbs-survey"],"pbs-feedback":["pbs-metrics"],"pbs-next":["pbs-feedback"],"pbs-revise":["pbs-feedback"],"pbs-repeat":["pbs-next","pbs-revise"],"pbs-handoff":["pbs-repeat"],"pbs-nextyear":["pbs-handoff"],"extra-adoption":["pbs-nextyear"]},"paths":[["Проект определён",[["Проект определён"],["Проведено интервью"],["Определена концепция"],["Концепция проверена, внесены правки"],["Утверждена концепция"],["Определены эпохи для проработки"],["Согласованы эпохи для проработки"],["Подготовлен пентабазис"],["Подготовлен бэклог плановых задач"],["Подготовлены PBS, WBS, PFD"],["Подготовлены анализ стейхолдеров и план взаимодействия"],["Подготовлены планы приёмки, приживления и сводный план"]]],["Проект создан",[["Проект создан"],["Эпоха создана"],["Эпоха создана","Собрана информация"],["Эпоха создана","Предложена идея сюжета"],["Эпоха создана","Идея сюжета проверена и доработана"],["Эпоха создана","Идея сюжета проверена и доработана","Определён сюжет"],["Эпоха создана","Идея сюжета проверена и доработана","Определены механики эпохи"],["Эпоха создана","Идея сюжета проверена и доработана","Подготовлены тексты"],["Эпоха создана","Идея сюжета проверена и доработана","Подготовлен визуал"],["Эпоха создана","Сюжет и механики согласованы преподавателем"],["Эпоха создана","Собран прототип эпохи"],["Эпоха создана","Собран прототип эпохи","Прототип протестирован командой"],["Эпоха создана","Собран прототип эпохи","Внесены правки после внутреннего теста"],["Эпоха создана","Собран прототип эпохи","Проведено согласование с консультантом"],["Эпоха создана","Собран прототип эпохи","Внесены правки по итогам согласования"],["Эпоха создана","Собран прототип эпохи","Проведён тест на однокурсниках"],["Эпоха создана","Собран прототип эпохи","Проведён тест с доп. экспертами"],["Эпоха создана","Собран прототип эпохи","Собраны комментарии"],["Эпоха создана","Собран прототип эпохи","Внесены правки"],["Эпоха создана","Эпоха утверждена командой"],["Эпоха создана","Бэклог актуализирован по правкам и прогрессу"],["Эпохи собраны в одну игру"],["Эпохи собраны в одну игру","Командой проверена согласованность визуала и оформления"],["Эпохи собраны в одну игру","Проведён финальный тест на однокурсниках"],["Эпохи собраны в одну игру","Игра утверждена совместно с преподавателем курса"]]],["Проект внедрён",[["Внедрение согласовано с Вероникой"],["Внедрение согласовано с Вероникой","Внесены правки"],["Внедрение согласовано с Вероникой","Проведён тест"],["Место игры в курсе согласовано с преподавателем"],["Проведена эпоха"],["Проведена эпоха","Доработаны следующие эпохи при необходимости"],["Собрана обратная связь"],["Собрана обратная связь","Внесены правки по итогам"],["Согласовано проведение игры на бакалавриате в следующем году"],["Бэклог актуализирован по правкам и прогрессу"]]]]}</script>
+<script id="workload" type="application/json">{"limit":20,"plan":{"r18":["2026-10-30",1,2,2],"r26":["2026-11-02",1.5,1.5],"r63":["2026-11-17",1.5,1],"r65":["2026-11-17",1,0,0,0,0,0,1],"r68":["2026-11-17",3,0,0,1],"r75":["2026-11-17",3,2,1],"r83":["2026-11-18",2.5,0,0,0,0,3.5],"r82":["2026-12-14",1.5,3,0,0,0,0,0,0,0,0,0,3.5],"r99":["2026-12-15",1.5,0,2.5,3.5,0,0,2,0,0,0.5],"r119":["2026-12-16",1,0,0,0,1.5,0,3,0,0,0.5],"r122":["2026-12-21",3.5,0,3.5],"extra-plan":["2026-12-15",2,2.5,1,0,2,0,0,0,0,0.5],"r136":["2027-01-14",2,0,3],"r153":["2027-01-17",3,0,1,0,1],"r156":["2027-01-18",3,0,2],"r166":["2027-01-20",1.5,1,2.5],"r177":["2027-01-23",2.5,0,2.5],"r202":["2027-02-07",1,3],"r207":["2027-02-12",2.5,3,0,1.5],"r208":["2027-02-13",3.5,2,1.5],"pbs-requirements":["2027-02-25",3.5,3.5,3.5,4.5],"pbs-next":["2027-03-21",3,3,3.5,3.5],"pbs-revise":["2027-03-27",3,3.5,3.5],"r2":["2026-10-24",1,3],"r72":["2026-11-18",3.5,3.5,1],"r97":["2026-12-04",3,3.5,3.5],"pbs-review":["2027-02-20",1,3],"pbs-course-review":["2027-03-04",3,3],"r69":["2026-11-17",3,0,1],"r70":["2026-11-18",3,0,3.5,0,1.5],"r71":["2026-11-18",2,0,2.5,0,0,0,2.5,1],"r93":["2026-12-12",1,3,3.5,3.5],"r133":["2027-01-14",3,0,2.5,2],"r141":["2027-01-17",3.5,0,0,0,2.5,1.5],"r148":["2027-01-18",1,0,3,0,0,3.5],"r159":["2027-01-20",3.5,4],"r171":["2027-01-23",1.5,3,3],"r14":["2026-10-30",1,0.5],"r19":["2026-10-30",1,0.5],"r25":["2026-11-02",0.5,0.5],"r28":["2026-11-02",0.5,0.5],"r49":["2026-11-14",1,0.5],"r55":["2026-11-14",1.5,0,0.5],"r56":["2026-11-14",1,0.5],"r60":["2026-11-16",1.5,0.5],"r85":["2026-11-20",1.5,3,1.5],"r90":["2026-11-25",2,3],"r74":["2026-12-10",3,3],"r118":["2026-12-16",2.5,3,0,3.5],"r126":["2026-12-23",3,0.5],"r130":["2026-12-26",3,0.5],"r137":["2027-01-14",1,2,0,0.5],"r138":["2027-01-14",2.5,0,0,0.5],"r145":["2027-01-16",1.5,0,2],"r146":["2027-01-16",1.5,1.5],"r157":["2027-01-18",2,1.5],"r158":["2027-01-18",2,1],"r201":["2027-02-06",3,3,3,3.5,3.5],"pbs-guide":["2027-03-14",3,3,3],"r16":["2026-10-30",3.5,3.5],"r29":["2026-11-02",3.5,4.5],"r76":["2026-11-17",3,0,0,2],"r77":["2026-11-17",2.5,1.5],"r78":["2026-11-17",2,0,0,0,1],"r79":["2026-11-18",3.5,1,0,3.5],"r80":["2026-12-12",3,3.5,3.5,1],"r81":["2026-12-12",2,0,3.5,3.5,0,1.5,0,0,0,1.5],"r98":["2026-12-04",3,1.5,3.5],"r134":["2027-01-14",3,0,2.5,2],"r142":["2027-01-17",3.5,0,0,0,2.5,1.5],"r149":["2027-01-18",1,0,3,0,0,3.5],"r160":["2027-01-20",3.5,4],"r172":["2027-01-23",1.5,3,3],"r203":["2027-02-09",3,3,0,0,1],"pbs-visual":["2027-02-09",3,3.5,2.5],"r3":["2026-10-25",2,3],"r12":["2026-10-30",1.5,2.5],"r27":["2026-11-02",1,1],"r31":["2026-11-02",1,1],"r37":["2026-11-06",1.5,2.5],"r39":["2026-11-07",1,0,3],"r50":["2026-11-14",2.5,3,0,0.5],"r51":["2026-11-14",2,1],"r52":["2026-11-14",2.5,0,0,0,0.5],"r57":["2026-11-14",1.5,0.5],"r95":["2026-11-28",1.5,1.5],"r103":["2026-12-12",2,3],"r123":["2026-12-21",1.5,3],"r128":["2026-12-24",1.5,3],"r178":["2027-01-23",1,1],"r132":["2027-01-12",1.5,3],"r139":["2027-01-14",1.5,3],"r147":["2027-01-16",3.5,1],"r204":["2027-02-10",3,0,1],"pbs-exam":["2027-02-10",2,0,0,1],"r205":["2027-02-11",4,0,1],"r206":["2027-02-11",1,1],"pbs-record":["2027-02-11",1.5,0.5],"pbs-retest":["2027-02-28",3,3],"pbs-metrics":["2027-03-20",3,3]},"baseline":{"r1":"1","r3":"2","r4":"1,5","r5":"1","r6":"1","r7":"1","r8":"1","r10":"1,5","r12":"2","r14":"1,5","r15":"1","r17":"2","r18":"1,5","r19":"2","r20":"2","r22":"2","r24":"1,5","r25":"2","r28":"2","r29":"3","r30":"1","r31":"1,5","r35":"3","r36":"1","r40":"3","r42":"2","r43":"2","r47":"2","r49":"2","r51":"2","r52":"2","r53":"1","r54":"1","r55":"3","r56":"2","r58":"2","r59":"2","r60":"3","r61":"1","r62":"1,5","r64":"1","r66":"1","r68":"1,5","r75":"1,5","r85":"8","r88":"2","r89":"1","r86":"2,1","r90":"3","r98":"3,1","r80":"4,7","r81":"4,7","r93":"4,3","r94":"1,8","r103":"4,2","r84":"4,7","r102":"2,4","r107":"0,4","r82":"9,5","r108":"0,4","r99":"50,6","r100":"3,2","r101":"1,1","r104":"3,2","r105":"1,1","r106":"0,8","r109":"0,9","r110":"0,4","r111":"0,7","r112":"2,1","r113":"0,6","extra-plan":"3,2","r114":"1,8","r115":"5","r116":"3,9","r117":"1,6","extra-update0":"1","r118":"3,1","r119":"2,1","r120":"8,4","r121":"2,1","r122":"6,4","r123":"8,5","r124":"1,2","r126":"3","r127":"6,4","extra-plot1":"1","r128":"8,5","r129":"1,2","r125":"2,1","r130":"3","r131":"6,4","extra-plot2":"1","r132":"8,5","r135":"1,2","r133":"16","r134":"45,6","r136":"26,1","r137":"3","r138":"6,4","r139":"8,5","r140":"1,2","extra-plot3":"1","r144":"4,3","r145":"3","r146":"6,4","r147":"8,5","r150":"5,2","r151":"6,4","r152":"1,2","extra-plot4":"1","r141":"16","r142":"45,6","r153":"26,1","r154":"3,2","r155":"3,6","r148":"16","r149":"45,6","r156":"26,1","r157":"3","r158":"6,4","r161":"4,3","extra-plot5":"1","r162":"9,5","r163":"5,2","r164":"6,4","r165":"4,3","r159":"16","r160":"45,6","r166":"26,1","r167":"3,1","r168":"1","extra-update1":"1","r169":"3,2","r170":"3,6","r173":"4,3","r174":"9,5","r175":"5,2","r176":"6,4","r171":"16","r172":"45,6","r177":"26,1","r178":"3,1","r179":"1","extra-update2":"1","r180":"3,2","r181":"3,6","r182":"5,2","r183":"6,4","r184":"4,3","r185":"9,5","r186":"3,2","r187":"3,6","r188":"9,5","r189":"5,2","r190":"6,4","r191":"3,1","r192":"1","extra-update3":"1","r193":"3,2","r194":"3,6","r195":"9,5","r196":"3,1","r197":"1","extra-update4":"1","r198":"3,1","r199":"1","extra-update5":"1","r201":"4,3","r202":"4,3","r203":"4,3","pbs-visual":"4","r204":"1,2","pbs-exam":"0,9","r206":"1,1","pbs-run":"1,8","r207":"6,5","r208":"6,4","r209":"2","r210":"4,1","pbs-review":"2,1","pbs-requirements":"8,5","pbs-retest":"4,3","pbs-approval":"1,1","pbs-course-review":"2,4","pbs-course-signoff":"1,2","pbs-when":"3,2","pbs-guide":"4,3","pbs-setup":"0,6","pbs-pilot":"1,6","pbs-survey":"0,9","pbs-metrics":"1,2","pbs-next":"6,4","pbs-revise":"5,4","pbs-repeat":"3,2","pbs-handoff":"0,4","pbs-nextyear":"0,7"},"hours":{"r0":"2","r1":"1,5","r2":"4","r3":"5","r4":"2","r5":"1","r6":"1","r7":"1","r8":"1","r9":"1,5","r10":"1,5","r11":"1,5","r12":"4","r13":"1","r14":"1,5","r15":"1","r16":"7","r17":"1,5","r18":"5","r19":"1,5","r20":"1,5","r21":"1","r22":"1","r23":"2","r24":"1","r25":"1","r26":"3","r27":"2","r28":"1","r29":"8","r30":"1,5","r31":"2","r32":"1","r33":"0,5","r34":"1","r35":"4","r36":"1","r37":"4","r38":"1","extra-eras":"2","r39":"4","r40":"3","r41":"2","r42":"1,5","r43":"2","r44":"1","r45":"2","r46":"1","r47":"1,5","r48":"2","r49":"1,5","r50":"8","r51":"3","r52":"3","r53":"1","r54":"1","r55":"2","r56":"1,5","r57":"2","r58":"1","r59":"1,5","r60":"2","r61":"0,5","r62":"1","r63":"2,5","r64":"1","r65":"2","r66":"1","r67":"2","r68":"4","r69":"4","r75":"6","r76":"5","r77":"4","r78":"3","r70":"8","r71":"10","r72":"8","r73":"3","r79":"8","r83":"6","extra-plot0":"2","r85":"8","r87":"1","r88":"2","r89":"1","r86":"3","r90":"5","r91":"1,5","r92":"1,5","r95":"3","r96":"2","r97":"10","r98":"8","r74":"6","r80":"13","r81":"12","r93":"11","r94":"2","r103":"5","r84":"4","r102":"1","r107":"1","r82":"8","r108":"1,5","r99":"12","r100":"3","r101":"1","r104":"1,5","r105":"0,5","r106":"0,5","r109":"1,5","r110":"0,5","r111":"0,5","r112":"0,5","r113":"0,5","extra-plan":"8"},"bounds":{"r121":[2,4],"r122":[5.5,9],"r123":[3.5,6],"r126":[2.5,4.5],"r127":[2,4],"r128":[3.5,6],"r130":[2.5,4.5],"r131":[2,4],"r132":[3.5,6],"r133":[6,9.5],"r134":[6,9.5],"r136":[4,6.5],"r137":[2.5,4.5],"r138":[2,4],"r139":[3.5,6],"r145":[2.5,4.5],"r146":[2,4],"r147":[3.5,6],"r151":[2,4],"r141":[6,9.5],"r142":[6,9.5],"r153":[4,6.5],"r148":[6,9.5],"r149":[6,9.5],"r156":[4,6.5],"r157":[2.5,4.5],"r158":[2,4],"r162":[2,3.5],"r164":[2,4],"r159":[6,9.5],"r160":[6,9.5],"r166":[4,6.5],"r174":[2,3.5],"r176":[2,4],"r171":[6,9.5],"r172":[6,9.5],"r177":[4,6.5],"r183":[2,4],"r185":[2,3.5],"r188":[2,3.5],"r190":[2,4],"r195":[2,3.5],"r200":[2,4],"r201":[12.5,20],"r202":[3,5],"r203":[5.5,9],"pbs-visual":[7,11.5],"r204":[3,5],"pbs-exam":[2,4],"r205":[4,6.5],"r207":[5.5,9],"r208":[5.5,9],"r210":[3,5],"pbs-review":[3,5],"pbs-requirements":[12,19],"pbs-retest":[4.5,7.5],"pbs-course-review":[4.5,7.5],"pbs-when":[2,4],"pbs-guide":[7,11.5],"pbs-metrics":[4.5,7.5],"pbs-next":[10,16.5],"pbs-revise":[8,12.5],"pbs-repeat":[2,4],"pbs-handoff":[2,3.5],"extra-adoption":[2,4]},"baseline8":{"r0":"1","r1":"0,5","r2":"1","r3":"1,5","r4":"1","r5":"0,5","r6":"0,5","r7":"0,5","r8":"0,5","r9":"1","r10":"1","r11":"1","r12":"1,5","r13":"0,5","r14":"1","r15":"0,5","r16":"2","r17":"1","r18":"1","r19":"1,5","r20":"1,5","r21":"1","r22":"1","r23":"1","r24":"1","r25":"1","r26":"1","r27":"1","r28":"1,5","r29":"2","r30":"0,5","r31":"1","r32":"0,5","r33":"0,5","r34":"0,5","r35":"2","r36":"0,5","r37":"1","r38":"0,5","extra-eras":"1","r39":"1","r40":"2","r41":"1,5","r42":"1,5","r43":"1,5","r44":"0,5","r45":"1","r46":"1","r47":"1,5","r48":"1","r49":"1,5","r50":"4","r51":"1,5","r52":"1,5","r53":"0,5","r54":"0,5","r55":"2","r56":"1,5","r57":"1","r58":"1","r59":"1,5","r60":"2","r61":"0,5","r62":"1","r63":"1","r64":"0,5","r65":"1","r66":"0,5","r67":"1","r68":"1","r69":"1","r75":"1","r76":"2","r77":"1,5","r78":"1","r70":"4","r71":"5","r72":"2","r73":"1","r79":"4","r83":"2,5","extra-plot0":"1","r85":"6","r87":"0,5","r88":"1,5","r89":"0,5","r86":"2","r90":"2","r91":"1","r92":"1","r95":"1,5","r96":"0,5","r97":"1","r98":"3","r74":"2","r80":"4","r81":"4","r93":"3","r94":"1","r103":"2","r84":"2","r102":"0,5","r107":"0,5","r82":"3","r108":"0,5","r99":"6","r100":"2","r101":"0,5","r104":"2","r105":"1","r106":"0,5","r109":"1","r110":"0,5","r111":"0,5","r112":"1","r113":"0,5","extra-plan":"2","r114":"1","r115":"1,5","r116":"1","r117":"0,5","extra-update0":"0,5","r118":"3","r119":"1,5","r120":"1","r121":"1","r122":"4","r123":"2,5","r124":"0,5","r126":"2,5","r127":"3","extra-plot1":"0,5","r128":"2,5","r129":"0,5","r125":"1","r130":"2,5","r131":"3","extra-plot2":"0,5","r132":"2,5","r135":"0,5","r133":"4","r134":"6","r136":"4,5","r137":"2,5","r138":"3","r139":"2,5","r140":"0,5","extra-plot3":"0,5","r143":"1","r144":"1,5","r145":"2,5","r146":"3","r147":"2,5","r150":"0,5","r151":"1,5","r152":"0,5","extra-plot4":"0,5","r141":"4","r142":"6","r153":"4,5","r154":"0,5","r155":"0,5","r148":"4","r149":"6","r156":"4,5","r157":"2,5","r158":"3","r161":"1,5","extra-plot5":"0,5","r162":"2","r163":"0,5","r164":"1,5","r165":"1,5","r159":"4","r160":"6","r166":"4,5","r167":"1","r168":"0,5","extra-update1":"0,5","r169":"0,5","r170":"0,5","r173":"1,5","r174":"2","r175":"0,5","r176":"1,5","r171":"4","r172":"6","r177":"4,5","r178":"1","r179":"0,5","extra-update2":"0,5","r180":"0,5","r181":"0,5","r182":"0,5","r183":"1,5","r184":"1,5","r185":"2","r186":"0,5","r187":"0,5","r188":"2","r189":"0,5","r190":"1,5","r191":"1","r192":"0,5","extra-update3":"0,5","r193":"0,5","r194":"0,5","r195":"2","r196":"1","r197":"0,5","extra-update4":"0,5","r198":"1","r199":"0,5","extra-update5":"0,5","r200":"1","r201":"4","r202":"2","r203":"3","pbs-visual":"2","r204":"1","pbs-exam":"1","r205":"2,5","r206":"1","pbs-run":"1,5","pbs-record":"1","r207":"4","r208":"4","r209":"1,5","r210":"3","pbs-review":"1,5","pbs-requirements":"5","pbs-retest":"2","pbs-approval":"1","pbs-course-review":"2","pbs-course-signoff":"1","pbs-when":"1,5","pbs-guide":"3","pbs-setup":"0,5","pbs-pilot":"1,5","pbs-reflection":"1","pbs-survey":"0,5","pbs-metrics":"1","pbs-feedback":"1","pbs-next":"4","pbs-revise":"3","pbs-repeat":"2","pbs-handoff":"0,5","pbs-nextyear":"0,5","extra-adoption":"1"},"monthlyLimit":95}</script>
+<script id="app">
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const seedEl=$('data'),seed=JSON.parse(seedEl.textContent);
+const snapshot='<!doctype html>\n'+document.documentElement.outerHTML;
+const key='culture.backlog.v9.'+seed.id, lastKey='culture.backlog.v8.'+seed.id, priorKey='culture.backlog.v5.'+seed.id;
+const workload=JSON.parse($('workload').textContent);
+const blocks=seed.blocks||[...new Set(seed.rows.map(r=>r.pbs))];
+const knownBlocks=new Set(blocks);
+const fields=['code','work','pbs','person','status','plan','due','comment','fact'];
+const names=['Код','Работа','PBS','Исполнитель','Учебный статус','План, ч','Срок','Комментарий','Факт, ч'];
+const states=['План','В работе','Готово'];
+const $q=$('query'),$scope=$('scope'),$view=$('viewport'),$list=$('list'),$board=$('board'),$dialog=$('edit');
+const mobile=matchMedia('(max-width:820px)');
+if(location.hash==='#load')try{history.replaceState(null,'','#wbs')}catch{}
+const route=()=>location.hash.slice(1)||document.body.dataset.home||(location.protocol==='file:'?'wbs':'backlog');
+let board=route()==='board',wbs=route()==='wbs'||route()==='load',rows=[],canSave=true,toastTimer,dragId,editing=null,activeCell=null;
+
+const trim=s=>String(s??'').trim();
+const normalize=s=>trim(s).toLowerCase().replaceAll('ё','е');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const rowBlank=()=>Object.fromEntries(fields.map(f=>[f,'']));
+const valid=arr=>Array.isArray(arr)&&arr.every(r=>r&&typeof r.id==='string'&&fields.every(f=>typeof r[f]==='string')&&r.work.trim()&&knownBlocks.has(r.pbs)&&states.includes(r.status))&&new Set(arr.map(r=>r.id)).size===arr.length;
+const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a};
+const option=(text,value)=>new Option(text,value);
+const label=s=>s||'Без статуса';
+const isNum=f=>f==='plan'||f==='fact';
+const hoursOK=v=>v===''||(/^\d+(?:[.,]\d+)?$/.test(v)&&Number.isFinite(Number(v.replace(',','.'))));
+const clean=(f,v)=>isNum(f)?trim(v).replace('.',','):trim(v);
+const split=work=>{const n=work.indexOf(' · ');return n<1||!work.slice(n+3).trim()?['Без раздела',work]:[work.slice(0,n).trim(),work.slice(n+3).trim()]};
+const section=r=>split(r.work)[0].split(' / ')[0];
+const originalRows=seed.rows.map(r=>({...rowBlank(),...r}));
+const stories=[
+ ['Замысел игры','Как студент, я хочу понимать, как произведение связано с идеями и культурным контекстом своей эпохи.'],
+ ['Сюжет и выбор','Как игрок, я хочу принимать решения в роли героя и видеть, как меняется ход событий.'],
+ ['Правила и навигация','Как игрок, я хочу без подсказок понять правила, найти нужные локации и завершить раунд.'],
+ ['Проверка результата','Как студент, я хочу разобрать свой выбор и объяснить связь артефакта с идеей эпохи.'],
+ ['Шесть эпох','Как игрок, я хочу выбрать эпоху в общем меню, пройти раунд и вернуться к выбору.'],
+ ['Занятие с группой','Как преподаватель, я хочу провести раунд на занятии и обсудить со студентами их решения.'],
+ ['Планирование и показ','Как участник команды, я хочу видеть сроки, ответственных и готовность материалов к показу.']
+];
+const cutoff='2026-12-16';
+const shortDate=d=>d?d.split('-').reverse().join('.'):'Срок не указан';
+const keySign=s=>normalize(s).replace(/\s/g,'');
+function nextCode(){
+ const used=new Set(rows.map(r=>keySign(r.code)));
+ let i=1;while(used.has('мк-'+String(i).padStart(3,'0')))i++;
+ return 'МК-'+String(i).padStart(3,'0');
+}
+function uniqueCode(s,except){return !rows.some(r=>r.id!==except&&keySign(r.code)===keySign(s))}
+function stamp(r,s){r.status=s;r.updated=true;r.closed=s==='Готово'?cutoff:''}
+const fingerprint=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+function migrate(saved,version){
+ const before=new Map(saved.map(r=>[r.id,r]));
+ const out=[];
+ for(const m of originalRows){
+  const was=before.get(m.id);
+  if(!was){
+   if((version<4&&m.id.startsWith('extra-'))||(version===1&&m.id.startsWith('pbs-')))out.push({...m});
+   continue;
+  }
+  before.delete(m.id);
+  const x={...m},diff=seed.legacy?.[m.id]||{};
+  for(const k of ['code','person','plan','fact','due'])if(trim(was[k]))x[k]=was[k];
+  if(knownBlocks.has(was.pbs))x.pbs=was.pbs;
+  if(!diff.w?.includes(fingerprint(was.work)))x.work=was.work;
+  if(typeof was.comment==='string'&&diff.c!==fingerprint(was.comment))x.comment=was.comment;
+  if(version===4){
+   if(states.includes(was.status))x.status=was.status;
+   if(was.closed)x.closed=was.closed;
+  }else if(states.includes(was.status)&&m.due>=cutoff&&(version<3||was.status!==(diff.s||m.status)))stamp(x,was.status);
+  out.push(x)
+ }
+ let c=1;
+ for(const r of before.values()){
+  const x={...rowBlank(),id:r.id,story:r.story??6,point:r.point||''};
+  for(const k of fields)if(typeof r[k]==='string')x[k]=r[k];
+  if(!states.includes(x.status))x.status='План';
+  if(!trim(x.code))x.code='ДОП-'+String(c++).padStart(3,'0');
+  if(!knownBlocks.has(x.pbs))x.pbs=x.pbs.split('•').map(trim).find(v=>knownBlocks.has(v))||'Проект создан';
+  if(r.closed)x.closed=r.closed;
+  out.push(x);
+ }
+ return out.sort((a,b)=>a.due.localeCompare(b.due));
+}
+const oldValid=records=>Array.isArray(records)&&records.every(r=>typeof r?.id==='string'&&typeof r.work==='string'&&r.work.trim());
+function read(){
+ rows=originalRows.map(x=>({...x}));
+ try{
+  const val=localStorage.getItem(key);
+  if(val!==null){const v=JSON.parse(val);if(!valid(v))throw Error();rows=v}
+  else{
+   const latest=localStorage.getItem(lastKey);
+   if(latest!==null){
+    const fromLast=JSON.parse(latest);if(!valid(fromLast))throw Error();
+    rows=syncPlan(fromLast,true);localStorage.setItem(key,JSON.stringify(rows));return;
+   }
+   const prior=localStorage.getItem(priorKey);
+   if(prior!==null){
+    const fromPrevious=JSON.parse(prior);if(!valid(fromPrevious))throw Error();
+    rows=syncPlan(fromPrevious);localStorage.setItem(key,JSON.stringify(rows));return;
+   }
+   for(const [index,prev] of (seed.previous||[]).entries()){
+    const raw=localStorage.getItem(prev);if(raw===null)continue;
+    const old=JSON.parse(raw);if(!oldValid(old))throw Error();
+    const enriched=syncPlan(migrate(old,4-index));if(!valid(enriched))throw Error();
+    rows=enriched;localStorage.setItem(key,JSON.stringify(rows));return;
+   }
+   localStorage.setItem(key+'.check','1');localStorage.removeItem(key+'.check')
+  }
+ }catch{warn()}
+}
+
+const countForm=new Intl.PluralRules('ru');
+function setCount(n){
+ const partial=(board||wbs)&&n<rows.length;
+ $('count').classList.toggle('partial',partial);
+ if(partial){
+  $('count').textContent=n+' из '+rows.length+'\u00a0'+(rows.length%10===1&&rows.length%100!==11?'задачи':'задач');
+  return;
+ }
+ const word=({one:'задача',few:'задачи',many:'задач'})[countForm.select(n)]||'задач';
+ $('count').textContent=n+'\u00a0'+word;
+}
+function notice(message,undo){
+ clearTimeout(toastTimer);
+ const t=$('toast'),b=t.querySelector('button'); t.querySelector('span').textContent=message;
+ b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo?.()};t.hidden=false;
+ toastTimer=setTimeout(()=>{t.hidden=true},undo?8000:3800);
+}
+function warn(){
+ canSave=false;$('saved').textContent='Правки только до закрытия страницы';$('saved').classList.add('warn');
+ notice('Сохранение недоступно. Скачайте копию через меню «…».');
+}
+
+let savedTimer;
+function save(){
+ if(!canSave){warn();return}
+ try{localStorage.setItem(key,JSON.stringify(rows));clearTimeout(savedTimer);$('saved').textContent='Сохранено';savedTimer=setTimeout(()=>{if(canSave)$('saved').textContent=''},2000)}catch{warn()}
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==key||!e.newValue)return;
+ try{const updated=JSON.parse(e.newValue);if(!valid(updated))return;
+ if(activeCell||$dialog.open){notice('В другой вкладке есть правки. Проверьте текущую работу.')}
+ rows=updated;ensureTree();filters();if(!activeCell)render();}catch{}
+});
+function filters(){
+ $('people').replaceChildren(...[...new Set(rows.map(r=>r.person).filter(Boolean))].sort().map(n=>option(n,n)));
+
+}
+
+const structure=JSON.parse($('structure').textContent);
+const {points,paths,deps}=structure;
+const treeBody=$('treeBody'),wFilter=$('wFilter'),branchMenu=$('fbranch');
+const positions=new Map(),layers=new Map(),leaves=new Map(),pbsGroups=new Map();
+const pad=i=>String(i).padStart(2,'0');
+const pointTitle=i=>i===4?'Античность · подготовка к показу 17.12':points[i-1].name;
+points.forEach((g,i)=>{
+ const choices=el('optgroup');choices.label=pad(i+1)+' · '+pointTitle(i+1);
+ g.branches.forEach(([label,ids],j)=>{
+  const key=pad(i+1)+'.'+pad(j+1),info={key,mi:i+1,index:j+1,label,point:g.name};
+  layers.set(key,info);choices.append(option(key+' · '+label,key));
+  ids.forEach((id,k)=>positions.set(id,key+'.'+pad(k+1)));
+ });
+ branchMenu.append(choices);
+});
+paths.forEach(([parent,list],p)=>list.forEach((path,b)=>{
+ const leaf=path.at(-1),key='p'+p+'.'+b,item={parent,path,key,p,b,leaf};
+ pbsGroups.set(key,item);if(!leaves.has(leaf))leaves.set(leaf,[]);leaves.get(leaf).push(item);
+}));
+const codeOf=r=>r.wbs||positions.get(r.id);
+const branchOf=r=>layers.get(codeOf(r)?.split('.').slice(0,2).join('.'));
+const previousOf=r=>r.after||deps[r.id]||[];
+const productOf=r=>{
+ const choices=leaves.get(r.pbs);
+ return choices.length===1?choices[0]:choices.find(c=>c.p===(branchOf(r).mi>=15?2:1))||choices[0];
+};
+const pbsPath=r=>[...new Set([productOf(r).parent,...productOf(r).path])].join(' / ');
+function newPosition(branch){
+ const used=[...positions.values(),...rows.map(codeOf)].filter(v=>v?.startsWith(branch+'.')).map(v=>Number(v.split('.')[2]));
+ return branch+'.'+pad(1+Math.max(0,...used));
+}
+function ensureTree(){
+ const occupied=new Set();
+ for(const r of rows){
+  if(!branchOf(r)||occupied.has(codeOf(r))){
+   const mi=points.findIndex(g=>g.name===r.point)+1;
+   const near=originalRows.find(x=>positions.has(x.id)&&x.pbs===r.pbs&&(!mi||x.point===r.point));
+   const fallback=near?positions.get(near.id).slice(0,5):mi?pad(mi)+'.01':'05.03';
+   r.wbs=newPosition(fallback);
+  }
+  occupied.add(codeOf(r));r.point=branchOf(r).point;
+ }
+}
+const byCode=(a,b)=>codeOf(a).localeCompare(codeOf(b),'ru',{numeric:true});
+const ruNum=new Intl.NumberFormat('ru-RU',{useGrouping:'always',maximumFractionDigits:6});
+const numVal=v=>Number(String(v||'0').replace(',','.'))||0;
+const fmt=v=>ruNum.format(v);
+function portions(r){
+ const spec=workload.plan[r.id],total=numVal(r.plan);
+ if(!spec||spec[0]!==r.due||spec.slice(1).reduce((a,b)=>a+b,0)!==total)return [[r.due,total]];
+ return spec.slice(1).map((h,i)=>[shiftDate(r.due,i-spec.length+2),h]).filter(([,n])=>n>0);
+}
+function shiftDate(d,n){const dt=new Date(d+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()+n);return dt.toISOString().slice(0,10)}
+const estHours=r=>r.status==='Готово'&&r.fact===''?(workload.hours[r.id]||''):'';
+const shownHours=r=>r.fact||estHours(r);
+const numberText=v=>String(Math.round(v*1e6)/1e6).replace('.',',');
+function calcCell(node,calc){
+ if(calc){
+  node.classList.add('computed');node.setAttribute('title','Расчётная оценка времени по завершённым задачам');
+  node.append(el('span','modelTag',calc===2?'с оценкой':'расчёт'));
+ }
+ return node
+}
+function priorityLabel(r){
+ const releases=rows.filter(v=>previousOf(v).includes(r.id)).length;
+ const keyDates=[6,14,15,17].includes(branchOf(r).mi);
+ return releases>=2||keyDates?'Высокий':'Обычный';
+}
+function workStage(r){
+ const mi=branchOf(r).mi;
+ return mi<=6?'Первый показ':mi<=14?'Demo Day':'Внедрение';
+}
+function limits(r){
+ const v=workload.bounds[r.id],n=numVal(r.plan);
+ if(r.status!=='План'||n<2.5)return null;
+ if(v&&n>=v[0]&&n<=v[1])return v;
+ return [Math.floor(n*1.6)/2,Math.ceil(n*2.5)/2]
+}
+function spread(r){
+ const span=limits(r);return span?span.map(fmt).join('–')+' ч':''
+}
+function labelPlan(r){
+ const range=spread(r);
+ const cell=el('td','wtPlan num',r.plan);
+ if(range){cell.title='Диапазон оценки '+range;cell.append(el('small','planRange',range))}
+ return cell;
+}
+function showTimeInputs(r){
+ const box=$('timeDetail');box.replaceChildren();box.hidden=!r;
+ $('ffact').placeholder='';
+ if(!r)return;
+ const add=(what,description)=>{const entry=el('div','tmItem');entry.append(el('span','',what),el('span','',description));box.append(entry)};
+ const range=spread(r);
+ if(range)add('Диапазон оценки',range);
+ const slots=portions(r);
+ if(slots.length>1)add('По дням',slots.map(([d,h])=>shortDate(d).slice(0,5)+' · '+fmt(h)+' ч').join('   /   '));
+ const h=shownHours(r);
+ if(h!==''){
+  const delta=numVal(h)-numVal(r.plan);
+  add(estHours(r)?'Расчётный факт':'Факт',h+' ч · '+(Math.abs(delta)<.00001?'по плану':(delta>0?'+':'−')+fmt(Math.abs(delta))+' ч к плану'));
+  if(estHours(r))$('ffact').placeholder='По расчёту '+h+' ч';
+ }
+ add('Этап',workStage(r));add('Приоритет',priorityLabel(r));
+}
+function syncPlan(v,recent=false){
+ const originals=new Map(originalRows.map(r=>[r.id,r]));
+ return v.map(t=>{
+  const prior=recent?workload.baseline8[t.id]:(workload.baseline[t.id]??workload.baseline8[t.id]),r=originals.get(t.id);
+  if(r&&prior!==undefined&&numVal(t.plan)===numVal(prior))t.plan=r.plan;
+  return t;
+ });
+}
+
+const sumField=(items,f)=>items.reduce((s,r)=>s+numVal(r[f]),0);
+function totals(items){
+ const done=items.reduce((s,x)=>s+Number(x.status==='Готово'),0);
+ const factCount=items.filter(x=>shownHours(x)!=='').length,models=items.filter(x=>estHours(x)!=='').length;
+ const status=items.length===done?'Готово':items.some(x=>x.status==='В работе')?'В работе':done?'Частично':'План';
+ const last=items.reduce((d,r)=>r.due>d?r.due:d,'');
+ return {n:items.length,done,status,last,plan:fmt(sumField(items,'plan')),fact:factCount?fmt(items.reduce((s,r)=>s+numVal(shownHours(r)),0)):'—',factCount,models};
+}
+function readyCount(x){
+ const box=el('span','wProgress'),count=el('span','',x.done+' из '+x.n);
+ const meter=el('span','wMeter');meter.style.setProperty('--ready',(100*x.done/x.n)+'%');
+ box.title='Выполнено '+x.done+' из '+x.n;box.setAttribute('aria-label',box.title);
+ box.append(count,meter);return box;
+}
+function showWFoot(items){
+ const total=totals(items),small=items.length!==rows.length;
+ const footer=$('wFoot');
+ footer.replaceChildren();
+ const stat=(s,v)=>{const a=el('span','',s);a.append(el('strong','',v));footer.append(a)};
+ footer.append(el('strong','wFootTitle',small?'В выборке':'По проекту'));
+ stat('Готово',total.done+' из '+total.n);
+ stat('В работе',items.filter(r=>r.status==='В работе').length);
+ stat('План',total.plan+' ч');
+ stat(total.models?(total.models===total.factCount?'Факт (расч.)':'Факт с оценкой'):'Факт',total.factCount?total.fact+' ч':'—');
+ footer.lastChild.title='По записям: '+(total.factCount-total.models)+'. По расчёту: '+total.models+'.';
+}
+let mode='point',treeMap=[],allKeys=[],wOpen=new Set(['m4','04.08']),modeCache=new Map(),groupChoice='';
+const modeTitle={point:'Результат и работы',pbs:'Блок PBS и работы',person:'Исполнитель и работы'};
+const filterTitle={point:'Весь план',pbs:'Все разделы PBS',person:'Все исполнители'};
+const getGroup=r=>mode==='point'?'m'+branchOf(r).mi:mode==='pbs'?'s'+productOf(r).p:'u'+r.person;
+function groupPlan(items){
+ const buckets=new Map();
+ for(const r of items){
+  const grp=getGroup(r),layer=branchOf(r),prod=productOf(r),mi=layer.mi;
+  const sub=mode==='point'?layer.key:mode==='pbs'?prod.key:grp+'-'+mi;
+  if(!buckets.has(grp)){
+   const title=mode==='point'?pointTitle(mi):mode==='pbs'?prod.parent:r.person;
+   const num=mode==='point'?mi:mode==='pbs'?prod.p+1:0;
+   const result=mode==='point'?points[mi-1].result:'';
+   buckets.set(grp,{id:grp,title,num,result,rows:[],children:new Map()});
+  }
+  const main=buckets.get(grp);
+  main.rows.push(r);
+  if(!main.children.has(sub)){
+   const title=mode==='point'?layer.label:mode==='pbs'?(prod.leaf===prod.parent?(prod.leaf+' · '+(prod.p===0?'Роли в команде':'Показ игры на Demo Day')):prod.leaf):pointTitle(mi);
+   const num=mode==='point'?layer.index:mode==='pbs'?prod.b+1:mi;
+   const parent=mode==='pbs'?prod.path.slice(0,-1).join(' / '):'';
+   main.children.set(sub,{id:sub,title,num,parent,rows:[]});
+  }
+  main.children.get(sub).rows.push(r);
+ }
+ const sorted=(a,b)=>a.num-b.num||a.title.localeCompare(b.title,'ru');
+ const groups=[...buckets.values()].sort(sorted);
+ groups.forEach(g=>{
+  g.children=[...g.children.values()].sort(sorted);
+  g.children.forEach(b=>b.rows.sort((a,b)=>mode==='point'?byCode(a,b):a.due.localeCompare(b.due)||byCode(a,b)));
+ });
+ return groups;
+}
+const fullDates=new Map();
+function updateWFilter(){
+ const groups=groupPlan(rows);
+ fullDates.clear();
+ for(const g of groups)for(const item of [g,...g.children])fullDates.set(item.id,totals(item.rows).last);
+ if(!groups.some(g=>g.id===groupChoice))groupChoice='';
+ const options=groups.map(g=>option((mode==='point'?pad(g.num)+' · ':'')+g.title,g.id));
+ wFilter.replaceChildren(option(filterTitle[mode],''),...options);
+ wFilter.value=groupChoice;
+ wFilter.title=wFilter.selectedOptions[0].textContent;
+ document.querySelectorAll('.wModes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ $('wTitle').textContent=modeTitle[mode];
+}
+const isExpanded=group=>wOpen.has(group.id);
+function toggleGroup(group,button){
+ const y=button.getBoundingClientRect().top;
+ if(wOpen.has(group.id))wOpen.delete(group.id);else wOpen.add(group.id);
+ drawTree();
+ const b=$(button.id);
+ if(b){
+  if(b.getBoundingClientRect().top<y)$view.scrollTop+=b.getBoundingClientRect().top-y;
+  b.focus({preventScroll:true});
+ }
+}
+function treeHeading(group,lvl){
+ const x=totals(group.rows),expanded=isExpanded(group);
+ const tr=el('tr',lvl===1?'wtMain':'wtBranch');
+ tr.dataset.node=group.id;tr.dataset.depth=lvl;tr.dataset.open=String(expanded);
+ const title=el('th','wtLabel');title.scope='row';title.colSpan=2;
+ const btn=el('button','wtToggle');btn.id='fold-'+encodeURIComponent(group.id);
+ btn.setAttribute('aria-expanded',String(expanded));btn.setAttribute('type','button');
+ const badge=mode==='point'?(lvl===1?pad(group.num):group.id):mode==='person'&&lvl===2?pad(group.num):'';
+ btn.append(el('span','wtArrow'));
+ if(badge)btn.append(el('span','wtNumber',badge));
+ const txt=el('span','wtText');
+ if(group.parent)txt.append(el('span','wtParent',group.parent));
+ txt.append(el('span','wtName',group.title));
+ if(expanded&&group.result)txt.append(el('span','wtEvidence',group.result));
+ if(expanded&&mode==='person'&&lvl===1){
+  const months=new Map();
+  for(const item of group.rows) for(const [date,value] of portions(item)){
+   const month=date.slice(0,7);months.set(month,(months.get(month)||0)+value);
+  }
+  const monthName=new Intl.DateTimeFormat('ru-RU',{month:'short'});
+  const dates=Array.from(months.keys()).sort().map(key=>{
+   const title=/^\d{4}-\d{2}$/.test(key)?monthName.format(new Date(key+'-01T12:00:00')):'';
+   return title+' '+fmt(months.get(key))+' ч';
+  });
+  const calendar=el('span','wtEvidence','План · '+dates.join('  /  '));txt.append(calendar);
+ }
+ btn.append(txt);
+ btn.onclick=()=>toggleGroup(group,btn);
+ title.append(btn);
+ const participants=[...new Set(group.rows.map(t=>t.person))].sort((a,b)=>a.localeCompare(b,'ru'));
+ const progress=el('td','wtOwners',participants.length===1?participants[0]:participants.length+' чел.');
+ progress.title=participants.join(', ');
+ const st=el('td','wtState wtSummary');st.append(displayStatus(x.status),readyCount(x));
+ const deadline=el('td','wtDate',shortDate(fullDates.get(group.id)||x.last));deadline.title='Последний срок по разделу';
+ const plan=el('td','wtPlan num',x.plan),fact=el('td','wtFact num'+(x.factCount?'':' noFact'),x.fact);
+ if(x.models)calcCell(fact,x.models===x.factCount?1:2);
+ fact.title='По записям: '+(x.factCount-x.models)+'. По расчёту: '+x.models+'.';
+ tr.append(title,progress,deadline,st,plan,fact);
+ tr.onclick=e=>{if(!e.target.closest('button'))btn.click()};
+ return tr;
+}
+function treeTask(r){
+ const tr=el('tr','wtTask');tr.dataset.id=r.id;
+ const pos=el('td','wtId',codeOf(r));
+ const name=el('td','wtWork'),button=el('button','wtOpen');
+ const [group,work]=split(r.work);
+ const label=mode==='pbs'?group.split(' / ')[0]:mode==='person'?branchOf(r).label:'';
+ const extra='Код '+r.code+'  ·  '+(mode==='pbs'?pointTitle(branchOf(r).mi):'PBS · '+r.pbs);
+ if(label&&label!=='Без раздела')button.append(el('span','wtContext',label));
+ button.append(el('span','',work),el('span','wtMeta',extra));
+ button.title=pbsPath(r);button.onclick=()=>openEdit(r.id);name.append(button);
+ const st=el('td','wtState');st.append(displayStatus(r.status));
+ tr.append(pos,name,el('td','wtPerson',r.person),el('td','wtDate',shortDate(r.due)),st,labelPlan(r),calcCell(el('td','wtFact num'+(shownHours(r)?'':' noFact'),shownHours(r)||'—'),estHours(r)));
+ tr.onclick=e=>{if(!e.target.closest('button'))openEdit(r.id)};
+ return tr;
+}
+function drawTree(){
+ const fragment=document.createDocumentFragment();
+ for(const main of treeMap){
+  fragment.append(treeHeading(main,1));if(!isExpanded(main))continue;
+  for(const branch of main.children){
+   fragment.append(treeHeading(branch,2));
+   if(isExpanded(branch))for(const r of branch.rows)fragment.append(treeTask(r));
+  }
+ }
+ treeBody.replaceChildren(fragment);
+ $('wFold').textContent=allKeys.length&&allKeys.every(k=>wOpen.has(k))?'Свернуть всё':'Раскрыть всё';
+ $('wFold').disabled=!allKeys.length;
+}
+function showTree(items,reveal=false){
+ treeMap=groupPlan(items);allKeys=treeMap.flatMap(g=>[g.id,...g.children.map(b=>b.id)]);
+ if(reveal&&$q.value.trim())wOpen=new Set(allKeys);
+ else if(groupChoice&&reveal)wOpen=new Set(allKeys);
+ drawTree();showWFoot(items)
+}
+$('wFold').onclick=()=>{
+ wOpen=new Set(allKeys.every(k=>wOpen.has(k))?[]:allKeys);$view.scrollTop=0;drawTree();
+};
+wFilter.onchange=()=>{
+ groupChoice=wFilter.value;wOpen=new Set();render(true);
+};
+document.querySelectorAll('.wModes button').forEach(btn=>btn.onclick=()=>{
+ const next=btn.dataset.mode;if(mode===next)return;
+ modeCache.set(mode,{wOpen,groupChoice});mode=next;
+  try{history.replaceState(null,'','#wbs')}catch{}
+ const state=modeCache.get(mode);groupChoice=state?.groupChoice||'';
+ wOpen=state?.wOpen||new Set(mode==='pbs'?['s0']:[]);
+ render(true);
+});
+function searchWBS(r){
+ const b=branchOf(r);return [codeOf(r),b.label,pointTitle(b.mi),pbsPath(r)].join(' ');
+}
+function showLinks(r){
+ const box=$('wLinks');box.replaceChildren();box.hidden=!r;
+ if(!r)return;
+ const ids=previousOf(r),before=ids.map(id=>rows.find(v=>v.id===id)).filter(Boolean);
+ const after=rows.filter(v=>previousOf(v).includes(r.id)).sort(byCode);
+ for(const [caption,tasks] of [['Предшественники',before],['Зависимые работы',after]]){
+  if(!tasks.length)continue;
+  const detail=el('details'),head=el('summary','',caption+' · '+tasks.length);detail.append(head); if(before===tasks)detail.append(el('p','wlHint','К завершению задачи должны быть готовы результаты этих работ.'));
+  for(const v of tasks){
+   const line=el('div','wlItem');
+   line.append(el('b','',v.code),el('span','',split(v.work)[1]),el('small','',shortDate(v.due)+' · '+v.status));detail.append(line);
+  }
+  box.append(detail);
+ }
+ box.hidden=!box.childElementCount;
+}
+function branchLabel(){
+ const layer=layers.get(branchMenu.value);
+ $('refNote').textContent=layer?'Контрольная точка · '+pointTitle(layer.mi):'';
+}
+branchMenu.onchange=branchLabel;
+function setPath(r){
+ const key=groupChoice&&mode==='point'?groupChoice.slice(1):null;
+ branchMenu.value=r?branchOf(r).key:(key?pad(key)+'.01':'05.03');
+ branchLabel();showLinks(r);
+}
+
+function getVisible(){
+ const query=normalize($q.value).split(/\s+/).filter(Boolean);
+ return rows.filter(r=>{
+  if(wbs&&groupChoice&&groupChoice!==getGroup(r))return false;
+  if(board&&$scope.value==='now'){
+   if(r.status==='Готово'&&(r.closed||r.due||'')<'2026-12-10')return false;
+   if(r.status==='План'&&r.due>'2026-12-23')return false;
+  }
+  if(board&&$('storyFilter').value!==''&&String(r.story??6)!==$('storyFilter').value)return false;
+  if(!query.length)return true;
+  const hay=normalize([...fields.map(f=>r[f]),shortDate(r.due),r.point||'',shownHours(r),shownHours(r)&&numVal(shownHours(r))>numVal(r.plan)?'перерасход отклонение':'',searchWBS(r),...stories[r.story??6]].join(' '));
+  return query.every(t=>hay.includes(t));
+ });
+}
+function displayStatus(s){
+ const span=el('span','stat',s);span.dataset.status=s;return span;
+}
+function fill(b,f,r){
+ if(f==='status')b.replaceChildren(displayStatus(r.status));
+ else b.textContent=r[f];
+ b.title=r[f]||'Заполнить поле «'+names[fields.indexOf(f)]+'»';
+ b.setAttribute('aria-label',names[fields.indexOf(f)]+(r[f]?', '+r[f]:'')+' — '+split(r.work)[1]);
+}
+
+function editCell(btn,id,f){
+ const r=rows.find(x=>x.id===id);if(!r||activeCell||!btn.isConnected)return;
+ const isPick=f==='status'||f==='pbs';
+ const input=el(isPick?'select':'input','inline-editor');
+ if(f==='status')for(const s of states)input.add(option(label(s),s));
+ if(isNum(f))input.inputMode='decimal';
+ if(f==='pbs')for(const v of blocks)input.add(option(v,v));
+ if(f==='person')input.setAttribute('list','people');
+ input.value=r[f];input.setAttribute('aria-label',names[fields.indexOf(f)]);input.autocomplete='off';
+ const td=btn.parentNode;
+ const index=Array.from($('rows').querySelectorAll('button.cell,button.work')).indexOf(btn);
+ const end=(discard=false,focus=false,shift=0)=>{
+  if(activeCell!==end)return;
+  const value=clean(f,input.value),bad=!discard&&isNum(f)&&!hoursOK(value);
+  if(bad){notice('Укажите часы числом от нуля, например 1,5. Сохранено прежнее значение.');discard=true}
+  if(!discard&&(!value||(f==='pbs'&&!knownBlocks.has(value))||(f==='code'&&!uniqueCode(value,id)))){notice(f==='code'?'Нужен уникальный код.':'Заполните поле. Сохранено прежнее значение.');discard=true}
+  activeCell=null;input.remove();btn.hidden=false;
+  const now=rows.find(x=>x.id===id);
+  if(!discard&&now&&value!==now[f]){if(f==='status')stamp(now,value);else now[f]=value;save();if(f==='person')filters()}
+  if(now)fill(btn,f,now);
+  if($q.value||!now)render();
+  if(shift){const a=$('rows').querySelectorAll('button.cell,button.work')[index+shift];if(a){a.focus();if(a.classList.contains('cell'))a.click()}}
+  else if(focus&&btn.isConnected)btn.focus();
+ };
+ activeCell=end;
+ input.onblur=()=>end();input.onkeydown=e=>{
+  if(e.key==='Escape'||e.key==='Enter'||e.key==='Tab'){
+   e.preventDefault();e.stopPropagation();end(e.key==='Escape',true,e.key==='Tab'?(e.shiftKey?-1:1):0)
+  }
+ };
+ if(isPick)input.onchange=()=>end(false,true);
+ btn.hidden=true;td.append(input);input.focus();
+ if(isPick){try{input.showPicker?.()}catch{}}else input.select();
+}
+function prettyTitle(r,b){
+ const [group,short]=split(r.work);
+ const era=group.split(' / ')[0];
+ if(['Античность','Средневековье','Возрождение','XVII век','Модерн','Современность'].includes(era))b.append(el('span','era',era));
+ b.append(el('span','',short));
+ if(r.comment)b.append(el('span','remark',r.comment));
+}
+function row(r){
+ const tr=el('tr','task');tr.dataset.id=r.id;
+ fields.slice(0,6).forEach(f=>{
+  const td=el('td',isNum(f)?'num':''),b=el('button',f==='work'?'work':f==='status'?'cell choice':'cell');
+  if(f==='work'){prettyTitle(r,b);b.title='Открыть работу';b.onclick=()=>openEdit(r.id)}
+  else{fill(b,f,r);b.dataset.field=f;b.onclick=()=>editCell(b,r.id,f)}
+  td.append(b);
+  if(f==='status'){const d=el('button','due',shortDate(r.due));d.title='Плановый срок · Открыть карточку задачи';d.onclick=()=>openEdit(r.id);td.append(d)}
+  tr.append(td);
+ });
+ const factTd=el('td','num'),factBtn=calcCell(el('button','hoursCell',shownHours(r)||'—'),estHours(r));
+ factBtn.onclick=()=>openEdit(r.id);factBtn.setAttribute('aria-label',(estHours(r)?'Расчётное время':'Факт')+' · '+r.code+' · '+(shownHours(r)||'—'));
+ factTd.append(factBtn);tr.append(factTd);return tr
+}
+function smallRow(r){
+ const b=el('button','mobile-row');b.dataset.id=r.id;
+ const top=el('span','flex');top.append(el('small','',r.code+' · '+shortDate(r.due)),displayStatus(r.status));
+ b.append(top);prettyTitle(r,b);
+ b.append(el('small','','PBS · '+r.pbs),el('span','',r.person+' · План '+(r.plan||'—')+' ч'+(shownHours(r)?(estHours(r)?' · Факт (расч.) ':' · Факт ')+shownHours(r)+' ч':'')));
+ b.onclick=()=>openEdit(r.id);return b
+}
+function renderTable(items){
+ $('rows').replaceChildren();$('mobile').replaceChildren();
+ const small=mobile.matches,container=small?$('mobile'):$('rows'),frag=document.createDocumentFragment();
+ for(const r of items)frag.append(small?smallRow(r):row(r));
+ container.append(frag);
+}
+function changeStatus(id,s){
+ const r=rows.find(x=>x.id===id);if(!r||r.status===s)return;
+ const prior={status:r.status,updated:r.updated,closed:r.closed};
+ stamp(r,s);save();render();
+ notice('Работа перемещена в «'+label(s)+'»',()=>{const item=rows.find(x=>x.id===id);if(item&&item.status===s){Object.assign(item,prior);save();render()}});
+}
+function card(r){
+ const b=el('button','card');b.draggable=true;b.dataset.id=r.id;
+ const [name,short]=split(r.work),meta=el('span','cardmeta');
+ meta.append(el('b','',r.code),el('span','date'+(r.due===cutoff?' today':''),'Срок '+shortDate(r.due)));
+ b.append(meta,el('span','',short));
+ if(r.comment)b.append(el('span','remark',r.comment));
+ if(r.point)b.append(el('span','stage',pointTitle(branchOf(r).mi)));
+ const info=el('span','cardinfo');info.append(el('b','',r.person||'Назначить'),el('span','',(r.plan||'—')+' ч'+(shownHours(r)?(estHours(r)?' · Расчёт ':' · Факт ')+shownHours(r)+' ч':'')));b.append(info);
+ b.title=r.pbs;b.onclick=()=>openEdit(r.id);
+ b.ondragstart=e=>{dragId=r.id;e.dataTransfer.setData('text/plain',r.id);e.dataTransfer.effectAllowed='move';b.classList.add('dragging')};
+ b.ondragend=()=>{dragId=null;b.classList.remove('dragging');$board.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))};
+ return b;
+}
+
+function renderBoard(items){
+ const prev=Array.from($board.querySelectorAll('.stack'),d=>d.scrollTop);
+ $board.replaceChildren();
+ states.forEach((s,i)=>{
+  const tasks=items.filter(r=>r.status===s).sort((a,b)=>s==='Готово'?(b.closed||b.due).localeCompare(a.closed||a.due):a.due.localeCompare(b.due)),lane=el('section','lane'),h=el('h2','',label(s)),stack=el('div','stack');
+  lane.dataset.status=s;h.append(el('small','',String(tasks.length)));lane.append(h,stack);
+  if(!tasks.length)stack.append(el('p','emptylane','Перетащите работу сюда'));
+  for(const r of tasks)stack.append(card(r));
+  lane.ondragover=e=>{if(!dragId)return;e.preventDefault();e.dataTransfer.dropEffect='move';lane.classList.add('over')};
+  lane.ondragleave=e=>{if(!lane.contains(e.relatedTarget))lane.classList.remove('over')};
+  lane.ondrop=e=>{e.preventDefault();lane.classList.remove('over');if(dragId)changeStatus(dragId,s);dragId=null};
+  $board.append(lane);stack.scrollTop=prev[i]||0;
+ });
+}
+function render(reset=false){
+ if(wbs)updateWFilter();
+ const items=getVisible(),n=items.length;
+ if(reset){$view.scrollTo(0,0);$board.replaceChildren();}
+ $('backlogTab').setAttribute('aria-pressed',String(!board&&!wbs));$('wbsTab').setAttribute('aria-pressed',String(wbs));$('boardTab').setAttribute('aria-pressed',String(board));
+ setCount(n);
+ $('boardPicker').hidden=$('boardLine').hidden=!board;
+ $('range').textContent=$scope.value==='now'?'10–23 декабря 2026':'Все сроки';
+ $('empty').hidden=!!n;$('clear').hidden=!$q.value;$list.hidden=board||wbs||!n;
+ $('wbs').hidden=!wbs||!n;$('wTools').hidden=!wbs;$('wFoot').hidden=!wbs||!n;
+ $('viewport').classList.toggle('treeView',wbs);
+ if(!wbs)treeBody.replaceChildren();else{$('rows').replaceChildren();$('mobile').replaceChildren()}
+ $board.hidden=!board||!n;
+ $('reset').hidden=!rows.length;$('empty').querySelector('h2').textContent=rows.length?'Работы не найдены':'Добавьте первую работу';
+ if(!n){if(wbs)showTree([],true);return;}
+ if(wbs){showTree(items,reset);return}
+ if(board){
+  renderBoard(items);
+  if(reset&&$board.scrollWidth>$view.clientWidth){
+   const lane=$board.querySelector('.lane[data-status="В работе"] .card')?.closest('.lane')||$board.querySelector('.card')?.closest('.lane');
+   if(lane)$view.scrollLeft=lane.getBoundingClientRect().left-$board.getBoundingClientRect().left;
+  }
+ }else renderTable(items);
+}
+function openEdit(id=null){
+ const r=rows.find(x=>x.id===id);editing=id;
+ setPath(r);showTimeInputs(r);
+ if(id&&!r)return;
+ $('editTitle').textContent=r?'Работа · WBS '+codeOf(r):'Новая работа';$('apply').textContent=r?'Сохранить':'Добавить';
+ $('delete').hidden=!r;$('delete').textContent='Удалить';$('delete').removeAttribute('data-confirm');
+ for(const f of fields){const field=$('f'+f);field.value=r?r[f]:'';field.setCustomValidity('');field.oninput=()=>field.setCustomValidity('')}
+ if(!r){$('fcode').value=nextCode();$('fstatus').value='План';$('fdue').value=cutoff;}
+ $('fwork').setCustomValidity('');
+ $dialog.showModal();$('fwork').focus();const length=$('fwork').value.length;$('fwork').setSelectionRange(length,length);
+}
+$('fwork').oninput=()=>$('fwork').setCustomValidity('');
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const values=Object.fromEntries(fields.map(f=>[f,clean(f,$('f'+f).value)]));
+ if(!knownBlocks.has(values.pbs))return;
+ if(!values.work||/ ·$/.test(values.work)){$('fwork').setCustomValidity('Введите название работы.');$('fwork').reportValidity();return}
+ if(!hoursOK(values.plan)||!hoursOK(values.fact)){return}
+ for(const f of ['code','pbs','person','plan','due']){if(!values[f]||(f==='code'&&!uniqueCode(values.code,editing))){const field=$('f'+f);field.setCustomValidity(f==='code'?'Укажите уникальный код.':'Заполните поле.');field.reportValidity();return}}
+ const newId=editing||uid(),i=rows.findIndex(x=>x.id===editing);
+ const target=layers.get(branchMenu.value);if(!target)return;
+ values.point=target.point;
+ if(i===-1||branchOf(rows[i]).key!==target.key)values.wbs=newPosition(target.key);
+ if(i===-1){const fresh={id:newId,...values,story:6};stamp(fresh,values.status);rows.push(fresh)}else{if(values.status!==rows[i].status)stamp(rows[i],values.status);Object.assign(rows[i],values)}
+ rows.sort((a,b)=>a.due.localeCompare(b.due));
+ save();$dialog.close();filters();
+ if(wbs){const item=rows.find(v=>v.id===newId);if(groupChoice)groupChoice=getGroup(item);
+ const main=groupPlan([item])[0];wOpen.add(main.id);wOpen.add(main.children[0].id);}
+ if(i===-1){
+  $q.value='';$('storyFilter').value='';$scope.value='all';
+ }
+ render();
+ if(i===-1||board||wbs){
+  const node=(board?$board:wbs?treeBody:$list).querySelector('[data-id="'+newId+'"]');
+  node?.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(i===-1)notice('Работа добавлена');
+ }
+};
+$('delete').onclick=()=>{
+ const btn=$('delete');
+ if(!btn.dataset.confirm){btn.dataset.confirm='yes';btn.textContent='Подтвердить удаление';return}
+ const n=rows.findIndex(r=>r.id===editing);$dialog.close();if(n===-1)return;
+ const [r]=rows.splice(n,1);save();filters();render();
+ notice('Работа удалена',()=>{if(!rows.some(t=>t.id===r.id)){rows.splice(n,0,r);save();filters();render()}});
+};
+$('close').onclick=$('cancel').onclick=()=>$dialog.close();
+$dialog.onclick=e=>{if(e.target===$dialog){const a=$dialog.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)$dialog.close()}};
+$('add').onclick=()=>openEdit();
+function switchTo(next,writeHash=true){
+ const dest=next==='board'?'board':(next==='wbs'||next==='load')?'wbs':'backlog';
+ if(next==='load'){mode='point';groupChoice='';try{history.replaceState(null,'','#wbs')}catch{}}
+ board=dest==='board';wbs=dest==='wbs';
+ render(true);
+ if(writeHash)try{history.replaceState(null,'','#'+dest)}catch{}
+}
+$('backlogTab').onclick=()=>switchTo('backlog');$('boardTab').onclick=()=>switchTo('board');$('wbsTab').onclick=()=>switchTo('wbs');
+window.addEventListener('hashchange',()=>switchTo(route(),false));
+mobile.addEventListener('change',()=>{if(!board)render()});
+$q.oninput=$scope.onchange=$('storyFilter').onchange=()=>render(true);
+$('clear').onclick=()=>{$q.value='';render(true);$q.focus()};
+$('reset').onclick=()=>{groupChoice='';$q.value='';$scope.value='all';$('storyFilter').value='';render(true)};
+function menu(on){$('menu').hidden=!on;$('more').setAttribute('aria-expanded',String(on))}
+$('more').onclick=()=>menu($('menu').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.saver'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu(false);$('more').focus()}});
+function download(text,type,ext){
+ const url=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));
+ const a=el('a');a.href=url;a.download='Мировая культура — '+(wbs?'WBS':'бэклог и доска')+'.'+ext;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),90000);menu(false);
+}
+$('copy').onclick=()=>{
+ const cleanDoc=new DOMParser().parseFromString(snapshot,'text/html');
+ cleanDoc.querySelectorAll('script:not(#data):not(#app):not(#structure):not(#workload),iframe,base').forEach(n=>n.remove());
+ cleanDoc.body.dataset.home=wbs?'wbs':board?'board':'backlog';
+ cleanDoc.getElementById('data').textContent=JSON.stringify({id:uid(),rows,blocks}).replaceAll('<','\\u003c');
+ download('<!doctype html>\n'+cleanDoc.documentElement.outerHTML,'text/html','html');
+};
+$('csv').onclick=()=>{
+ const quote=v=>{let s=String(v);if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const extras=['Факт (расчёт), ч','Отклонение от плана, ч','Оценка от, ч','Оценка до, ч','Этап','Приоритет','Распределение плана по дням'];
+ const moreData=r=>[estHours(r),shownHours(r)?numberText(numVal(shownHours(r))-numVal(r.plan)):'',...(limits(r)||['','']).map(x=>String(x).replace('.',',')),workStage(r),priorityLabel(r),portions(r).map(([d,n])=>shortDate(d)+' — '+numberText(n)+' ч').join(' / ')];
+ const wnames=['WBS','Контрольная точка','Результат контрольной точки','Срок точки','Ветвь WBS','Код задачи','Работа','PBS','Полный путь PBS','Исполнитель','Срок','Учебный статус','План, ч','Факт, ч',...extras.slice(0,2),'Предшественники по завершению (код задачи)','Комментарий','История',...extras.slice(2)];
+ const deadlines=new Map(points.map((g,i)=>[i+1,shortDate(totals(rows.filter(r=>branchOf(r).mi===i+1)).last)]));
+ const exported=[...rows].sort(byCode).map(r=>{
+  const l=branchOf(r);
+  return [codeOf(r),pointTitle(l.mi),points[l.mi-1].result,deadlines.get(l.mi),l.label,r.code,r.work,r.pbs,pbsPath(r),r.person,shortDate(r.due),r.status,r.plan,r.fact,...moreData(r).slice(0,2),previousOf(r).map(id=>rows.find(t=>t.id===id)?.code).filter(Boolean).join(', '),r.comment,stories[r.story??6][1],...moreData(r).slice(2)];
+ });
+ const table=(wbs?[wnames,...exported]:[[...names,'Контрольная точка','История','WBS','Ветвь WBS',...extras],...rows.map(r=>[...fields.map(k=>k==='due'?shortDate(r.due):r[k]),pointTitle(branchOf(r).mi),stories[r.story??6][1],codeOf(r),branchOf(r).label,...moreData(r)])]).map(line=>line.map(quote).join(';')).join('\r\n');
+ download('\uFEFF'+table,'text/csv','csv');
+};
+window.addEventListener('pagehide',()=>{if(activeCell)activeCell()});
+stories.forEach(([s],i)=>$('storyFilter').append(option(s,String(i))));
+$('fpbs').replaceChildren(option('Выберите блок',''),...blocks.map(n=>option(n,n)));
+read();ensureTree();filters();render(true);
+})();
+</script>
+</body>
+</html>
