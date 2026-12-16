@@ -1,0 +1,9 @@
+/* v39 (шепчут вслед в театре на карте): облачки шёпота у голов своих; хвостик — к голове (курсив, многоточие) */
+.wh39{position:absolute;z-index:40;max-width:min(11em,32%);width:max-content;background:rgba(255,250,240,.95);color:var(--ink,#4a3a2c);border-radius:.7em;padding:.2em .55em .24em;
+  font-size:max(.8em,var(--fmin,0px));font-style:italic;line-height:1.2;text-align:center;box-shadow:0 .2em .6em rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .45s}
+.wh39.on{opacity:1}
+.wh39.lf{transform:translate(calc(-100% + .9em),-100%)}   /* облачко слева от головы */
+.wh39.rt{transform:translate(-.9em,-100%)}                /* облачко справа от головы */
+.wh39::after{content:'';position:absolute;bottom:-.5em;border:.35em solid transparent;border-bottom:0;border-top-color:rgba(255,250,240,.95)}
+.wh39.lf::after{right:.5em}
+.wh39.rt::after{left:.5em}

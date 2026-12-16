@@ -4,10 +4,10 @@
 // 3) «В диалоге всегда картинки с drive»: у одного человека один рисунок команды; нет портрета — только имя, как было.
 // Отдельный файл, как wave4.js: в game.js, stage.js, wave4.js — только короткие вызовы с меткой «// v34 (люди и портреты)».
 // Тексты ИИ — data/b.json → _ai_v34. Портреты — assets/b/<имя как на Drive>.webp (tools/v34_portraits.py).
-import { Game } from './game.js?v=37';
-import * as S from './stage.js?v=37';
-import * as W from './walk.js?v=37';
-import { esc } from './ui.js?v=37';
+import { Game } from './game.js?v=40';
+import * as S from './stage.js?v=40';
+import * as W from './walk.js?v=40';
+import { esc } from './ui.js?v=40';
 const P = Game.prototype;
 const AI = g => g.B?._ai_v34 || {};
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

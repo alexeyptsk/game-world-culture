@@ -44,7 +44,7 @@ function visible(n) {
 /** Фигуры на экране: [{n, r, name, hero}] — в координатах #ui. */
 function figures() {
   const u = UI().getBoundingClientRect(), out = [];
-  document.querySelectorAll('.bd .bdact > .actor, .bd .bdact > img, .world .wfig').forEach(n => {
+  document.querySelectorAll('.bd .bdact > .actor, .bd .bdact > img, .world .wfig:not(.crowd40)').forEach(n => { // v40: зрители на скамьях — не препятствие облачку
     const r = visible(n); if (!r) return;
     const name = figName(n), x0 = Math.max(r.left, u.left) - u.left, x1 = Math.min(r.right, u.right) - u.left, y0 = Math.max(r.top, u.top) - u.top, y1 = Math.min(r.bottom, u.bottom) - u.top;
     if (x1 - x0 < 4 || y1 - y0 < 4) return;
@@ -83,9 +83,9 @@ export function place4(box, who, pos = '') {
   // v33-4 (5-я сессия): «Вся карта» (.wview) живёт в .world, не в #ui — прежний селектор её не находил (кадр note31-open: облачко закрывало кнопку);
   // + подписи табличек жребия порядка Вид-5 (.order5 .lab5): облачко рассказчика заходило на «Фратеры» (запрос Вид-5)
   // v33-4 (6-я сессия): + окошко «Ты: …» (.notice) и всплывашки ключей — облачко на них не ложится (кадры A 060 и 308)
-  document.querySelectorAll('#ui .icons, #ui .wtask, #stage .wview, #ui .task, #ui .timer, #ui .order3 .tablet, #ui .order5 .lab5, #ui .notice, #ui .toasts4 .ktoast:not(.out)').forEach(n => { const r = visible(n); if (r) obst.push({ l: r.left - u.left, t: r.top - u.top, r: r.right - u.left, b: r.bottom - u.top, wt: 3 }) }); // v33-4 (вид: окна V22): + табличка жребия «Из Фрии» (наезжала на облачко архонта, 4-я сессия)
-  // v33-4 (вид: окна V22): строка значков сверху — облачко не заходит на неё (раскрытое «Подробнее» закрывало «Вся карта», 4-я сессия)
-  const hud = [...document.querySelectorAll('#ui .icons, #stage .wview, #ui .notice')].map(visible).filter(Boolean).map(r => ({ l: r.left - u.left, r: r.right - u.left, b: r.bottom - u.top + H * 0.012 }));
+  document.querySelectorAll('#ui .icons, #ui .path40 .cap, #ui .wtask, #stage .wview, #ui .task, #ui .timer, #ui .order3 .tablet, #ui .order5 .lab5, #ui .notice, #ui .toasts4 .ktoast:not(.out)').forEach(n => { const r = visible(n); if (r) obst.push({ l: r.left - u.left, t: r.top - u.top, r: r.right - u.left, b: r.bottom - u.top, wt: 3 }) }); // v33-4 (вид: окна V22): + табличка жребия «Из Фрии» (наезжала на облачко архонта, 4-я сессия)
+  // v40: + подпись полосы «Путь по игре» (#ui .path40 .cap) — в обоих списках; v33-4 (вид: окна V22): строка значков сверху — облачко не заходит на неё (раскрытое «Подробнее» закрывало «Вся карта», 4-я сессия)
+  const hud = [...document.querySelectorAll('#ui .icons, #ui .path40 .cap, #stage .wview, #ui .notice')].map(visible).filter(Boolean).map(r => ({ l: r.left - u.left, r: r.right - u.left, b: r.bottom - u.top + H * 0.012 }));
   // v35 (финал вида, накладки): голова и плечи крупной фигуры (выше 30 % кадра) — отдельное препятствие с большим весом: прогон B v35-1 —
   // облачко хорега, вдовы, «Спора своих» ложилось краем на голову говорящего (доля закрытой фигуры мала, штраф не срабатывал)
   figs.forEach(f => { const fh = f.r.b - f.r.top; if (fh < H * 0.3) return; const fw = f.r.r - f.r.l;

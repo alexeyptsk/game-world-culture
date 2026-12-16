@@ -1,0 +1,3 @@
+/* v38 (руки и таблички): подпись положенной дощечки живёт в слое .lot36 (под рукой следующей дощечки), как прежняя .order5 .lab5.l36 */
+.lot36 > .lab38 { position: absolute; transform: translate(-50%, -50%) perspective(28em) rotateX(36deg); color: #4b2c12; font-weight: 600; white-space: nowrap;
+  text-shadow: none; mix-blend-mode: multiply; pointer-events: none; animation: fade .4s both }

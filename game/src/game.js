@@ -2,10 +2,10 @@
 // Дизайн — работа/Злата/2026-12-12_жребий_захватывающая-игра-с-выборами_v2.md.
 // Тексты команды — data/b.json (из финальной таблицы), новые тексты с научной сверкой — data/keys.json.
 // Картинки — assets/b/ (из исходники/2026-12-13_жребий_картинки-финал/). Сделано с ИИ (Claude) 13.12.2026.
-import * as ui from './ui.js?v=37';
-import * as S from './stage.js?v=37';
-import * as audio from './audio.js?v=37';
-import * as W from './walk.js?v=37';
+import * as ui from './ui.js?v=40';
+import * as S from './stage.js?v=40';
+import * as audio from './audio.js?v=40';
+import * as W from './walk.js?v=40';
 // v27 (v27-1, 16.12): волна 1 плана добавок — где был ключ, счётчик шуток, вопрос пролога, три лица у сумки, слова T34 на кнопках, хор «Мира» T21.K1 // бродилка: карта праздника, дорожки (14.12, решение Златы)
 const { esc, fmt } = ui;
 const SAVE = 'zhrebiy.v3';
@@ -594,7 +594,7 @@ export class Game {
     await this.seats(); // v26: T12 — места в театре (строки 93–96)
     await this.ceremonies();
     // v23: жребий судей — рука архонта опускается в урну Ойнеиды и вынимает табличку с твоим демом (как жребий порядка, orderLot)
-    S.backdrop('V10a_lottery_hand_in_urn', []); // v33-5 (вид: жребий): готовая сцена V10a «рука в урне» вместо урны и отдельной руки; было — theatre_odeon_and_audience + LOT_URN + V10_hand_01 + V10_archon (ляпы 10.3)
+    S.backdrop('V10b_lottery_table_empty_v38', []); // v38: стол без нарисованной руки (рука — одна, движущаяся); было V10a_lottery_hand_in_urn // v33-5 (вид: жребий): готовая сцена V10a «рука в урне» вместо урны и отдельной руки; было — theatre_odeon_and_audience + LOT_URN + V10_hand_01 + V10_archon (ляпы 10.3)
     await this.line('', L.cap, { over: 'Театр Диониса · перед состязанием' });
     const box = document.createElement('div'); box.className = 'order3'; document.getElementById('ui').appendChild(box);
     const draw = (async () => {
@@ -611,6 +611,7 @@ export class Game {
     else await this.line('', parts[0], { ...this.note(L.note), ...this.btn(L.me || this.WD.me) }); // v27 (v27-1): снова «Я?..» — слово на кнопке (T34, строка 499)
     await this.whisper(); // v29 (волна 3): T14.3 — свои шепчут вслед (строки 119–121)
     if (this.f.toast === 'all' && this.B.libation?.t14) await this.line('Земледелец из Ахарн', this.B.libation.t14); // v26: T14.4 (строка 122) — помнит здравицу «во всём»
+    W.clearNpcs(); // v39: свои стояли на карте у скамей (сцена «шепчут вслед» в театре, src/v39.js) — теперь уходят
     box.remove();
     // v26: клятва — не кнопки, а взгляд: нажать, куда смотришь, пока клянёшься (алтарь на орхестре, свои на скамьях, верхние ряды).
     // Места на фоне выбраны ИИ: алтаря на рисунке нет, зона «алтарь» — посреди орхестры [решение ИИ]
@@ -878,9 +879,10 @@ export class Game {
     const V = this.B.vote, A = this.B.announce, f = this.f;
     // v25 (замечание Златы 14.12: «зачем сначала выбирается табличка, а потом кладётся одна?»): три таблички лежат на столе,
     // игрок перекладывает одну в урну — это и есть голос. Фон — стол без нарисованных табличек (правка ИИ над V10b команды).
-    S.hideTalk(); S.backdrop('V10b_lottery_table_empty', []);
+    S.hideTalk(); S.backdrop('V10b_lottery_table_empty_v38', []); // v38: стол без руки
     const opts = [['peace', 'Аристофан', '«Мир»'], ['kolakes', 'Эвполид', '«Льстецы»'], ['phratores', 'Левкон', '«Фратеры»']], VY = [51.8, 66, 81.6]; // места нарисованных табличек
-    const stopChant = await this.crowdPressure(); S.hideTalk(); S.backdrop('V10b_lottery_table_empty', []); await this.voteNotesV28(); // v28 (волна 2): T25 давление зала — скандирование слышно и в окне голоса
+    const stopChant = await this.crowdPressure(); S.hideTalk(); S.backdrop('V10b_lottery_table_empty_v38', []); await this.voteNotesV28(); // v38: стол без руки
+    // v28 (волна 2): T25 давление зала — скандирование слышно и в окне голоса
     const vn = this.note(V.note);
     const vr = await S.dragTo({ cls: 'vote', head: { pos: 'right', over: 'Голосование', text: this.voteHeadV28(V), note: vn.note, tag: vn.tag, hint: 'Переложи одну табличку в урну — это и есть твой голос. Можно нажать табличку, потом урну.' },
       items: opts.map(([id, a, t], i) => ({ id, x: 61, y: VY[i], w: 28, cls: 'vtab', html: `${esc(t)}<small>${esc(a)}</small>` })),
@@ -1212,7 +1214,7 @@ export class Game {
     box.remove(); S.hideTalk();
   }
   /** T14.3 (строки 119–121): по дороге к местам судей свои шепчут вслед — облачка над земледельцем, гончаром и хорегом; кнопка «Иду» (строка 500). */
-  async whisper() {
+  async whisper() { // v39: заменён на P.whisper в src/v39.js (сцена на карте внутри театра); этот вариант (крупный фон) в игре не вызывается
     const Wh = this.B.whisper; if (!Wh) return;
     const o3 = document.querySelector('#ui .order3'); if (o3) o3.style.visibility = 'hidden';
     S.hideTalk();

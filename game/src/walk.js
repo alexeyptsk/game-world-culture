@@ -15,9 +15,9 @@
 // путь — по разметке архива карты (src/vid1.js: navigation.json внутри walkable_mask.png), старые имена мест N сохранены;
 // шаг ровный (без «бега»); клик — в саму точку; цели нажимаются и во время свободной ходьбы; обзор — «уместить героя
 // и варианты», а не вся карта (одна цель — без отъезда); «Вся карта» — только пока ждём выбора; арка ворот двора поверх героя.
-import { esc } from './ui.js?v=37';
-import { sheetTo, frame, backdrop, META } from './stage.js?v=37';
-import * as NAV from './vid1.js?v=37'; // v33-1 (вид: карта и дорожки)
+import { esc } from './ui.js?v=40';
+import { sheetTo, frame, backdrop, META } from './stage.js?v=40';
+import * as NAV from './vid1.js?v=40'; // v33-1 (вид: карта и дорожки)
 await NAV.load(); // v33-1: разметка грузится до начала игры (не дольше 6 с; не загрузилась — старые дорожки)
 
 const MW = 1600, MH = 900;
@@ -218,14 +218,14 @@ const FACE_BY = {
 };
 const faceOf = (sheet, dir) => FACE_BY[sheet]?.[dir] || FACE[dir]; // v33-3
 /** Фигура на карте: ноги — в точке at, под ногами тень. sheet — лист assets/c, h — рост в единицах карты. */
-export function sprite(id, { sheet, at, face = 'front', h = PH, src = null, cls = '' }) {
+export function sprite(id, { sheet, at, face = 'front', h = PH, src = null, cls = '', free = false /* v40: не тянуть на дорожку — зрители сидят на скамьях */ }) {
   remove(id);
   const box = el(`<div class="wfig ${cls}"><div class="wsh"></div></div>`); box.dataset.id = id;
   const n = src ? el(`<img class="wbody still" alt="" src="assets/c/${src}.webp">`) : el(`<div class="wbody sheet"></div>`);
   if (!src) sheetTo(n, sheet);
   n.style.animationDelay = `${-Math.random() * 3}s`;
   box.appendChild(n); W.act.appendChild(box);
-  let p0 = P(at).slice(); if (!src && NAV.room(p0) < 2) p0 = NAV.snap(p0, 3); // v33-1: ноги — на дорожке (хорег во дворе, Каллий, хор, знаток, гость стояли за краем)
+  let p0 = P(at).slice(); if (!free && !src && NAV.room(p0) < 2) p0 = NAV.snap(p0, 3); // v40: free — не тянуть; v33-1: ноги — на дорожке (хорег во дворе, Каллий, хор, знаток, гость стояли за краем)
   const s = W.sprites[id] = { id, box, n, p: p0, h, sheet, face };
   place(id, s.p); if (!src) pose(s, face, false); return s;
 }
@@ -239,7 +239,7 @@ function place(id, p) {
   if (Math.abs((s.hh || 0) - hh) > 0.05) { s.hh = hh; s.box.style.setProperty('--hh', hh + 'px') }
 }
 /** Поза: стоит лицом dir или идёт в сторону dir. Ступни выравниваются по кадру (meta.json → fx). */
-function pose(s, dir, walking, spd = 0.34 /* v36: было 0.62 — за цикл ~2,7 роста, ноги «не успевали» */) {
+function pose(s, dir, walking, spd = 0.24 /* v38: было 0.34 («проезжает», цель ≈1,0 роста за цикл); v36: было 0.62 — за цикл ~2,7 роста, ноги «не успевали» */) {
   if (!s.sheet) return; s.face = dir;
   const fc = faceOf(s.sheet, dir), rows = +s.n.dataset.rows, cols = +s.n.dataset.cols, flip = walking ? dir === 'left' : !!fc[2]; // v33-3
   const row = walking ? (dir === 'front' ? 2 : dir === 'back' ? 3 : 1) : 0;
@@ -264,7 +264,7 @@ export function column(ids, pts, { speed = SPEED, gap = 16, from = null, to = nu
   const S0 = from ?? off(ids.length - 1), S1 = to ?? tr.L;
   const ms = ids.map(id => W.sprites[id]).filter(Boolean); // порядок в строю = порядок ids
   const tok = {}; ms.forEach(s => { s.token = tok; s.dirT = 0 });
-  const spd = clamp(0.34 * SPEED / Math.max(speed, 1), 0.2, 1.6) /* v36: было 0.62 / 0.32 */;
+  const spd = clamp(0.24 * SPEED / Math.max(speed, 1), 0.2, 1.6) /* v38: было 0.34; v36: было 0.62 / 0.32 */;
   return new Promise(res => {
     let t0 = null;
     const step = ts => {
@@ -382,7 +382,7 @@ export function trail(id, pts, st, { join, gap = 26, speed = 70 } = {}) {
       if (ds > 0.01) {
         s3 += ds; const p = tr.at(s3), q = tr.at(s3 + 6); place(id, p);
         const want = dirOf(q[0] - p[0], q[1] - p[1], s.walking ? s.face : null);
-        if (!s.walking || want !== s.face) { s.walking = true; pose(s, want, true, clamp(0.34 * SPEED / Math.max(st.speed, 1), 0.2, 1.6) /* v36 */) }
+        if (!s.walking || want !== s.face) { s.walking = true; pose(s, want, true, clamp(0.24 * SPEED / Math.max(st.speed, 1), 0.2, 1.6) /* v38: было 0.34 */) }
       } else if (s.walking) { s.walking = false; pose(s, s.face, false) }
       if (st.done && s3 >= goal - 0.5) { s.walking = false; s.token = null; pose(s, s.face, false); setNode(nearest(s.p)); return res() }
       requestAnimationFrame(step);
@@ -514,3 +514,49 @@ function onMapClick(e) {
   W.marks.classList.add('dim');
   walkTo(q).then(ok => { if (!ok || W.committed) return; W.marks.classList.remove('dim'); if (W.gv) W.gv = { z: W.zGoal, cam: null }; spreadFlags(); placeTask() }); // v22: герой ушёл — флажки и окно задания не должны его закрывать
 }
+
+// ---------- v39 (п. 22): ходьба стрелками и W A S D ----------
+// Герой идёт, пока игра ждёт цель (goal) и нет окон: шаг ровный — SPEED, только по дорожкам (разметка NAV); у края дорожки
+// стоит или скользит вдоль него. Подошёл к цели ближе её кольца — то же, что нажатие на цель (go). Нажатие на цель и на карту работает как раньше.
+const KDIR = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }; // по коду клавиши — работает и в русской раскладке
+export const ARROW_CODES = Object.keys(KDIR).filter(k => k.startsWith('Arrow'));
+const KEYS39 = new Set(); let kRaf = 0, kLast = 0;
+const kBlocked = () => !W || W.el.hidden || !goalRes || W.committed || W.runBusy || !NAV.ready() || !!document.querySelector('#ui .plaque, #ui .talk');
+function kStop() {
+  if (!W || !W.kwalk) return; W.kwalk = false;
+  const h = W.sprites.hero; if (h && h.walking) { h.walking = false; pose(h, h.face, false) }
+  W.marks.classList.remove('dim'); if (W.gv) W.gv = { z: W.zGoal, cam: null }; spreadFlags(); placeTask(); // как после хода по нажатию: флажки и окно задания переставить
+  if (h) setNode(nearest(h.p));
+}
+function kStep(ts) {
+  kRaf = 0;
+  if (!KEYS39.size || kBlocked()) { kLast = 0; kStop(); return }
+  const dt = kLast ? Math.min(0.05, (ts - kLast) / 1000) : 0.016; kLast = ts;
+  let dx = 0, dy = 0; KEYS39.forEach(c => { dx += KDIR[c][0]; dy += KDIR[c][1] });
+  const h = W.sprites.hero;
+  if (dx || dy) {
+    if (!W.kwalk) { // первый шаг: ход по нажатию (если шёл) отменяется, камера — за героем, крупный план
+      W.kwalk = true; h.token = null; W.walkN = (W.walkN || 0) + 1; look(null); W.free = null; W.marks.classList.add('dim');
+      if (!W.tw && W.z < ZOOM * 0.98) zoomTo(ZOOM, 1.4);
+    }
+    const n = Math.hypot(dx, dy), st = SPEED * dt, a0 = Math.atan2(dy, dx); let q = null;
+    for (const da of [0, 0.44, -0.44, 0.88, -0.88]) { // прямо; у края — чуть в сторону (скользит вдоль края); дальше 50° не поворачивает
+      const a = a0 + da, c = [h.p[0] + Math.cos(a) * st * (da ? 0.8 : 1), h.p[1] + Math.sin(a) * st * (da ? 0.8 : 1)];
+      if (NAV.room(c) >= 1.5) { q = c; break }
+    }
+    if (q) {
+      place('hero', q);
+      const want = dirOf(dx / n, dy / n, h.walking ? h.face : null);
+      if (!h.walking || (want !== h.face && ts - (h.dirT || 0) > 180)) { h.walking = true; h.dirT = ts; pose(h, want, true) }
+      const t = goalTargets.find(t => !t.locked && ((((t.p || N[t.node])[0] - q[0]) / 12) ** 2 + (((t.p || N[t.node])[1] - q[1]) / 9) ** 2) < 1);
+      if (t) { kLast = 0; kStop(); go(t); return } // подошёл к кольцу цели
+    } else if (h.walking) { h.walking = false; pose(h, h.face, false) } // упёрся — стоит лицом к краю
+  }
+  kRaf = requestAnimationFrame(kStep);
+}
+window.addEventListener('keydown', e => {
+  const d = KDIR[e.code]; if (!d || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+  if (kBlocked()) return; e.preventDefault(); KEYS39.add(e.code); if (!kRaf) kRaf = requestAnimationFrame(kStep);
+});
+window.addEventListener('keyup', e => { KEYS39.delete(e.code) });
+window.addEventListener('blur', () => { KEYS39.clear() });

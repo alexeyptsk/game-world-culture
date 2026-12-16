@@ -1,14 +1,14 @@
 // «Жребий», версия 3 («Смеётся тот, кто понял»): сцены из картинок команды.
 // Фон + вырезанные фигуры, реплики внизу, карта праздника, восковая табличка ключей, окно шутки.
-import { esc } from './ui.js?v=37';
-import { place4, remember4, again4, badge4, fix4, toastCol4, pushToast4 } from './vid4.js?v=37'; // v33-4 (вид: окна V22): облачко у говорящего, медальоны, всплывашки столбиком
+import { esc } from './ui.js?v=40';
+import { place4, remember4, again4, badge4, fix4, toastCol4, pushToast4 } from './vid4.js?v=40'; // v33-4 (вид: окна V22): облачко у говорящего, медальоны, всплывашки столбиком
 const A = n => `assets/b/${n}.webp`;
 // v34 (люди и портреты): имя говорящего — через хук; src/v34.js ставит перед именем портрет команды (если он есть у этого человека)
 export const hook36 = { enter: null }; // v36 (движение и сцены): выход из двери скены / из-за края — src/v36.js
 export const who34 = { html: (w, mood) => `<div class="who">${esc(w)}</div>`, sad: (box, on) => {} }; // v35 (финал вида): mood 3 — огорчённый портрет; sad — портрет в шапке окна огорчается при отказе (src/v35.js)
 // assets/c — фигуры с обрезанными полями и листы, нарезанные по промежуткам на ровные клетки
 // (tools/slice_sheets.py, 14.12). meta: {cols, rows, w, h} для листа, {w, h} для фигуры.
-export const META = await fetch('assets/c/meta.json?v=37').then(r => r.json()).catch(() => ({}));
+export const META = await fetch('assets/c/meta.json?v=40').then(r => r.json()).catch(() => ({}));
 const AC = n => META[n] ? `assets/c/${n}.webp` : A(n);
 const ST = () => document.getElementById('stage');
 const UI = () => document.getElementById('ui');

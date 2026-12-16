@@ -1,0 +1,79 @@
+/* v40 «вид» (замечания Златы 16.12 ~23:30–23:50) — пп. 23, 24, 26, 29 разбора v40 (работа/Злата/2026-12-16_жребий_v40_разбор_v1.md).
+   Читать вместе с src/v40.js. Размер значков, окна с текстом и полоса пути — здесь; зрители на скамьях — стили только для тени. */
+
+/* ---------- п. 29: значки сверху крупнее ----------
+   Было 2.4em (≈37 px на 800×450) — «их все еще плохо видно». Стало 3.1em (≈48 px), картинка внутри 64 % (было 58 %), лица у сумки — тем же размером.
+   --ib40 — нижний край строки значков (отступ сверху 2.5 % + высота значка); окна, которые стоят под строкой, отсчитываются от него. */
+#stage { --ib40: calc(2.5% + var(--base) * 3.1); --under40: calc(2.5% + var(--base) * 3.75) }
+.icons { gap: .55em }
+.icon { width: calc(var(--base) * 3.1); height: calc(var(--base) * 3.1) } /* кнопка — шрифт 13.3 px, не --base: размер задаём от --base (было 2.4em = 32 px на 800×450) */
+.icon svg { width: 64%; height: 64% }
+.icons.left .faces .face { width: calc(var(--base) * 3.1); height: calc(var(--base) * 3.1) }
+.icons.left .icon[aria-label^="Сумка"]::before { inset: 14% }
+.icons.left .icon[aria-label^="Восковая табличка"]::before { inset: 17% 10% }
+/* что стоит под строкой значков — ниже на то же, на что выросли значки */
+.wtask, .task, .ktoast, .v28chant { top: var(--under40) }
+.dragto .dhead.left { top: calc(2.5% + var(--base) * 3.7) }
+.wview { top: calc(2.5% + var(--base) * .35); height: calc(var(--base) * 2.4); right: calc(2% + var(--base) * 7.3) } /* «Вся карта»: левее двух больших значков, по центру строки */
+
+/* ---------- п. 26: полоса «Путь по игре» ---------- */
+.path40 { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 6; pointer-events: none }
+.path40 .segs { position: absolute; left: 2%; right: 2%; top: calc(var(--base) * .2); height: calc(var(--base) * .34); display: flex; gap: calc(var(--base) * .3) }
+.path40 .segs i { position: relative; flex: 1; border-radius: 99px; background: rgba(239, 226, 196, .3); box-shadow: 0 0 0 1px rgba(40, 25, 10, .45) }
+.path40 .segs i b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; background: var(--terracotta); transition: width .8s ease }
+.path40 .segs i.done { background: rgba(239, 226, 196, .6) }
+.path40 .segs i.now { background: rgba(255, 248, 236, .85); box-shadow: 0 0 0 1px rgba(40, 25, 10, .55), 0 0 8px 2px rgba(255, 214, 140, .9) }
+.path40 .segs i.now b { background: linear-gradient(90deg, #d5683a, #f0a35e) }
+.path40 .cap { position: absolute; left: 0; top: 0; white-space: nowrap; padding: .2em .8em .24em; border-radius: 99px; font-size: .78em; font-weight: 600; color: var(--ink);
+  background: rgba(239, 226, 196, .94); border: 1px solid var(--parchment-edge); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); transition: opacity .3s }
+.path40 .cap.nofit { opacity: 0 }
+/* сверху стоит окно по центру или всплывашка — подпись прячем (сама полоса остаётся) */
+#stage:has(#ui .dragto .dhead:not(.left):not(.right)) .path40 .cap, #stage:has(#ui .notice) .path40 .cap, #stage:has(#ui .joke .jq) .path40 .cap, #stage:has(#ui > .menu) .path40 { opacity: 0 }
+
+/* ---------- п. 24: окна с текстом — к одному виду ----------
+   Замер 17.12 (800×450, base 15,3 px): рамка V22 уже общая (talk, dhead, wtask, ktoast, plaque, caption, notice, joke), различались кегль текста (13,2…16,1 px), поля,
+   кнопки (13,2 / 14,5 px) и три окна вне системы — .hint34 (свиток), .v28chant (тёмная плашка), подписи на чёрном (.fadeblk). Теперь:
+   основной текст 1,05·base / межстрочный 1,42; примечания .86·base (= «пол» --fmin, как было); заголовок .over — как был (13,2 px, терракотовый, капс); кнопки .95·base;
+   поля одним значением. Дощечки жребия, голосования, порядка, облачки шёпота .wh39, меню и справка (.info4 — свиток) не трогаем; ширины и места окон прежние. */
+#stage { --tx40: calc(var(--base) * 1.05); --lh40: 1.42; --nt40: calc(var(--base) * .86); --bt40: calc(var(--base) * .95);
+  --pad40: calc(var(--base) * .75) calc(var(--base) * 1.3) calc(var(--base) * .85) }
+/* поля: окна с текстом и компактные всплывашки — одно значение (у реплики было 1 / 1,45 / 1,1 em, у шапки окна действия .6 / 1,2 / .65 em) */
+.talk.b4:not(.info4), .dragto .dhead, .wtask, .ktoast, .notice, .prompt, .caption, .joke .jq { padding: var(--pad40) }
+/* основной текст */
+.talk.b4 .say, .talk.b4.info4 .say, .dragto .dhead .say, .wtask p, .plaque .body p:not(.soft):not(.need), .joke .jq .quote, .notice, .prompt, .caption, .faces .hint34 p
+  { font-size: var(--tx40); line-height: var(--lh40) }
+.wtask { font-size: var(--base) } /* было max(.84em, --fmin) = 13,2 px; теперь корень окна как у реплики, а размеры внутри — явные */
+.dragto .dhead .who { font-size: .95em } /* имя в шапке окна действия — как у реплики (было .9em) */
+/* примечания и подсказки внутри окон */
+.talk .note, .dragto .dhead .note, .dragto .dhint, .wtask small, .plaque .soft, .joke .jq .jhint, .joke .jq .jsrc, .faces .hint34 .soft { font-size: var(--nt40) }
+/* кнопки: один кегль; «цель» в окне задания — как кнопки реплик */
+.talk .btn, .plaque .btn, .dragto .dhead .btn, .caption .btn, .joke .btn, .wtask .wtgt { font-size: var(--bt40) }
+.wtask .wtgt { min-height: 2.3em }
+/* окна вне системы — в ту же бумажную рамку V22 (облачко без хвостика), с той же подложкой от щели в рамке */
+.faces .hint34, .v28chant, .fadeblk span, .fadeblk.tod33 span, .fadeblk.tod33.soft33 span {
+  border: 0 solid transparent; border-radius: 0; box-shadow: none; color: var(--ink); text-shadow: none; letter-spacing: 0;
+  border-image: url("assets/c/V22_speech_bubble.webp") 100 fill / calc(100 * var(--k4)) stretch;
+  background: linear-gradient(#f8e4c6, #f8e4c6) center / calc(100% - 1.2 * var(--bw4, calc(100 * var(--k4)))) calc(100% - 1.2 * var(--bw4, calc(100 * var(--k4)))) no-repeat border-box;
+  filter: drop-shadow(0 .3em .6em rgba(0, 0, 0, .4)) }
+.faces .hint34 { width: calc(var(--base) * 17); top: calc(100% + var(--base) * 1.5); padding: var(--pad40); font-size: var(--tx40); line-height: var(--lh40) }
+.v28chant { --bw4: calc(60 * var(--k4)); border-image-width: calc(60 * var(--k4)); padding: var(--pad40); font-size: calc(var(--base) * 1.25); line-height: 1.25 }
+.v28chant small { display: block; margin-bottom: .1em; font-size: max(.55em, var(--fmin)); font-weight: 600; opacity: 1; letter-spacing: .05em; text-transform: uppercase; color: var(--terracotta-dark) }
+/* подпись на чёрном экране («Через несколько дней…») — бумажная плашка по центру; подпись «мягкая» (soft33) — такая же */
+.fadeblk span, .fadeblk.tod33 span, .fadeblk.tod33.soft33 span { display: block; padding: calc(var(--base) * .9) calc(var(--base) * 1.8); font-size: calc(var(--base) * 1.25); line-height: 1.3; text-align: center; max-width: 80% }
+/* комедия: окно шутки стояло левее значков на 5,6 em (≈2 значка по 2,4 em); значки выросли — отступ слева по ним (2 значка 3,1·base + зазор + запас) */
+.joke .jq { margin-left: calc(2% + var(--base) * 7.2) }
+
+/* ---------- п. 23: зрители на скамьях ---------- */
+.crowd40 .wsh { display: none }
+
+/* v40: строка-всплывашка («Ты: …», «В сумку: …») — по центру свободного промежутка между значками (--nx40 / --nw40 ставит v40.js); без значений (тесно) — как было */
+.notice { left: var(--nx40, 50%); max-width: var(--nw40, 60%) }
+#stage[style*="--nw40"] .notice { width: max-content; box-sizing: border-box }
+
+/* v40: окна «Разбор» (.plaque) не выше, чем место под строкой значков. Было: значки выросли до 3,1·base, hud35 (v35.js) опускал высокое окно под них,
+   а кнопка «Дальше» оказывалась у нижней кромки (800×450: «Дальше» y 428–452). Причина двойная: окно выше свободного места, и высоту, которую hud35 ему оставляет
+   (max-height), рамка V22 не учитывает — .plaque content-box, рамка ≈ .6·base сверху и снизу, окно выходило на ≈ 18 px выше расчёта.
+   Теперь max-height = место от строки значков (--ib40) + зазор .5·base до нижнего поля окна (3 % у .wide, 4 % у остальных) минус две рамки (1,2·base): окно с длинным телом
+   само не задевает значки, hud35 его не двигает, тело (.body) прокручивается, кнопка видна целиком. */
+.plaque { max-height: calc(96% - var(--ib40) - var(--base) * 1.7) }
+.plaque.wide { max-height: calc(97% - var(--ib40) - var(--base) * 1.7) }

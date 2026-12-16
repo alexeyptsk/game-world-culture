@@ -1,10 +1,10 @@
 // v33-5 (вид: предметы, сумка, ячмень, жребий) — 16.12.2026, сделано с ИИ (Claude) по замыслу Златы §2 п. 9, 10, 1 и §8 п. 7,
 // ляпы §5, §6, §10. Отдельный файл по образцу wave4.js: методы Game переопределены здесь, старые в game.js оставлены запасом
 // (рядом метка «переопределено в vid5.js»). Подписи ИИ — data/b.json → _ai_vid5. Решения ИИ — на проверку (план, §5).
-import { Game } from './game.js?v=37';
-import * as ui from './ui.js?v=37';
-import * as S from './stage.js?v=37';
-import * as audio from './audio.js?v=37';
+import { Game } from './game.js?v=40';
+import * as ui from './ui.js?v=40';
+import * as S from './stage.js?v=40';
+import * as audio from './audio.js?v=40';
 const { esc } = ui;
 const P = Game.prototype;
 const UI = () => document.getElementById('ui');
@@ -129,7 +129,7 @@ P.barley = function () {
 // Места табличек на V10b_lottery_three_tablets (1600×900), в % кадра: центр x и y каждой — измерены по картинке.
 const TAB5 = [[60.3, 49.5], [60.5, 63.5], [60.5, 79]];
 P.orderLot = async function (Or) {
-  S.backdrop('V10a_lottery_hand_in_urn', []);
+  S.backdrop('V10b_lottery_table_empty_v38', []); // v38: стол без нарисованной руки; было V10a_lottery_hand_in_urn
   await this.line('', Or.cap, { ...this.note(Or.note), ...this.btn(this.WD.order) }); // «Жду» (T34, строка 502)
   S.hideTalk();
   const box = document.createElement('div'); box.className = 'order5'; UI().appendChild(box);

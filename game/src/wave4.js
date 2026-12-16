@@ -1,11 +1,11 @@
 // v31 (волна 4 «Ритм и финал», 16.12.2026) — план добавок §2, пункты 4.1–4.3 (4.4 «Рим» не делаем).
 // Отдельный файл, чтобы при слиянии с волнами 2 и 3 (git merge-file) не спорить за конец game.js.
 // В game.js — только короткие вызовы с меткой «// v31 (волна 4)». Подписи — data/b.json → _ai31, rewrite31.
-import { Game } from './game.js?v=37';
-import * as ui from './ui.js?v=37';
-import * as S from './stage.js?v=37';
-import * as W from './walk.js?v=37';
-import './vid3.js?v=37'; // v33-3 (вид: люди в сценах): подойти к человеку, две фигуры в разговоре, рост
+import { Game } from './game.js?v=40';
+import * as ui from './ui.js?v=40';
+import * as S from './stage.js?v=40';
+import * as W from './walk.js?v=40';
+import './vid3.js?v=40'; // v33-3 (вид: люди в сценах): подойти к человеку, две фигуры в разговоре, рост
 const { esc, fmt } = ui;
 const P = Game.prototype;
 const A31 = g => g.B?._ai31 || {};

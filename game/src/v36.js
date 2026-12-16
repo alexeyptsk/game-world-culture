@@ -3,10 +3,10 @@
 // 3) Носильщики серебра — в game.js (ceremonies, // v36). 4) Ячмень — бросок по циклу (barley36). 5) Ступка — продукт летит дугой.
 // 6) «Из Фрии» — рука вынимает дощечку из урны (lotDraw36). 7) Порядок — три дощечки по одной (order36). 11) Венок опускается (wreath36).
 // Отдельный файл, как v34/v35: в game.js, stage.js, vid5.js, walk.js — только короткие правки с меткой «// v36».
-import { Game } from './game.js?v=37';
-import * as S from './stage.js?v=37';
-import * as audio from './audio.js?v=37';
-import { esc } from './ui.js?v=37';
+import { Game } from './game.js?v=40';
+import * as S from './stage.js?v=40';
+import * as audio from './audio.js?v=40';
+import { esc } from './ui.js?v=40';
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const BD = () => document.querySelector('#stage > .bd');
@@ -174,7 +174,7 @@ const rel36 = (el) => { const r = el.getBoundingClientRect(), b = BD().getBoundi
 // п. 6: «Из Фрии» — после подписи архонт вынимает дощечку, надпись — на самой дощечке
 P.lotDraw36 = async function (box, text) {
   await sleep(500);
-  S.backdrop('V10b_lottery_table_empty', []); await sleep(450);
+  S.backdrop('V10b_lottery_table_empty_v38', []); await sleep(450); // v38: стол без нарисованной руки
   box.insertAdjacentHTML('beforeend', `<div class="tablet" style="visibility:hidden">${esc(text)}</div>`);
   const tab = box.lastElementChild, L = layer36();
   if (L && BD()) await pull36(L, { ...rel36(tab), rot: 0 }, { text, font: parseFloat(getComputedStyle(tab).fontSize) });
@@ -184,22 +184,17 @@ P.lotDraw36 = async function (box, text) {
 // п. 7: порядок — рука вынимает три дощечки по одной и кладёт на стол, на места нарисованных; под конец фон — «три дощечки»
 const ORD36 = [{ c: [61.2, 52.75], w: 27.8, h: 11.5, lab: [61.2, 51.8] }, { c: [61.1, 66.65], w: 29, h: 11.9, lab: [61.1, 65.9] }, { c: [61.75, 81.85], w: 31.9, h: 11.7, lab: [61.7, 81.0] }];
 P.order36 = async function (box, titles) {
-  S.backdrop('V10b_lottery_table_empty', []); await sleep(450);
+  S.backdrop('V10b_lottery_table_empty_v38', []); await sleep(450); // v38: стол без нарисованной руки
   const bd = BD(); if (!bd) return;
   const W = bd.clientWidth, H = bd.clientHeight, laid = [];
   for (const [i, t] of titles.entries()) {
     const o = ORD36[i], L = layer36(); if (!L) break;
     await pull36(L, { cx: o.c[0] / 100 * W, cy: o.c[1] / 100 * H, w: o.w / 100 * W, h: o.h / 100 * H, rot: 0 });
     L.querySelector('.lh36')?.remove(); laid.push(L);
-    box.insertAdjacentHTML('beforeend', `<div class="lab5 l36" style="left:${o.lab[0]}%;top:${o.lab[1]}%">${esc(t)}</div>`); audio.tick(300 + i * 20, 0.08);
+    this.lab38(box, L, o.lab, esc(t)); audio.tick(300 + i * 20, 0.08); // v38: подпись — в слое дощечки, под рукой следующей (было в box → #ui, поверх руки)
     await sleep(350);
   }
-  // нарисованные дощечки проявляются поверх (под тоном времени суток), потом становятся фоном
-  const img = bd.querySelector('.bdimg'), ov = document.createElement('div'); ov.className = 'bdimg bdx36';
-  ov.style.backgroundImage = `url("assets/b/V10b_lottery_three_tablets.webp")`; ov.style.opacity = 0;
-  img.after(ov); await sleep(30); ov.style.transition = 'opacity .4s'; ov.style.opacity = 1; await sleep(450);
-  img.style.backgroundImage = ov.style.backgroundImage; img.dataset.bg = 'V10b_lottery_three_tablets';
-  ov.remove(); laid.forEach(L => L.remove());
+  // v38: дощечки-спрайты (laid) остаются на столе как есть — фон на V10b_lottery_three_tablets (с нарисованной рукой) больше не меняем; слой уходит вместе со сценой
 };
 
 // ---------- 11. венчание: плющевый венок опускается на голову Эвполида ----------
