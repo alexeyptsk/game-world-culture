@@ -2,10 +2,10 @@
 // Каждая смена времени суток — одна плавная смена с одной подписью, как «Наутро…»; без пропущенных вечеров и ночей.
 // Отдельный файл по образцу wave4.js: обёртки методов Game, в game.js ни строки. Тон — stage.js (tod), вид — styles-vid2.css.
 // Подписи — data/b.json → _ai_vid2 (решение ИИ, на проверку). Порядок времени — передача Вид-2 (таблица по главам).
-import { Game } from './game.js?v=40';
-import * as S from './stage.js?v=40';
-import * as W from './walk.js?v=40';
-import { esc } from './ui.js?v=40';
+import { Game } from './game.js?v=41';
+import * as S from './stage.js?v=41';
+import * as W from './walk.js?v=41';
+import { esc } from './ui.js?v=41';
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DEF = { evening: 'Вечереет…', dusk: 'Стемнело…', dawn: 'Наутро…', next: 'На другой день…', later: 'Через несколько дней…', after: 'После праздника…' };

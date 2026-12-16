@@ -4,10 +4,11 @@
 // 3) «В диалоге всегда картинки с drive»: у одного человека один рисунок команды; нет портрета — только имя, как было.
 // Отдельный файл, как wave4.js: в game.js, stage.js, wave4.js — только короткие вызовы с меткой «// v34 (люди и портреты)».
 // Тексты ИИ — data/b.json → _ai_v34. Портреты — assets/b/<имя как на Drive>.webp (tools/v34_portraits.py).
-import { Game } from './game.js?v=40';
-import * as S from './stage.js?v=40';
-import * as W from './walk.js?v=40';
-import { esc } from './ui.js?v=40';
+import { Game } from './game.js?v=41';
+import { hint41 } from './v41.js?v=41'; // v41
+import * as S from './stage.js?v=41';
+import * as W from './walk.js?v=41';
+import { esc } from './ui.js?v=41';
 const P = Game.prototype;
 const AI = g => g.B?._ai_v34 || {};
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -91,5 +92,5 @@ P.facesOn = function () {
   const h = document.createElement('div'); h.className = 'hint34'; h.setAttribute('role', 'note'); h.innerHTML = `<p>${esc(txt)}</p>`;
   const off = () => { h.classList.add('out34'); setTimeout(() => h.remove(), 450) };
   h.addEventListener('click', e => { e.stopPropagation(); off() });
-  box.appendChild(h); setTimeout(off, 9000);
+  box.appendChild(h); hint41(h); // v41 (время, п. 27): подсказка у лиц — до нажатия или первого шага (было: 9 с)
 };

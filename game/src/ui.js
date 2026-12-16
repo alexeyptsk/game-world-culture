@@ -1,4 +1,5 @@
 // Интерфейс поверх кадра: плашки, крупные моменты, подписи, таймер, иконки. Всё — DOM, стили в styles.css.
+import { queue41, hint41 } from './v41.js?v=41'; // v41 (время): очередь окон, которые ждут нажатия
 const ui = () => document.getElementById('ui');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const fmt = (tpl, o = {}) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? `{${k}}`));
@@ -97,14 +98,20 @@ export function caption(text, { button = null, ms = 0 } = {}) {
   });
 }
 
-let noticeT = null;
-export function notice(text, ms = 2200) {
-  let n = document.querySelector('.notice'); if (n) n.remove();
-  n = el(`<div class="notice">${text}</div>`); ui().appendChild(n);
-  const dh = [...document.querySelectorAll('.dragto .dhead')].find(d => d.getClientRects().length); // v32 (шлифовка): открыто окно с шапкой сверху — всплывашка под шапкой, а не за ней
-  if (dh) { const a = dh.getBoundingClientRect(), b = n.getBoundingClientRect(), u = ui().getBoundingClientRect(); if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) n.style.top = (a.bottom - u.top + 6) + 'px' }
-  clearTimeout(noticeT); noticeT = setTimeout(() => n.remove(), ms);
+// v41 (время, п. 27): всплывашка ждёт нажатия (мышь, касание, Enter / пробел), по одной — общая очередь с ключами; возвращает промис «закрыли».
+// opts.wait === false — как было (гаснет сама через ms; для служебных «скопировано» и «полный экран недоступен»); opts.hint — подсказка без очереди: до нажатия или первого шага.
+export function notice(text, ms = 2200, opts = {}) {
+  const build = () => {
+    const n = el(`<div class="notice">${text}</div>`); ui().appendChild(n);
+    const dh = [...document.querySelectorAll('.dragto .dhead')].find(d => d.getClientRects().length); // v32 (шлифовка): открыто окно с шапкой сверху — всплывашка под шапкой, а не за ней
+    if (dh) { const a = dh.getBoundingClientRect(), b = n.getBoundingClientRect(), u = ui().getBoundingClientRect(); if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) n.style.top = (a.bottom - u.top + 6) + 'px' }
+    return n;
+  };
+  if (opts.hint) { document.querySelectorAll('.notice.hint41').forEach(x => x.remove()); const n = build(); n.classList.add('hint41'); hint41(n, { life: opts.life || 0 }); return Promise.resolve() }
+  if (opts.wait === false) { let n = document.querySelector('.notice:not(.wait41)'); if (n) n.remove(); n = build(); clearTimeout(noticeT); noticeT = setTimeout(() => n.remove(), ms); return Promise.resolve() }
+  return queue41(build);
 }
+let noticeT = null;
 
 let timerEl = null;
 export function timer(sec) {

@@ -4,9 +4,9 @@
 //     Листы сидящих V08_male_spectators_sheet / V09d_female_spectators_sheet: строка — человек, колонка — вид (0 вправо, 1 влево, 2 лицом, 3 спиной).
 // 26) Полоса «Путь по игре» сверху: 7 шагов по этапам PH (решение ИИ, на проверку Златы); обновляется по Game.save (на каждом этапе).
 //     Подпись — «пилюля» в свободном промежутке между значками слева и справа, подгоняется под ширину.
-import { Game } from './game.js?v=40';
-import * as S from './stage.js?v=40';
-import * as W from './walk.js?v=40';
+import { Game } from './game.js?v=41';
+import * as S from './stage.js?v=41';
+import * as W from './walk.js?v=41';
 const P = Game.prototype;
 
 // ---------- п. 23: зрители ----------

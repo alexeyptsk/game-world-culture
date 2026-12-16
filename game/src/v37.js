@@ -5,9 +5,9 @@
 // 16) Сын вдовы: (а) юноши входят и встают в профиль, сын выходит последним, отдельно, и встаёт лицом к скамьям (youths37);
 //     (б) в задании — «Вдова просила посмотреть, как её сын» (game.js, b.json → _v37).
 // Отдельный файл, как v34–v36: в game.js — только короткие правки с меткой «// v37».
-import { Game } from './game.js?v=40';
-import * as S from './stage.js?v=40';
-import * as W from './walk.js?v=40';
+import { Game } from './game.js?v=41';
+import * as S from './stage.js?v=41';
+import * as W from './walk.js?v=41';
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

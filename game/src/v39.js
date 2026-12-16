@@ -6,12 +6,13 @@
 //     навстречу вверх по другой стороне прохода и проходят мимо; разминулись — оборачиваются вслед, облачка по одному. Окно «Свои шепчут вслед.» + «Иду»;
 //     дальше клятва у алтаря (game.js, pLot). Заменяет Game.prototype.whisper из game.js.
 // 22) Ходьба стрелками — в walk.js (раздел «v39»); здесь — подсказка «Стрелки — идти» при первом выходе на карту (не на телефоне).
-import { Game } from './game.js?v=40';
-import * as S from './stage.js?v=40';
-import * as W from './walk.js?v=40';
-import * as NAV from './vid1.js?v=40';
-import * as audio from './audio.js?v=40';
-import * as ui from './ui.js?v=40';
+import { Game } from './game.js?v=41';
+import * as S from './stage.js?v=41';
+import * as W from './walk.js?v=41';
+import * as NAV from './vid1.js?v=41';
+import * as audio from './audio.js?v=41';
+import * as ui from './ui.js?v=41';
+import { placeWh41 } from './v41.js?v=41'; // v41 (п. 31)
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -48,7 +49,7 @@ P.whisper = async function () {
   const base = W.track(['theatre', end]).pts;
   const heroTr = lane(base, CFG.lane), npcTr = lane(base.slice().reverse(), CFG.lane);
   const gaps = [CFG.gap, CFG.gap], from = gaps[0] + gaps[1];
-  F.forEach(([id, sh], i) => W.sprite(id, { sheet: sh, at: npcTr.at(from - i * CFG.gap), face: 'back' })); // свои стоят внизу, у орхестры
+  F.forEach(([id, sh], i) => W.sprite(id, { sheet: sh, at: npcTr.at(from - i * CFG.gap), face: 'back', cls: 'own41' /* v41 (п. 31): свои — тёмный контур, чуть крупнее зрителей */ })); // свои стоят внизу, у орхестры
   W.sprite('hero', { sheet: 'V01_protagonist_walk_sheet', at: heroTr.at(0), face: 'front' }); W.look(CFG.look);
   this.crowd40?.(base); // v40: зрители на скамьях (src/v40.js)
   await sleep(900);
@@ -67,8 +68,7 @@ P.whisper = async function () {
   let stop = false;
   const place = () => { // облачко сбоку от головы своего; хвостик к нему
     const ur = ui_.getBoundingClientRect();
-    bubbles.forEach(({ id, b }) => { const r = document.querySelector(`#stage [data-id="${id}"] .wbody`)?.getBoundingClientRect(); if (!r) return;
-      b.style.left = ((r.left + r.right) / 2 - ur.left) + 'px'; b.style.top = (r.top + r.height * 0.18 - ur.top) + 'px' });
+    placeWh41(bubbles, ui_, F.map(f => f[0])); // v41 (п. 31): облачко над головой своего — не закрывает его, другого своего и соседнее облачко (было: низ облачка на 18 % роста — закрывало голову)
     if (!stop) requestAnimationFrame(place);
   };
   requestAnimationFrame(place);
@@ -86,6 +86,6 @@ P.whisper = async function () {
 /** Подсказка «Стрелки — идти» — один раз, при первом выходе на карту с целью; на телефоне (касание) не показывается. */
 const wg = P.walkGoal; let hinted = false;
 P.walkGoal = function (o) {
-  if (!hinted && !matchMedia('(pointer:coarse)').matches) { hinted = true; setTimeout(() => ui.notice(this.B._v39?.keys_hint || 'Стрелки — идти', 4200), 1200) }
+  if (!hinted && !matchMedia('(pointer:coarse)').matches) { hinted = true; setTimeout(() => ui.notice(this.B._v39?.keys_hint || 'Стрелки — идти', 4200, { hint: true }) /* v41: до нажатия или первого шага */, 1200) }
   return wg.call(this, o);
 };

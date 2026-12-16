@@ -2,10 +2,11 @@
 // Дизайн — работа/Злата/2026-12-12_жребий_захватывающая-игра-с-выборами_v2.md.
 // Тексты команды — data/b.json (из финальной таблицы), новые тексты с научной сверкой — data/keys.json.
 // Картинки — assets/b/ (из исходники/2026-12-13_жребий_картинки-финал/). Сделано с ИИ (Claude) 13.12.2026.
-import * as ui from './ui.js?v=40';
-import * as S from './stage.js?v=40';
-import * as audio from './audio.js?v=40';
-import * as W from './walk.js?v=40';
+import * as ui from './ui.js?v=41';
+import * as S from './stage.js?v=41';
+import * as audio from './audio.js?v=41';
+import * as W from './walk.js?v=41';
+import { timed41, download41 } from './v41.js?v=41'; // v41 (время)
 // v27 (v27-1, 16.12): волна 1 плана добавок — где был ключ, счётчик шуток, вопрос пролога, три лица у сумки, слова T34 на кнопках, хор «Мира» T21.K1 // бродилка: карта праздника, дорожки (14.12, решение Златы)
 const { esc, fmt } = ui;
 const SAVE = 'zhrebiy.v3';
@@ -139,7 +140,7 @@ export class Game {
   async take(id, { x = 62, y = 58, w = 12, over = 'Сумка' } = {}) {
     const I = this.item(id); if (!I || (this.f.items || []).includes(id)) return;
     S.hideTalk();
-    await S.dragTo({ cls: 'take', head: { over, text: esc(I.text), hint: 'Перетащи вещь в сумку — или нажми вещь, потом сумку.' }, items: [{ id, x, y, w, cls: 'thing', html: this.itemHtml(id) }], targets: [{ id: 'bag', x: 17, y: 72, w: 15, h: 30, cls: 'bag', label: 'Сумка', html: BAG_SVG }] });
+    await S.dragTo({ cls: 'take', head: { over, text: esc(I.text), hint: 'Перетащи вещь в сумку — или нажми вещь, потом сумку.' }, items: [{ id, x, y, w, cls: 'thing', html: this.itemHtml(id) }], targets: [{ id: 'bag', x: 17, y: 72, w: 15, h: 30, cls: 'bag', label: 'Сумка', html: BAG_SVG }], notimer: true }); // v41: награда, не выбор — без полосы
     (this.f.items = this.f.items || []).push(id); audio.tick(440, 0.08); this.badge(); this.save();
     const b = document.querySelector('.icons.left .icon:nth-child(3)'); if (b) { b.classList.remove('got'); void b.offsetWidth; b.classList.add('got') }
   }
@@ -308,9 +309,9 @@ export class Game {
     S.hideTalk();
     const r = await S.dragTo({ cls: 'cup', head: { pos: 'left', over: 'Утро · у статуй героев', text: esc('Старший возлил и передал чашу тебе.'), hint: 'Куда обратишь чашу? Перетащи её — или нажми чашу, потом место.' }, // текст задания — ИИ
       items: [{ id: 'cup', x: 24, y: 62, w: 9, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_cup')}" alt=""><span>Чаша</span></div>` }],
-      targets: [{ id: 'gods', x: 72, y: 22, w: 22, h: 26, label: L.options.gods }, { id: 'all', x: 60, y: 58, w: 26, h: 26, label: L.options.all }, { id: 'silent', x: 30, y: 88, w: 16, h: 14, label: L.options.silent }] });
+      targets: [{ id: 'gods', x: 72, y: 22, w: 22, h: 26, label: L.options.gods }, { id: 'all', x: 60, y: 58, w: 26, h: 26, label: L.options.all }, { id: 'silent', x: 30, y: 88, w: 16, h: 14, label: L.options.silent }], miss: { item: 'cup', target: 'silent' } }); // v41: не успел — молча
     const t = r.target; this.f.toast = t; this.save(); this.nod(SIDE_W.toast[t]); // v27 (v27-1)
-    if (t === 'all') ui.notice(esc(`Ты: «${L.options.all}»`), 2600);
+    if (t === 'all') await ui.notice(esc(`Ты: «${L.options.all}»`), 2600); // v41: ждёт нажатия
     // v35 (сессия 5, 21-й скрин Златы — «герой просто поменялся после чаши, так быть не должно»): сцену не перестраиваем — старший остаётся справа,
     // свои — в той же кучке; отвечает тот, кто стоит в кучке (облачко — к нему). Было: this.libSpeaker3?.(who) — крупно справа вставал отвечающий (ляпы 7.1).
     const [who, text] = L.react[t]; await this.line(who, text, { pos: 'left' });
@@ -408,9 +409,9 @@ export class Game {
       const yo = await S.dragTo({ cls: 'coins', head: { pos: 'left', who: 'Хорег из Лакиад', text: esc('А ты бы как рассудил?'), hint: 'Куда, по-твоему, идти серебру хорега? Перетащи мешочек — или нажми его, потом место.' },
         items: [{ id: 'coins', x: 66, y: 64, w: 9, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_silver_coins')}" alt=""><span>Серебро хорега</span></div>` }],
         targets: [{ id: 'honor', x: 44, y: 52, w: 19, h: 22, label: Y.options.honor }, { id: 'turns', x: 79, y: 33, w: 20, h: 18, label: Y.options.turns }, { id: 'self', x: 9, y: 72, w: 15, h: 44, label: Y.options.self }] });
-      const o = yo.target;
-      this.f.yard = o; this.nod(SIDE_W.yard[o]); // v27 (v27-1)
-      await this.line('Хорег из Лакиад', Y.reply[o], { ...this.note(Y.note), mood: o === 'self' ? 3 : 1 }); // v35 (финал вида): «серебро на себя» — хорег не согласен, огорчённый портрет
+      const o = yo?.target || null; // v41: не успел — серебро никуда не легло
+      this.f.yard = o; if (o) this.nod(SIDE_W.yard[o]); // v27 (v27-1)
+      await this.line('Хорег из Лакиад', o ? Y.reply[o] : (this.B._v41?.yard_miss || 'Не торопись, подумай ещё.'), { ...(o ? this.note(Y.note) : {}), mood: o === 'self' ? 3 : 1 }); // v35 (финал вида): «серебро на себя» — хорег не согласен, огорчённый портрет
       // реплики хорега из keys.json повторяют тексты команды: оставляем «награда — честь» (если игрок не выбрал её сам) и певца хора
       await this.lines((this.K.places?.choregos || []).filter((p, i) => i === 2 || (i === 1 && o !== 'honor')));
       this.give('choregia'); await sleep(350); this.give('flatterers');
@@ -421,8 +422,7 @@ export class Game {
         check: id => id === 'kan' || 'Не она. Ищи девушку с корзиной.', spots: [
           { id: 'teacher', x: 33.5, y: 48.7, w: 5.5, h: 11, title: 'Учитель хора' }, { id: 'chorus', x: 44, y: 51, w: 11, h: 20, title: 'Хор' },
           { id: 'aulet', x: 54.6, y: 52.3, w: 3.8, h: 10.5, title: 'Авлет' }, { id: 'kan', x: 58.8, y: 47.9, w: 4.2, h: 10, title: 'Канефора' }] });
-      ui.notice(esc(`Ты: «${Y.kanephoros_btn || 'Увижу её'}»`), 2600);
-      await sleep(900);
+      await ui.notice(esc(`Ты: «${Y.kanephoros_btn || 'Увижу её'}»`), 2600); // v41: ждёт нажатия
     }
   }
 
@@ -619,8 +619,8 @@ export class Game {
     S.backdrop('theatre_odeon_and_audience', [{ src: 'V10_archon', x: 90.5, b: 2, h: 52, flip: true }], { dim: 1 }); S.hideTalk();
     const vv = await S.spots({ cls: 'oath', head: { over: O.q, who: 'Архонт', text: esc(O.archon), hint: 'Ты держишь табличку судьи. Нажми, куда смотришь, пока клянёшься.' },
       spots: [{ id: 0, x: 50, y: 54, w: 13, h: 15, label: opts[0] }, { id: 1, x: 22, y: 66, w: 19, h: 20, label: opts[1] }, { id: 2, x: 37, y: 41, w: 26, h: 11, label: opts[2] }] });
-    const v = +vv;
-    this.f.oath = v; this.nod(SIDE_W.oath[v]); await this.line('', O.replies[v], { ...this.note(O.note), pos: 'left', ...this.btn(this.WD.oath) }); // v27 (v27-1): кивок и «Клянусь» (T34, строка 501)
+    const v = vv == null ? null : +vv; // v41: не успел — взгляд не записан
+    this.f.oath = v; if (v != null) this.nod(SIDE_W.oath[v]); await this.line('', O.replies[v ?? 0], { ...this.note(O.note), pos: 'left', ...this.btn(this.WD.oath) }); // v27 (v27-1): кивок и «Клянусь» (T34, строка 501)
     this.give('oath');
     await this.take('tablet', { over: 'Театр Диониса · клятва' }); // v26: T33.tablet (строка 133)
     await this.orderLot(Or); // строка «Порядок в игре…» — внутри orderLot (раньше звучала дважды)
@@ -652,10 +652,11 @@ export class Game {
     if (!met) return;
     // v26 (решение Златы 15.12): сына в строю игрок находит сам — нажать на юношу; не тот — «Не он» (текст ИИ)
     S.hideTalk(); await son37; let miss = 0; // v37: искать — когда сын встал
-    await S.spots({ cls: 'find', head: { pos: 'right', over: 'Театр Диониса · сыновья павших', text: `${esc(this.B._v37?.son_task || 'Вдова просила посмотреть, как её сын.')} Земледелец шепчет: «Слева с краю». Найди сына вдовы в строю.`, hint: 'Нажми на юношу, которого ищешь.' }, // v37 (п. 16б): + «Вдова просила посмотреть, как её сын»
+    const found41 = await S.spots({ cls: 'find', head: { pos: 'right', over: 'Театр Диониса · сыновья павших', text: `${esc(this.B._v37?.son_task || 'Вдова просила посмотреть, как её сын.')} Земледелец шепчет: «Слева с краю». Найди сына вдовы в строю.`, hint: 'Нажми на юношу, которого ищешь.' }, // v37 (п. 16б): + «Вдова просила посмотреть, как её сын»
       spots: XS.map((x, i) => ({ id: i === 5 ? 'son' : 'y' + i, x, y: 75, w: 6.5, h: 27, cls: 'fig', title: 'Юноша в доспехах' })),
       check: id => id === 'son' || (miss++, 'Не он. Земледелец сказал: слева с краю.') });
-    this.f.choices.sonMiss = miss; this.giveNews('seen'); await sleep(1200);
+    this.f.choices.sonMiss = miss; if (found41) this.giveNews('seen'); // v41: не успел — вести нет
+    await sleep(1200);
     // v26: как встречаешь — действием: окликнуть сына (громко), встать со скамьи, остаться сидеть (кнопка). Отклики — строки 109–111
     const v = await this.react(Wd.t13_q, [{ id: 'loud', x: 14, y: 75, w: 7, h: 27, label: 'Окликнуть' }, { id: 'stand', x: 4.5, y: 88, w: 9, h: 24, label: 'Встать молча' }], 'Остаться сидеть', 'Нажми на сына — приветствовать громко, на скамью — встать молча.', 'right');
     this.f.choices.youths = v; this.save(); this.nod(SIDE_W.youths[v]); // v27 (v27-1)
@@ -693,7 +694,7 @@ export class Game {
       S.backdrop('theatre_odeon_and_audience', [HERO, { src: 'V09f_snack_bundle', x: 82, b: 2, h: 9, cls: 'still' }, R('V01_potter_walk_sheet', 92, 46, { col: 0, flip: true })]);
       await this.line('Гончар из Бутад', NU.potter, { over: 'Утро · скамьи театра', ...this.note(NU.note) }); S.hideTalk();
       const nv = await S.spots({ cls: 'nuts', head: { text: 'Гончар развязал узелок на скамье.', hint: 'Нажми на узелок — взять горсть.' }, spots: [{ id: 'take', x: 82, y: 93, w: 10, h: 12, label: 'Взять горсть' }], cancel: 'Не брать' });
-      this.f.choices.nuts = nv === 'take'; this.save(); if (nv) { audio.tick(380, 0.06); ui.notice(esc('Орехи хрустят: ты берёшь горсть с узелка гончара.'), 2400) } // текст ИИ
+      this.f.choices.nuts = nv === 'take'; this.save(); if (nv) { audio.tick(380, 0.06); await ui.notice(esc('Орехи хрустят: ты берёшь горсть с узелка гончара.'), 2400) /* v41: ждёт нажатия */ } // текст ИИ
     }
     for (let i = 0; i < RU.length; i++) {
       const r = RU[i];
@@ -702,7 +703,7 @@ export class Game {
       S.hideTalk();
       const d = await S.dragTo({ cls: 'rumor', head: { over: `Утро · слухи на скамьях · ${i + 1} из ${RU.length}`, who: r.who ? r.who[0].toUpperCase() + r.who.slice(1) : '', text: 'Сосед по скамье наклоняется к тебе и шепчет.', hint: 'Запишешь слух на табличку — перетащи его туда. Не веришь — перетащи «мимо ушей».' },
         items: [{ id: 'r', x: 50, y: 76, w: 44, cls: 'rbubble', html: `<div class="kcard rumor"><b>«${esc(r.text)}»</b><span class="kwho">${esc(r.who || '')} · <i>слух</i></span></div>` }],
-        targets: [{ id: 'wax', x: 30, y: 42, w: 22, h: 28, cls: 'wax', label: 'Записать на табличку' }, { id: 'away', x: 70, y: 42, w: 22, h: 28, cls: 'away', label: 'Мимо ушей' }] });
+        targets: [{ id: 'wax', x: 30, y: 42, w: 22, h: 28, cls: 'wax', label: 'Записать на табличку' }, { id: 'away', x: 70, y: 42, w: 22, h: 28, cls: 'away', label: 'Мимо ушей' }], miss: { item: 'r', target: 'away' } }); // v41
       const v = d.target === 'wax' ? 'y' : 'n';
       this.f.choices['rumor' + i] = v === 'y';
       if (v === 'y' && !this.f.rumors.includes(r.id)) { this.f.rumors.push(r.id); S.keyToast({ id: 'r:' + r.id, title: r.title || 'Слух', who: r.who, reliability: 'слух' }); this.badge() }
@@ -753,7 +754,7 @@ export class Game {
     const op = (C.options || '').split(' / ');
     S.hideTalk(); await sleep(300);
     const r = await S.spots({ cls: 'chorus', head: { pos: 'left', text: 'Хор смотрит на судей — и на тебя. Что ты сделаешь?', hint: 'Нажми на хор — улыбнуться ему, на табличку — не подать виду, на скамью — отвернуться к своим.' },
-      spots: [{ id: 'smile', x: 69, y: 65, w: 36, h: 26, label: op[0] }, { id: 'still', x: 30, y: 84, w: 12, h: 14, label: op[1], html: '' }, { id: 'away', x: 6.5, y: 88, w: 11, h: 24, label: op[2] }] }); // текст задания — ИИ // v32 (шлифовка): было x 4.5, w 9 — подпись «Отвернуться» уходила за левый край
+      spots: [{ id: 'smile', x: 69, y: 65, w: 36, h: 26, label: op[0] }, { id: 'still', x: 30, y: 84, w: 12, h: 14, label: op[1], html: '' }, { id: 'away', x: 6.5, y: 88, w: 11, h: 24, label: op[2] }], miss: 'still' }); // v41: не успел — не подал виду // текст задания — ИИ // v32 (шлифовка): было x 4.5, w 9 — подпись «Отвернуться» уходила за левый край
     (this.f.choices.chorus = this.f.choices.chorus || {})[id] = r; this.save(); this.nod(SIDE_W.chorus[r]); // v27 (v27-1)
     await this.line('', C.react[r], { pos: 'left' });
     const RV = { peace: ['leucon', 'V01_leucon_walk_sheet', 'Левкон'], kolakes: ['aristophanes', 'V01_aristophanes_walk_sheet', 'Аристофан'], phratores: ['eupolis', 'V01_eupolis_walk_sheet', 'Эвполид'] }[id];
@@ -835,10 +836,10 @@ export class Game {
         const g = document.createElement('button'); g.className = 'grain'; g.setAttribute('aria-label', 'Зерно');
         g.style.background = `url(assets/b/V12d_barley_0${1 + (i % 4)}.webp) center/contain no-repeat`; g.style.border = 'none';
         g.style.left = (15 + Math.random() * 70) + '%'; g.style.animationDelay = (i * 0.17) + 's'; g.style.animationDuration = (1.6 + Math.random() * 0.8) + 's';
-        g.onclick = () => { if (caught) return; caught = true; g.classList.add('got'); audio.tick(420, 0.1); setTimeout(() => { box.remove(); ui.notice(esc(T.ok), 2600); res() }, 500) };
+        g.onclick = () => { if (caught) return; caught = true; g.classList.add('got'); audio.tick(420, 0.1); setTimeout(() => { box.remove(); ui.notice(esc(T.ok), 2600).then(() => res()) }, 500) };
         box.appendChild(g);
       }
-      setTimeout(() => { if (!caught) { caught = true; box.remove(); ui.notice(esc(T.miss), 2600); res() } }, 4800);
+      setTimeout(() => { if (!caught) { caught = true; box.remove(); ui.notice(esc(T.miss), 2600).then(() => res()) } }, 4800);
     });
   }
 
@@ -867,8 +868,8 @@ export class Game {
       const r = await S.dragTo({ cls: 'theme', head: { over: '«Фратеры» · догадка', text: esc(TH.q), hint: 'Перетащи обрывок на тему — или нажми обрывок, потом тему.' },
         items: [{ id: 'frag', x: 50, y: 76, w: 10, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_papyrus_fragment')}" alt=""><span>Обрывки</span></div>` }],
         targets: ['A', 'B', 'C'].map((k, i) => ({ id: k, x: 20 + i * 27, y: 42, w: 24, h: 24, cls: 'idea', label: TH.options[k] })) }); // v26: левее — третья тема не на знатоке справа
-      const k = r.target; this.f.choices.phrTheme = k; this.save();
-      await this.line('', TH.answer[k], { over: `«Фратеры» · ${TH.options[k]}` });
+      const k = r?.target; if (k) { this.f.choices.phrTheme = k; this.save();
+        await this.line('', TH.answer[k], { over: `«Фратеры» · ${TH.options[k]}` }) } // v41: не успел — темы нет
     }
     await this.take('fragment', { over: '«Фратеры» · обрывки' }); // v26: T33.fragment (строка 222)
     await this.waxNote('phratores'); // v28 (волна 2): T22
@@ -887,7 +888,7 @@ export class Game {
     const vr = await S.dragTo({ cls: 'vote', head: { pos: 'right', over: 'Голосование', text: this.voteHeadV28(V), note: vn.note, tag: vn.tag, hint: 'Переложи одну табличку в урну — это и есть твой голос. Можно нажать табличку, потом урну.' },
       items: opts.map(([id, a, t], i) => ({ id, x: 61, y: VY[i], w: 28, cls: 'vtab', html: `${esc(t)}<small>${esc(a)}</small>` })),
       targets: [{ id: 'urn', x: 21, y: 52, w: 30, h: 52, cls: 'urn', label: 'Урна судей' }] });
-    f.vote = vr.item; audio.tick(200, 0.1); this.save(); this.nod(this.voteSide()); // v27 (v27-1)
+    f.vote = vr ? vr.item : null; audio.tick(200, 0.1); this.save(); this.nod(this.voteSide()); // v27 (v27-1) // v41: не успел — голос не засчитан (null)
     stopChant(); // v28 (волна 2)
     // разговор после голосования: доводы — только с таблички; v25: ключ кладут гончару, а не выбирают в окне
     S.backdrop('theatre_odeon_and_audience', [HERO, R('V01_potter_walk_sheet', 91.5, 46, { col: 0, flip: true })]);
@@ -904,7 +905,7 @@ export class Game {
     // урны: 10 табличек, вынимают 5
     S.backdrop('theatre_odeon_and_audience', [{ src: 'V10_lottery_urn', x: 66, b: 8, h: 40, cls: 'still' }, { src: 'V10_archon', x: 90.5, b: 2, h: 52, flip: true }]); // окно урны — слева
     const winner = 'kolakes', ids = ['kolakes', 'peace', 'phratores'], title = id => COMEDY[id].short;
-    const drawnMine = Math.random() < 0.5, drawn = [];
+    const drawnMine = !!f.vote && Math.random() < 0.5, drawn = []; // v41: без голоса — своей таблички в урне нет
     if (drawnMine) drawn.push({ v: f.vote, mine: true });
     let w = drawn.filter(d => d.v === winner).length;
     while (drawn.length < 5) { const need = 3 - w, slots = 5 - drawn.length; if (need >= slots) { drawn.push({ v: winner }); w++ } else { const v = ids[Math.floor(Math.random() * 3)]; if (v !== winner && drawn.filter(d => d.v === v).length + 1 >= 3) continue; drawn.push({ v }); if (v === winner) w++ } }
@@ -912,7 +913,7 @@ export class Game {
     const p = ui.plaqueEl({ over: 'Урна судей', html: `<p>${esc(V.urn)}</p><div class="tablets" id="tb"></div><div id="res"></div><p class="soft">${esc(this.note(V.note2).note)}</p>`, side: 'left' });
     const tb = p.querySelector('#tb');
     for (const d of order) { await sleep(800); audio.tick(180 + Math.random() * 60); tb.insertAdjacentHTML('beforeend', `<div class="tablet${d.mine ? ' mine' : ''}">${esc(title(d.v))}${d.mine ? '<small>твоя табличка</small>' : ''}</div>`) }
-    p.querySelector('#res').innerHTML = `<p><b>${esc(drawnMine ? V.drawn : V.not_drawn)}</b></p>`;
+    p.querySelector('#res').innerHTML = `<p><b>${esc(!f.vote ? (this.B._v41?.vote_none || 'Твоей таблички в урне нет: голос не засчитан.') : drawnMine ? V.drawn : V.not_drawn)}</b></p>`; // v41
     const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Слушать глашатая'; p.querySelector('.acts').appendChild(b);
     await new Promise(r => b.onclick = r); ui.clear();
     f.drawnMine = drawnMine;
@@ -938,7 +939,7 @@ export class Game {
         const nw = await this.newsTo({ over: 'Вечер · у ворот', who: '', q: Wd.t23_cap, to: 'Сыну вдовы', cancel: 'Пройти мимо' });
         if (nw) {
           const a = nw === 'ask' ? 0 : 1;
-          ui.notice(esc(`Ты: «${Wd.t23_ask[a]}»`), 2600); await sleep(600);
+          await ui.notice(esc(`Ты: «${Wd.t23_ask[a]}»`), 2600); // v41: ждёт нажатия
           await this.say(SON, 'Сын вдовы', Wd.t23_son[a]);
           f.choices.son = a === 0 ? 'mother' : 'saw'; this.giveNews('words'); this.save();
         }
@@ -962,7 +963,7 @@ export class Game {
       S.hideTalk();
       await S.dragTo({ cls: 'toast', head: { pos: 'left', over: 'Вечер · стол хорега', text: esc(`${TB.btn}`), hint: 'Подними чашу: перетащи её к чаше хорега — или нажми чашу, потом хорега.' },
         items: [{ id: 'cup', x: 58, y: 66, w: 9, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_cup')}" alt=""><span>Твоя чаша</span></div>` }], targets: [{ id: 'npc', x: 90, y: 58, w: 18, h: 44, cls: 'npc', label: TB.btn }] });
-      audio.tick(520, 0.08); ui.notice(esc(`«${TB.btn}»`), 2000); await sleep(800);
+      audio.tick(520, 0.08); await ui.notice(esc(`«${TB.btn}»`), 2000); // v41: ждёт нажатия
     }
     if (!wid) return;
     // v21: T28.3–4 (строки 339–349) — к столу подходит вдова; ответы зависят от того, говорил ли герой с сыном
@@ -973,7 +974,7 @@ export class Game {
     // Кнопка — сказать коротко (последняя реплика из строк 345 / 349). Реплики и ответы вдовы — строки 340–350
     const nw = await this.newsTo({ over: 'Вечер · стол хорега', who: 'Вдова из Ахарн', q: Wd.t28_q, to: 'Вдове', cancel: L[L.length - 1][0] });
     const i = nw === 'words' ? 1 : nw === 'seen' || nw === 'ask' ? 0 : L.length - 1;
-    ui.notice(esc(`Ты: «${L[i][0]}»`), 2600); await sleep(600);
+    await ui.notice(esc(`Ты: «${L[i][0]}»`), 2600); // v41: ждёт нажатия
     await this.line('Вдова из Ахарн', L[i][1]);
     f.choices.widowTold = (met ? 'met' : 'missed') + i; this.save();
   }
@@ -985,12 +986,13 @@ export class Game {
     for (let n = 0; n < have.length; n++) {
       const id = have[n], I = B.items[id], ord = shuffle([0, 1, 2, 3]); let tries = 0; ui.clear();
       const pos = [[57, 44], [83, 44], [57, 76], [83, 76]];
-      await S.dragTo({ cls: 'idea', head: { pos: 'left', over: `Разбор · 3 из 8 · вещь → идея · ${n + 1} из ${have.length}`, text: esc(B.q), hint: 'Положи вещь на идею, которую она открывает: перетащи или нажми вещь, потом идею.' },
+      const ri41 = await S.dragTo({ cls: 'idea', head: { pos: 'left', over: `Разбор · 3 из 8 · вещь → идея · ${n + 1} из ${have.length}`, text: esc(B.q), hint: 'Положи вещь на идею, которую она открывает: перетащи или нажми вещь, потом идею.' },
         items: [{ id, x: 22, y: 64, w: 15, cls: 'thing', html: this.itemHtml(id) }],
         targets: ord.map((k, i) => ({ id: String(k), x: pos[i][0], y: pos[i][1], w: 24, h: 26, cls: 'idea', label: I.ideas[k] })),
         check: (_, t) => { tries++; if (+t === I.right) return true; return `Не то. ${B.hint}` } });
+      if (!ri41) { f.ideas[id] = null; this.save(); continue } // v41: не успел — идея не названа
       f.ideas[id] = tries; this.save(); audio.tick(320, 0.08);
-      ui.notice(esc(tries === 1 ? 'Верно — с первого раза.' : `Верно — с попытки ${tries}.`), 1800); await sleep(900);
+      await ui.notice(esc(tries === 1 ? 'Верно — с первого раза.' : `Верно — с попытки ${tries}.`), 1800); // v41: ждёт нажатия
     }
     // v26 (v26-7, решение Златы 15.12): поле «своими словами» (строки 401–402) перенесено к вопросу T31.5 — шаг «Как я судил» (judgeStep);
     // если блока judge нет — остаётся здесь, как было
@@ -1003,7 +1005,7 @@ export class Game {
   /** v26: строки итога для учителя — вещи, «своими словами» (шаблон команды, строки 466–467), вдова и выборы поступков. */
   teacherV26() {
     const f = this.f, B = this.B.bag || {}, ch = f.choices || {}, out = [];
-    const ia = Object.entries(f.ideas || {}).map(([id, t]) => `${(n => n[0].toLowerCase() + n.slice(1))(B.items?.[id]?.name || id)} — ${t === 1 ? 'верно сразу' : `верно с попытки ${t}`}`).join('; ');
+    const ia = Object.entries(f.ideas || {}).map(([id, t]) => `${(n => n[0].toLowerCase() + n.slice(1))(B.items?.[id]?.name || id)} — ${t == null ? 'не успел' : t === 1 ? 'верно сразу' : `верно с попытки ${t}`}`).join('; ');
     out.push(`Сумка: ${(f.items || []).length} из ${Object.keys(B.items || {}).length}`);
     out.push(fmt(B.line_items || 'Артефакты: {items_and_answers}', { items_and_answers: ia || '—' }));
     out.push(fmt(B.line_free || 'Своими словами: {free_text}', { free_text: f.free || '—' }));
@@ -1092,7 +1094,9 @@ export class Game {
     const p = ui.plaque({ over: 'Разбор · 6 из 8 · как я судил', title: J.title, html: `<div class="judgeme"><p>${esc(J.part[P.level])}</p><p>${esc(J.side[top])}</p><p class="soft">${esc(fmt(J.sides_line, w))}</p><p><b>${esc(J.q)}</b></p><textarea class="free" rows="2" maxlength="400" placeholder="${esc(B.free || 'Своими словами')}"></textarea><p class="soft">${esc(J.free_hint)}</p></div>`, buttons: [{ label: 'Дальше', primary: true }], side: 'center', wide: true });
     const ta = document.querySelector('#ui .plaque textarea.free'); ta?.focus({ preventScroll: true });
     // v26 (v26-7): поле в 2 строки — при «низком» участии подпись не уходила под кнопку (кадр B)
-    await p; f.free = (ta?.value || '').trim(); f.choices.portrait = { level: P.level, k: P.k, n: P.n, side: top }; this.save();
+    const T41 = timed41({ kind: 'задание', over: 'Разбор · 6 из 8 · как я судил', q: J.q, sec: 90, alive: () => !!ta?.isConnected, onMiss: () => document.querySelector('#ui .plaque .acts .btn.primary')?.click() }); // v41: текст не теряется — «Дальше» нажмётся сам
+    ta?.addEventListener('input', () => T41.touch());
+    await p; T41.stop('своими словами'); f.free = (ta?.value || '').trim(); f.choices.portrait = { level: P.level, k: P.k, n: P.n, side: top }; this.save();
   }
   // ---------- 10. Разбор ----------
   // ===== v29 (волна 3): своя фила и праздник — T11 хор дифирамба, T23.0 перерыв, T03 схема, T09.7 погонщик, T14.3 шёпот, T29.1 треножник, отклики у стола =====
@@ -1165,7 +1169,7 @@ export class Game {
       const nw = await this.newsTo({ over, who: '', q: Wd.t23_cap, to: 'Сыну вдовы', cancel: 'Пройти мимо' });
       if (!nw) return false;
       const a = nw === 'ask' ? 0 : 1;
-      ui.notice(esc(`Ты: «${Wd.t23_ask[a]}»`), 2600); await sleep(600);
+      await ui.notice(esc(`Ты: «${Wd.t23_ask[a]}»`), 2600); // v41: ждёт нажатия
       await this.say(SON, 'Сын вдовы', Wd.t23_son[a]);
       f.choices.son = a === 0 ? 'mother' : 'saw'; this.giveNews('words'); this.save(); return true;
     }
@@ -1175,7 +1179,7 @@ export class Game {
       S.backdrop('theatre_odeon_and_audience', [HERO, { src: 'V09f_snack_bundle', x: 82, b: 2, h: 9, cls: 'still' }, R('V01_potter_walk_sheet', 92, 46, { col: 0, flip: true })], { tint: 'evening' });
       await this.line('Гончар из Бутад', NU.potter, { over: `${over} · скамьи театра`, ...this.note(NU.note) }); S.hideTalk();
       const nv = await S.spots({ cls: 'nuts', head: { text: esc(this.ai29('brk_nuts')), hint: 'Нажми на узелок — взять горсть.' }, spots: [{ id: 'take', x: 82, y: 93, w: 10, h: 12, label: 'Взять горсть' }], cancel: 'Не брать' });
-      f.choices.nuts = nv === 'take'; this.save(); if (nv) { audio.tick(380, 0.06); ui.notice(esc('Орехи хрустят: ты берёшь горсть с узелка гончара.'), 2400) }
+      f.choices.nuts = nv === 'take'; this.save(); if (nv) { audio.tick(380, 0.06); await ui.notice(esc('Орехи хрустят: ты берёшь горсть с узелка гончара.'), 2400) /* v41: ждёт нажатия */ }
       return true;
     }
     if (id === 'guest') { if (this.guestTalk) await this.guestTalk('peace'); else await this.brkGuest(); return true } // T23.4.K1 — при слиянии работает функция волны 2
@@ -1253,7 +1257,7 @@ export class Game {
     S.hideTalk();
     await S.dragTo({ cls: 'toast', head: { pos: 'left', over: ov, text: esc(`${TB.btn}`), hint: 'Подними чашу: перетащи её к чаше хорега — или нажми чашу, потом хорега.' },
       items: [{ id: 'cup', x: 58, y: 66, w: 9, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_cup')}" alt=""><span>Твоя чаша</span></div>` }], targets: [{ id: 'npc', x: 90, y: 58, w: 18, h: 44, cls: 'npc', label: TB.btn }] });
-    audio.tick(520, 0.08); ui.notice(esc(`«${TB.btn}»`), 2000); await sleep(800);
+    audio.tick(520, 0.08); await ui.notice(esc(`«${TB.btn}»`), 2000); // v41: ждёт нажатия
   }
   // ===== конец v29 (волна 3) =====
   async pDebrief() {
@@ -1269,7 +1273,7 @@ export class Game {
     const J = K.jokes || []; const nOk = J.filter(j => f.jokes[j.id]?.ok).length;
     // v25: каждая шутка — карточка: лицо «✓ / · комедия: шутка», оборот — идея эпохи и ключ, которого не хватило
     const jcards = J.map(j => { const r = f.jokes[j.id], ok = r?.ok; const need = j.guess ? `догадка «${this.guess(j.guess)?.title}» (${this.guess(j.guess)?.keys.map(k => `«${this.key(k)?.title}» — ${WHERE[this.key(k)?.where] || ''}`).join(', ')})` : (j.keys || []).map(k => `«${this.key(k)?.title}» — ${WHERE[this.key(k)?.where] || ''}`).join('; '); return { cls: ok ? 'idea' : '', front: `<b>${ok ? '✓' : '·'} ${esc(COMEDY[j.comedy].short)}</b><span>${esc(j.title)}</span>`, back: `<span>${esc(j.idea || '')}</span>${ok ? '' : `<span class="soft">Ключ: ${esc(need)}</span>`}` } });
-    await this.flipPlaque({ over: `Разбор · 2 из 8 · понято шуток: ${nOk} из ${J.length}`, title: 'Табличка → идеи эпохи', cols: 3, pre: `<p>${esc(fmt(this.B.debrief.compare, { vote: COMEDY[f.vote]?.short.replace(/[«»]/g, '') || '—' }))}</p>`, cards: jcards });
+    await this.flipPlaque({ over: `Разбор · 2 из 8 · понято шуток: ${nOk} из ${J.length}`, title: 'Табличка → идеи эпохи', cols: 3, pre: `<p>${esc(f.vote ? fmt(this.B.debrief.compare, { vote: COMEDY[f.vote]?.short.replace(/[«»]/g, '') || '—' }) : (this.B._v41?.compare_none || 'Твоей таблички в урне не было. На Дионисиях 421 года первое место получили «Льстецы» Эвполида.'))}</p>`, cards: jcards }); // v41: голос не засчитан — своя строка
     // 3. v26 (T31.2, строки 400–443): три вещи из сумки — каждую положить на идею, которую она открывает; потом «своими словами»
     await this.itemIdeas();
     // 4. что переписать
@@ -1290,9 +1294,9 @@ export class Game {
       // v23: перенос — как в театре: положить ключ на сцену (перетащить или нажать), без таймера
       const cards = shuffle(t.options).map(o => { const k = this.key(o.key); return k ? { ...k, id: o.key } : { id: o.key, title: o.text, text: '', reliability: 'игровая рамка' } });
       ui.clear(); // прошлая плашка («Что дошло на самом деле», вердикт) не должна оставаться под окном
-      const v = await S.jokeWindow({ over: `Разбор · 5 из 8 · перенос ${i + 1} из ${TR.length} · ${t.q}`, quote: t.line, src: t.source, hint: 'Какой ключ с праздника открывает эту сцену? Перетащи карточку на сцену или нажми на неё.', cards, sec: 0 });
+      const v = await S.jokeWindow({ over: `Разбор · 5 из 8 · перенос ${i + 1} из ${TR.length} · ${t.q}`, quote: t.line, src: t.source, hint: 'Какой ключ с праздника открывает эту сцену? Перетащи карточку на сцену или нажми на неё.', cards, sec: 'auto' }); // v41: полоса времени (было sec: 0)
       const ok = v === t.right; f.transfer.push(ok);
-      await ui.plaque({ over: `Перенос ${i + 1}`, html: `<p class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Верно' : 'Не тот ключ'}</p><p>${esc(t.why)}</p>`, buttons: [{ label: 'Дальше', primary: true }], side: 'center' });
+      await ui.plaque({ over: `Перенос ${i + 1}`, html: `<p class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Верно' : v === 'timeout' ? 'Не успел' : 'Не тот ключ'}</p><p>${esc(t.why)}</p>`, buttons: [{ label: 'Дальше', primary: true }], side: 'center' });
     }
     // 6. v26 (v26-7): как я судил — T31.3–T31.5 и «своими словами»
     await this.judgeStep();
@@ -1316,14 +1320,15 @@ export class Game {
       `Слухи: записал ${rumorsKept} из ${rumorsAll} (все слухи — ложные)`,
       `Догадки: сложил ${f.guesses.length} из ${(K.guesses || []).length} (неверных пар: ${f.guessWrong || 0})`, // v25: догадки складывают ключ на ключ
       `Понятые шутки: ${nOk} из ${J.length}`,
-      `Голос: ${COMEDY[f.vote]?.short || '—'} (победили «Льстецы»)`,
+      `Голос: ${COMEDY[f.vote]?.short || 'не засчитан (не успел)'} (победили «Льстецы»)`, // v41
       `Доводы после голосования: ${f.after.filter(Boolean).length} из ${f.after.length}`,
       `Перенос: ${tr} из ${TR.length}`,
       ...this.teacherV26(), ...this.teacherV28()].join('\n'); // v28 (волна 2)
     for (; ;) {
-      const v = await ui.plaque({ over: 'Разбор · 8 из 8 · итог для учителя', html: `<pre class="teacher">${esc(txt)}</pre><p class="soft">Отправь этот итог учителю.</p>`, buttons: [{ label: B.copy, value: 'copy' }, ...this.otherBtn31(), { label: 'Сыграть снова', value: 'again', primary: true }], side: 'center' }); // v31 (волна 4, 4.3): + «Сыграть другим путём»
+      const v = await ui.plaque({ over: 'Разбор · 8 из 8 · итог для учителя', html: `<pre class="teacher">${esc(txt)}</pre><p class="soft">Отправь этот итог учителю.</p>`, buttons: [{ label: B.copy, value: 'copy' }, { label: this.B._v41?.csv || 'Скачать таблицу', value: 'csv' }, ...this.otherBtn31(), { label: 'Сыграть снова', value: 'again', primary: true }], side: 'center' }); // v31 (волна 4, 4.3): + «Сыграть другим путём»
+      if (v === 'csv') { try { download41(); ui.notice(esc(this.B._v41?.csv_done || 'Таблица ответов сохранена в загрузки.'), 2200, { wait: false }) } catch { ui.notice('Скачать не удалось.', 2200, { wait: false }) } continue } // v41: таблица скорости ответов — для учителя
       if (v !== 'copy') { this._other31 = v === 'other31'; break } // v31 (волна 4, 4.3)
-      try { await navigator.clipboard.writeText(txt); ui.notice(esc(B.copied)) } catch { ui.notice('Скопировать не удалось — выделите текст вручную.') }
+      try { await navigator.clipboard.writeText(txt); ui.notice(esc(B.copied), 2200, { wait: false }) } catch { ui.notice('Скопировать не удалось — выделите текст вручную.', 2200, { wait: false }) } // v41: служебное — гаснет само
     }
     this.clearSave(); this.reset(); this.badge(); return this.menu();
   }
@@ -1339,11 +1344,11 @@ const bare28 = s => String(s || '').replace(/[«»]/g, '');
 Object.assign(Game.prototype, {
   ai28(k) { return (this.B._ai_v28 || {})[k] || '' },
   /** Реплика героя карточкой: положить свои слова на собеседника справа (как ключ). opts — [{id, text}]; возвращает id. */
-  async sayTo({ over, who, q, to, opts, note }) {
+  async sayTo({ over, who, q, to, opts, note, miss = null }) { // v41: miss — id реплики, если время вышло
     S.hideTalk(); const n = this.note(note);
     const r = await S.dragTo({ cls: 'npc v28say', head: { pos: 'left', over, who, text: esc(q), note: n.note, tag: n.tag, hint: this.ai28('say_hint') },
-      items: opts.map(o => ({ id: o.id, html: `<div class="v28line">${esc(o.text)}</div>`, title: o.text })), targets: [{ id: 'npc', x: 90, y: 60, w: 18, h: 42, cls: 'npc', label: to }] });
-    audio.tick(320, 0.06); return r.item;
+      items: opts.map(o => ({ id: o.id, html: `<div class="v28line">${esc(o.text)}</div>`, title: o.text })), targets: [{ id: 'npc', x: 90, y: 60, w: 18, h: 42, cls: 'npc', label: to }], miss: miss == null ? null : { item: miss, target: 'npc' } });
+    audio.tick(320, 0.06); return r ? r.item : null; // v41
   },
   /** T22: заметка на воске после комедии — одна строка из трёх (смешнее / острее / лучше сделано). */
   async waxNote(cid) {
@@ -1354,6 +1359,7 @@ Object.assign(Game.prototype, {
     const r = await S.dragTo({ cls: 'v28wax', head: { over: `${this.ai28('wax_over')} · ${COMEDY[cid].short}`, text: esc(this.B.wax.q), note: n.note, tag: n.tag, hint: this.ai28('wax_hint') },
       items: ['laugh', 'bite', 'craft'].map(k => ({ id: k, html: `<div class="v28line">${esc(X[k])}</div>`, title: X[k] })),
       targets: [{ id: 'wax', x: 50, y: 50, w: 22, h: 30, cls: 'v28tab', html: `<img src="${S.asset('V07_judge_tablet')}" alt="">`, label: this.ai28('wax_target') }] });
+    if (!r) return; // v41: не успел — заметки нет
     f.notes[cid] = r.item; audio.tick(260, 0.06); this.save();
   },
   /** T24: спор своих после второй комедии — реплики трёх, кивок одному (или «под клятвой»), потом — чьи слова остались в голове. */
@@ -1370,7 +1376,7 @@ Object.assign(Game.prototype, {
     S.hideTalk();
     const T = [...Object.entries(DISP28).map(([id, [, who, x]]) => ({ id, x, y: L37.y, w: 14, h: L37.th, cls: 'npc', label: D.nod[id][0] })), { id: 'self', x: 10, y: L37.y, w: 16, h: L37.th, cls: 'npc', label: D.nod.self[0] }]; // v37: места — по новым фигурам (было y 62, h 40)
     const r = await S.dragTo({ cls: 'v28dispute', head: { over: this.ai28('dispute_over'), text: esc(D.cap), hint: this.ai28('dispute_hint') },
-      items: [{ id: 'tablet', x: 32, y: 80, w: 9, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_judge_tablet')}" alt=""><span>Табличка</span></div>` }], targets: T });
+      items: [{ id: 'tablet', x: 32, y: 80, w: 9, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_judge_tablet')}" alt=""><span>Табличка</span></div>` }], targets: T, miss: { item: 'tablet', target: 'self' } }); // v41: не успел — «под клятвой»
     const k = r.target; f.choices.dispute = k; this.save(); this.nod(SIDE_W28.dispute[k]);
     await this.line(k === 'self' ? 'Хорег' : DISP28[k][1], D.nod[k][1], { over: this.ai28('dispute_over') });
     S.hideTalk();
@@ -1406,9 +1412,10 @@ Object.assign(Game.prototype, {
   },
   /** T23.4: гость с Хиоса спрашивает о только что сыгранной комедии. Повторно не вызывается. */
   async guestTalk(cid) {
-    const G = this.B.guest28?.[cid], f = this.f; if (!G || f.choices.guestAnswer) return;
+    const G = this.B.guest28?.[cid], f = this.f; if (!G || f.choices.guestAnswer || f.choices.guestMiss) return; // v41: + не успел
     S.backdrop('theatre_odeon_and_audience', [HERO, R('V02_chorus_teacher_gesture_sheet', 91.5)]); // решение Златы 16.12: гость с Хиоса — рисунок учителя хора (тот же лист, что у «Гражданина» в шествии); был V06c (посланец из Бреи); свой лист гостя — запросить у визуала
     const a = await this.sayTo({ over: this.ai28('guest_over'), who: 'Гость с Хиоса', q: G.q, to: 'Гостю', opts: ['explain', 'soften', 'joke'].map(id => ({ id, text: G[id][0] })) });
+    if (a == null) { f.choices.guestMiss = 1; this.save(); await this.line('Гость с Хиоса', this.B._v41?.guest_miss || 'Ну, как знаешь.', { over: this.ai28('guest_over') }); return } // v41: не успел
     f.choices.guestAnswer = a; f.choices.guestK = cid; this.save(); this.nod(SIDE_W28.guest[a]);
     await this.line('Гость с Хиоса', G[a][1], { over: this.ai28('guest_over'), ...this.note(this.B.guest28.note), mood: a === 'joke' ? 3 : 1 }); // v35 (финал вида): шутка не понравилась — огорчённый портрет
   },
@@ -1417,9 +1424,9 @@ Object.assign(Game.prototype, {
     const E = this.B.expert28, f = this.f; if (!E || f.choices.expertAsk) return;
     const q = (f.seen28?.peace || PH.indexOf(this.phase) > PH.indexOf('c1')) ? 'a' : 'b', X = E[q];
     S.backdrop('theatre_odeon_and_audience', [HERO, R(TRAGIC, 91.5)]);
-    const a = await this.sayTo({ over: this.ai28('expert_over'), who: 'Знаток трагедий', q: X.q, to: 'Знатоку', opts: X.options.map((t, i) => ({ id: String(i), text: t })) });
-    const ok = X.options[+a] === X.right; f.choices.expertAsk = { q, ok }; this.save(); audio.tick(ok ? 520 : 180, 0.08);
-    await this.line('Знаток трагедий', `${ok ? this.ai28('ok') : this.ai28('no')}. ${X.reply}`, { over: this.ai28('expert_over'), ...(q === 'b' ? this.note(E.note) : {}) });
+    const a = await this.sayTo({ over: this.ai28('expert_over'), who: 'Знаток трагедий', q: X.q, to: 'Знатоку', opts: X.options.map((t, i) => ({ id: String(i), text: t })), miss: '-1' }); // v41
+    const ok = X.options[+a] === X.right, mis41 = a === '-1'; f.choices.expertAsk = { q, ok, miss: mis41 }; // v41: не успел — «не ответил» this.save(); audio.tick(ok ? 520 : 180, 0.08);
+    await this.line('Знаток трагедий', `${mis41 ? (this.B._v41?.expert_miss || 'Не успел? Ничего.') : ok ? this.ai28('ok') : this.ai28('no')}. ${X.reply}`, { over: this.ai28('expert_over'), ...(q === 'b' ? this.note(E.note) : {}) });
   },
   /** ВРЕМЕННО до слияния с волной 3: встречи T23.4–T23.5 вызывает перерыв T23.0 волны 3 — при слиянии вызов из pComedy убрать. */
   async v28TempBreak(cid) { await this.guestTalk(cid); await this.expertAsk() },
@@ -1432,7 +1439,7 @@ Object.assign(Game.prototype, {
     S.backdrop('theatre_wooden_skene', [HERO, far('V05_torchbearer_walk_sheet_01', 38, 44, 16), far('V02_aulet_play_sheet', 49, 43, 16), far('V05_torchbearer_walk_sheet_02', 60, 44, 16), R('V01_potter_walk_sheet', 91.5, 46, { id: 'potter3' })], { tint: 'evening' });
     await this.approach3('potter3', 'Гончар из Бутад', { over: this.ai28('komos_over'), text: this.B._ai_vid3?.komos_text, enter: true }); // v33-3: подходишь сам
     const name = bare28(COMEDY[f.vote]?.short || '');
-    const a = await this.sayTo({ over: this.ai28('komos_over'), who: 'Гончар из Бутад', q: K.q, to: 'Гончару', opts: [{ id: 'vote', text: fmt(K.vote, { vote: name }) }, { id: 'remember', text: K.remember[0] }, { id: 'secret', text: K.secret[0] }] });
+    const a = await this.sayTo({ over: this.ai28('komos_over'), who: 'Гончар из Бутад', q: K.q, to: 'Гончару', opts: [...(f.vote ? [{ id: 'vote', text: fmt(K.vote, { vote: name }) }] : []), { id: 'remember', text: K.remember[0] }, { id: 'secret', text: K.secret[0] }], miss: 'secret' }); // v41: не успел — промолчал; голос не засчитан — варианта «назвать табличку» нет
     f.choices.komos = a; this.save();
     const rep = a === 'vote' ? (f.vote === 'kolakes' ? K.kolakes : this.ai28('potter_' + f.vote)) : K[a][1];
     await this.line('Гончар из Бутад', rep, { over: this.ai28('komos_over'), mood: a === 'secret' ? 3 : 1 }); // v35 (финал вида): «тайна таблички» — огорчённый портрет
@@ -1443,9 +1450,9 @@ Object.assign(Game.prototype, {
     const nt = Object.entries(f.notes || {}).map(([c, k]) => `${COMEDY[c]?.short} — ${KN[k] || k}`);
     if (nt.length) out.push(`Заметки на воске: ${nt.join('; ')}`);
     if (ch.guestAnswer) out.push(`Гостю с Хиоса (о комедии ${COMEDY[ch.guestK]?.short}): ${{ explain: 'объяснил', soften: 'смягчил', joke: 'отшутился' }[ch.guestAnswer]}`);
-    if (ch.expertAsk) out.push(`Вопрос знатока: ${ch.expertAsk.ok ? 'ответил верно' : 'ответил неверно'}`);
+    if (ch.expertAsk) out.push(`Вопрос знатока: ${ch.expertAsk.miss ? 'не успел ответить' : ch.expertAsk.ok ? 'ответил верно' : 'ответил неверно'}`); // v41
     if (ch.dispute) out.push(`Спор своих: ${ch.dispute === 'self' ? '«под клятвой, решу сам»' : 'кивнул — ' + DISP28[ch.dispute][1].toLowerCase()}; в голове — ${ch.inHead === 'own' ? 'свои мысли' : (DISP28[ch.inHead]?.[1] || '—').toLowerCase()}`);
-    if (f.crowd) out.push(`Зал скандировал «${bare28(COMEDY[f.crowd].short)}»; голос ${f.vote === f.crowd ? 'совпал с залом' : 'не совпал с залом'}`);
+    if (f.crowd) out.push(`Зал скандировал «${bare28(COMEDY[f.crowd].short)}»; ${!f.vote ? 'голос не засчитан (не успел)' : f.vote === f.crowd ? 'голос совпал с залом' : 'голос не совпал с залом'}`); // v41
     return out;
   },
 });

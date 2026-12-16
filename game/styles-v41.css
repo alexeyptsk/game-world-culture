@@ -1,0 +1,28 @@
+/* v41 «время» (замечания Златы 16.12 ~23:30–23:50) — пп. 27, 28, 30 разбора v40. Решения ИИ — на проверку Златы. */
+/* п. 30: бегущая полоса по низу экрана — как у шутки в комедиях (.joke .jbar/.jfill, styles.css:207) */
+.tbar41 { position: absolute; left: 0; right: 0; bottom: 0; height: .5em; background: rgba(15, 12, 9, .7); z-index: 6; pointer-events: none }
+.tbar41 i { display: block; height: 100%; width: 100%; background: var(--ok); transition: width .1s linear }
+.tbar41.low i { background: var(--terracotta) }
+.tbar41.stand i { opacity: .55 } /* пауза или ждущее окно — полоса стоит */
+/* v41: окно шутки не накрывает значки: слева их три (в v40 отступ считан под два — окно закрывало сумку), справа два; ширина — между ними (800×450: 126→≈186 слева; 844×390 и справа раньше цепляло правые значки) */
+.joke .jq { margin-left: calc(var(--base) * 12.3); margin-right: calc(var(--base) * 8.6); width: auto }
+.miss41 { position: absolute; left: 50%; bottom: calc(.5em + 10px); transform: translateX(-50%); z-index: 6; pointer-events: none; padding: .35em 1em; border-radius: 1em; background: rgba(15, 12, 9, .82); color: var(--parchment); font-size: .95em; animation: fade .3s both; transition: opacity .5s }
+.miss41.out { opacity: 0 }
+/* п. 27: окна, которые ждут нажатия */
+.wait41 { pointer-events: auto !important; cursor: pointer }
+.notice.wait41, .ktoast.wait41 { position: relative }
+.notice.wait41 { position: absolute }
+.wait41::after { content: '▸'; position: absolute; right: .45em; bottom: .15em; font-size: .85em; line-height: 1; color: var(--terracotta-dark, #8f3f22); opacity: .8 }
+.out41 { opacity: 0 !important; transition: opacity .3s }
+.toasts4 { pointer-events: none }
+.toasts4 .ktoast.wait41 { pointer-events: auto !important }
+/* п. 28: кнопка «Скачать таблицу» в окне итога для учителя */
+.teacher-acts41 { display: flex; gap: .6em; flex-wrap: wrap }
+/* п. 31 «шепчут вслед» (замечание Златы 17.12: «свои на трибунах ... очень светлые и сливаются»; решения ИИ — на проверку Златы):
+   свои — тёмный контур и ×1,15 к росту по перспективе; зрители (.crowd40) — чуть приглушены; облачки — тонкая тёмная рамка и хвостик тем же цветом. */
+#stage .world .wfig.own41 .wbody { scale: 1.15; filter: drop-shadow(max(1px, calc(var(--base) * .075)) 0 0 rgba(36, 20, 8, .95)) drop-shadow(min(-1px, calc(var(--base) * -.075)) 0 0 rgba(36, 20, 8, .95)) drop-shadow(0 max(1px, calc(var(--base) * .075)) 0 rgba(36, 20, 8, .95)) drop-shadow(0 min(-1px, calc(var(--base) * -.075)) 0 rgba(36, 20, 8, .95)) }
+#stage .world .wfig.crowd40 .wbody { filter: saturate(.8) brightness(.92) drop-shadow(0 0 .6px rgba(40, 25, 10, .7)) }
+.wh39 { border: max(1.5px, .1em) solid var(--ink, #4a3a2c) }
+.wh39::before { content: ''; position: absolute; bottom: calc(-.5em - max(1.5px, .1em) * 2 - 1px); border: calc(.35em + max(1.5px, .1em) * 1.2) solid transparent; border-bottom: 0; border-top-color: var(--ink, #4a3a2c) }
+.wh39.lf::before { right: calc(.5em - max(1.5px, .1em) * 1.2) }
+.wh39.rt::before { left: calc(.5em - max(1.5px, .1em) * 1.2) }

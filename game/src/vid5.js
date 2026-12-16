@@ -1,10 +1,11 @@
 // v33-5 (вид: предметы, сумка, ячмень, жребий) — 16.12.2026, сделано с ИИ (Claude) по замыслу Златы §2 п. 9, 10, 1 и §8 п. 7,
 // ляпы §5, §6, §10. Отдельный файл по образцу wave4.js: методы Game переопределены здесь, старые в game.js оставлены запасом
 // (рядом метка «переопределено в vid5.js»). Подписи ИИ — data/b.json → _ai_vid5. Решения ИИ — на проверку (план, §5).
-import { Game } from './game.js?v=40';
-import * as ui from './ui.js?v=40';
-import * as S from './stage.js?v=40';
-import * as audio from './audio.js?v=40';
+import { Game } from './game.js?v=41';
+import * as ui from './ui.js?v=41';
+import * as S from './stage.js?v=41';
+import * as audio from './audio.js?v=41';
+import { timed41 } from './v41.js?v=41'; // v41 (время)
 const { esc } = ui;
 const P = Game.prototype;
 const UI = () => document.getElementById('ui');
@@ -36,11 +37,11 @@ P.take = async function (id, { x = 62, y = 58, w = 12, over = 'Сумка' } = {
   S.hideTalk();
   const A = A5(this), bi = bagIcon5() || { x: 17, y: 8, w: 5, h: 9 };
   if (AUTO5[id]) {
-    ui.notice(esc(I.text), 3600);
-    await fly5(this.itemHtml(id, false), AUTO5[id][0], AUTO5[id][1], Math.min(w, 10), bi);
+    const nt41 = ui.notice(esc(I.text), 3600); // v41: текст ждёт нажатия, пока предмет летит в сумку
+    await fly5(this.itemHtml(id, false), AUTO5[id][0], AUTO5[id][1], Math.min(w, 10), bi); await nt41; // v41
   } else {
     await S.dragTo({ cls: 'take take5', head: { over, text: esc(I.text), hint: A.take_hint || 'Нажми на вещь — она улетит в сумку.' }, items: [{ id, x, y, w, cls: 'thing', html: this.itemHtml(id) }],
-      targets: [{ id: 'bag', x: bi.x, y: bi.y, w: bi.w * 1.5, h: bi.h * 1.5, cls: 'bag bagicon5', label: '' }] });
+      targets: [{ id: 'bag', x: bi.x, y: bi.y, w: bi.w * 1.5, h: bi.h * 1.5, cls: 'bag bagicon5', label: '' }], notimer: true }); // v41: награда — без полосы
   }
   (this.f.items = this.f.items || []).push(id); audio.tick(440, 0.08); this.badge(); this.save();
   const b = document.querySelector('.icons.left .icon:nth-child(3)'); if (b) { b.classList.remove('got'); void b.offsetWidth; b.classList.add('got') }
@@ -55,12 +56,12 @@ P.throwBarley = function () {
     box.innerHTML = `<div class="thint">${esc(A.throw_hint || 'Нажми на корзину канефоры — горсть ячменя полетит на жертвенник.')}</div><button class="tbasket" type="button" aria-label="Корзина канефоры"><img src="${S.asset('V07_barley_basket')}" alt=""><span>${esc(A.basket || 'Корзина')}</span></button><button class="taltar" type="button" aria-label="Жертвенник"><span>${esc(A.altar || 'Жертвенник')}</span></button>`;
     UI().appendChild(box);
     const bk = box.querySelector('.tbasket'), al = box.querySelector('.taltar'), hint = box.querySelector('.thint');
-    let drag = null, done = false;
+    let drag = null, done = false, T41 = null; // v41
     const inAltar = (x, y) => { const r = al.getBoundingClientRect(); return x > r.left && x < r.right && y > r.top && y < r.bottom };
     const cleanup = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up) };
     const fromBasket = () => { const b = bk.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height * 0.35] };
     const fly = (x, y) => { // горсть летит в огонь: четыре зерна V12d
-      if (done) return; done = true; cleanup(); bk.classList.add('sel');
+      if (done) return; done = true; cleanup(); bk.classList.add('sel'); T41?.stop('бросил горсть на жертвенник'); // v41
       const st = box.getBoundingClientRect(), a = al.getBoundingClientRect();
       for (let i = 0; i < 4; i++) {
         const g = document.createElement('img'); g.className = 'tgrain'; g.alt = ''; g.src = S.asset('V12d_barley_0' + (i + 1));
@@ -85,6 +86,7 @@ P.throwBarley = function () {
     bk.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fly(...fromBasket()) } });
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     al.onclick = () => fly(...fromBasket());
+    T41 = timed41({ kind: 'задание', over: 'Шествие · жертвенник', q: A.throw_hint || 'Нажми на корзину — горсть на жертвенник', text: box.textContent, alive: () => box.isConnected, onMiss: () => { if (done) return; done = true; cleanup(); box.querySelectorAll('.thand').forEach(g => g.remove()); document.querySelectorAll('body > .thand').forEach(g => g.remove()); box.remove(); res() } }); // v41: не успел — ячмень не брошен, ключ не выдан
   });
 };
 
@@ -100,7 +102,7 @@ P.barley = function () {
     let done = false, t = 0, last = performance.now();
     const finish = ok => {
       if (done) return; done = true; clearInterval(iv);
-      setTimeout(() => { box.remove(); ui.notice(esc(ok ? T.ok : T.miss), 2600); res() }, ok ? 650 : 0);
+      setTimeout(() => { box.remove(); ui.notice(esc(ok ? T.ok : T.miss), 2600).then(() => res()) }, ok ? 650 : 0) // v41: ждёт нажатия;
     };
     const xs = Array.from({ length: N }, (_, i) => 14 + ((i * 41) % 72)); // разбросаны по ширине, без наложений подряд
     for (let i = 0; i < N; i++) {

@@ -15,9 +15,9 @@
 // путь — по разметке архива карты (src/vid1.js: navigation.json внутри walkable_mask.png), старые имена мест N сохранены;
 // шаг ровный (без «бега»); клик — в саму точку; цели нажимаются и во время свободной ходьбы; обзор — «уместить героя
 // и варианты», а не вся карта (одна цель — без отъезда); «Вся карта» — только пока ждём выбора; арка ворот двора поверх героя.
-import { esc } from './ui.js?v=40';
-import { sheetTo, frame, backdrop, META } from './stage.js?v=40';
-import * as NAV from './vid1.js?v=40'; // v33-1 (вид: карта и дорожки)
+import { esc } from './ui.js?v=41';
+import { sheetTo, frame, backdrop, META } from './stage.js?v=41';
+import * as NAV from './vid1.js?v=41'; // v33-1 (вид: карта и дорожки)
 await NAV.load(); // v33-1: разметка грузится до начала игры (не дольше 6 с; не загрузилась — старые дорожки)
 
 const MW = 1600, MH = 900;

@@ -1,14 +1,15 @@
 // «Жребий», версия 3 («Смеётся тот, кто понял»): сцены из картинок команды.
 // Фон + вырезанные фигуры, реплики внизу, карта праздника, восковая табличка ключей, окно шутки.
-import { esc } from './ui.js?v=40';
-import { place4, remember4, again4, badge4, fix4, toastCol4, pushToast4 } from './vid4.js?v=40'; // v33-4 (вид: окна V22): облачко у говорящего, медальоны, всплывашки столбиком
+import { esc } from './ui.js?v=41';
+import { timed41, holding41, record41, scene41, short41, len41 } from './v41.js?v=41'; // v41 (время): общий помощник — полоса, замеры
+import { place4, remember4, again4, badge4, fix4, toastCol4, pushToast4 } from './vid4.js?v=41'; // v33-4 (вид: окна V22): облачко у говорящего, медальоны, всплывашки столбиком
 const A = n => `assets/b/${n}.webp`;
 // v34 (люди и портреты): имя говорящего — через хук; src/v34.js ставит перед именем портрет команды (если он есть у этого человека)
 export const hook36 = { enter: null }; // v36 (движение и сцены): выход из двери скены / из-за края — src/v36.js
 export const who34 = { html: (w, mood) => `<div class="who">${esc(w)}</div>`, sad: (box, on) => {} }; // v35 (финал вида): mood 3 — огорчённый портрет; sad — портрет в шапке окна огорчается при отказе (src/v35.js)
 // assets/c — фигуры с обрезанными полями и листы, нарезанные по промежуткам на ровные клетки
 // (tools/slice_sheets.py, 14.12). meta: {cols, rows, w, h} для листа, {w, h} для фигуры.
-export const META = await fetch('assets/c/meta.json?v=40').then(r => r.json()).catch(() => ({}));
+export const META = await fetch('assets/c/meta.json?v=41').then(r => r.json()).catch(() => ({}));
 const AC = n => META[n] ? `assets/c/${n}.webp` : A(n);
 const ST = () => document.getElementById('stage');
 const UI = () => document.getElementById('ui');
@@ -127,7 +128,9 @@ export function memory(panels) {
 // ---------- реплики ----------
 let line = null;
 /** Реплика внизу кадра. Возвращает value выбранной кнопки. */
-export function talk({ who = '', text = '', options = null, note = '', tag = '', over = '', pos = '', mood = 1 }) { // v35 (финал вида): mood 3 — огорчённый портрет (неудачный ответ)
+export function talk({ who = '', text = '', options = null, note = '', tag = '', over = '', pos = '', mood = 1 }) { // v41: options.length > 1 — полоса времени; def: true у варианта — «не успел» (иначе первый)
+  scene41(over);
+  const tid41 = ++talkSeq41; // v35 (финал вида): mood 3 — огорчённый портрет (неудачный ответ)
   return new Promise(res => {
     if (!line || !line.isConnected) { line = el('<div class="talk b4" role="dialog"></div>'); UI().appendChild(line) } // v33-4: облачко V22
     line.classList.toggle('left', pos === 'left'); line.classList.toggle('right', pos === 'right');
@@ -138,12 +141,18 @@ export function talk({ who = '', text = '', options = null, note = '', tag = '',
     line.classList.remove('pop'); void line.offsetWidth; line.classList.add('pop');
     const acts = line.querySelector('.acts');
     acts.classList.add(opts.length > 1 ? 'many4' : 'one4'); // v33-4: ответы — choice_button, одна кнопка («Дальше», реакция) — reaction_button
-    opts.forEach(o => { const b = document.createElement('button'); b.className = 'btn' + (o.primary ? ' primary' : ''); b.innerHTML = o.html || esc(o.label); b.onclick = () => { b.classList.add('sel4'); acts.querySelectorAll('button').forEach(x => x.disabled = true); res(o.value ?? o.label) }; acts.appendChild(b) }); // v33-4: sel4 — выбранная/нажатая
+    let T41 = null; delete line.dataset.t41; line.classList.remove('missed41');
+    opts.forEach(o => { const b = document.createElement('button'); b.className = 'btn' + (o.primary ? ' primary' : ''); b.innerHTML = o.html || esc(o.label); b.onclick = () => { T41?.stop(short41(o.label ?? o.html)); b.classList.add('sel4'); acts.querySelectorAll('button').forEach(x => x.disabled = true); res(o.value ?? o.label) }; acts.appendChild(b) }); // v33-4: sel4 — выбранная/нажатая
     place4(line, who, pos); remember4(line, who, pos); // v33-4: облачко — у говорящего
+    if (opts.length > 1) { // v41 (время, п. 30): выбор реплики — полоса по низу; вышло — вариант по умолчанию
+      const me = line, d = opts.find(o => o.def) || opts[0]; me.dataset.t41 = String(tid41);
+      T41 = timed41({ kind: 'реплика', over, q: text, text: me.textContent, alive: () => me.isConnected && me.dataset.t41 === String(tid41), onMiss: () => { acts.querySelectorAll('button').forEach(x => x.disabled = true); me.classList.add('missed41'); res(d.value ?? d.label) } });
+    }
     setTimeout(() => acts.querySelector('button')?.focus({ preventScroll: true }), 60);
   });
 }
 export function hideTalk() { line?.remove(); line = null }
+let talkSeq41 = 0; // v41
 // v31 (волна 4, 4.1): справки свёрнуты — кнопка «Подробнее»; метка с «?» — расшифровка (T35, строки 509–514 → b.json legend)
 let V31 = { legend: {}, more: 'Подробнее', less: 'Свернуть', q: 'Что значит метка' };
 export function setV31(o = {}) { V31 = { ...V31, ...o, legend: o.legend || V31.legend } }
@@ -182,7 +191,7 @@ export function cardHtml(c, { mini = false } = {}) {
 /** Всплывашка «ключ на табличку». */
 export function keyToast(c) {
   const t = el(`<div class="ktoast">${c.icon ? `<img class="kicon" src="${A(c.icon)}" alt="">` : c.iconHtml || ''}<div><span class="over">${esc(c.over || 'На табличку')}</span>${cardHtml(c, { mini: true })}${c.plus ? `<span class="plus">${esc(c.plus)}</span>` : ''}</div></div>`); // v26: over — «Весть», «В сумку» // v27 (v27-1): plus — вспышка «+1 шутка»
-  pushToast4(t, 2600); // v33-4: всплывашки — одной колонкой, не друг на друге (было: UI().appendChild(t); dodge32(t)); v33-4 (6-я сессия): по очереди, если колонка ушла бы за низ экрана (было: toastCol4().appendChild(t), out 2600, remove 3200)
+  return pushToast4(t, 2600); // v41: промис — когда всплывашку закрыли (ждёт нажатия) // v33-4: всплывашки — одной колонкой, не друг на друге (было: UI().appendChild(t); dodge32(t)); v33-4 (6-я сессия): по очереди, если колонка ушла бы за низ экрана (было: toastCol4().appendChild(t), out 2600, remove 3200)
 }
 // v32 (шлифовка): несколько ключей сразу — столбиком; открыто окно с шапкой — всплывашка ниже шапки
 // препятствия — шапка открытого окна и всплывашки, появившиеся раньше этой
@@ -220,12 +229,13 @@ export function bagView({ title, sub, empty, items }) {
 /** v26: действие в кадре вместо кнопок выбора — нажать на место сцены (на кого посмотреть, кого окликнуть, что взять).
  *  spots [{id, x, y, w, h, label, cls}] — в % кадра (x, y — центр). check(id) → true или строка-отказ: место гаснет, подсказка
  *  становится красной. cancel — кнопка «ничего не делать» (вернёт null). cls — класс окна (по нему его узнаёт play_check). */
-export function spots({ head = {}, spots: list, check = null, cancel = null, cls = '' }) {
+export function spots({ head = {}, spots: list, check = null, cancel = null, cls = '', miss = null, sec = 0 }) { // v41: miss — что вернуть, если время вышло (по умолчанию null, как у «cancel»)
   return new Promise(res => {
+    let T41 = null;
     // v32 (шлифовка): было — всплывашки гасли при открытии окна (на деле не гасли: класс out перебивала анимация появления); теперь они переезжают под шапку окна (redodge32)
     const box = el(`<div class="dragto spots ${esc(cls)}"><div class="dhead${head.pos ? ' ' + head.pos : ''}">${head.over ? `<div class="over">${esc(head.over)}</div>` : ''}${head.who ? who34.html(head.who, head.mood) : ''}${head.text ? `<div class="say">${head.text}</div>` : ''}${head.note ? `<div class="soft note">${head.tag ? `<span class="badge">${esc(head.tag)}</span> ` : ''}${esc(head.note)}</div>` : ''}<div class="dhint soft">${esc(head.hint || '')}</div><div class="acts"></div></div></div>`); // v34 (люди и портреты): имя — через who34 (портрет)
     const hint = box.querySelector('.dhint'), acts = box.querySelector('.acts'); let done = false;
-    const finish = v => { if (done) return; done = true; setTimeout(() => { box.remove(); res(v) }, 380) };
+    const finish = v => { if (done) return; done = true; T41?.stop(lab41(list.find(p => p.id === v), v)); setTimeout(() => { box.remove(); res(v) }, 380) };
     list.forEach(p => {
       const b = el(`<button type="button" class="spot ${p.cls || ''}" data-id="${esc(p.id)}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%"><span class="dlabel">${esc(p.label || '')}</span></button>`);
       if (p.title) b.setAttribute('aria-label', p.title);
@@ -237,10 +247,12 @@ export function spots({ head = {}, spots: list, check = null, cancel = null, cls
       };
       box.appendChild(b);
     });
-    if (cancel) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = cancel; b.onclick = () => { if (!done) { done = true; box.remove(); res(null) } }; acts.appendChild(b) }
+    if (cancel) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = cancel; b.onclick = () => { if (!done) { done = true; T41?.stop(cancel); box.remove(); res(null) } }; acts.appendChild(b) }
     UI().appendChild(box); redodge32(); // v32 (шлифовка)
+    T41 = timed41({ kind: 'задание', over: head.over, q: head.text || head.over, text: box.textContent, sec, alive: () => box.isConnected, onMiss: () => { if (done) return; done = true; box.remove(); res(miss) } }); // v41 (время, п. 30)
   });
 }
+const lab41 = (p, id) => p ? short41(p.label || p.title || p.id, 60) : String(id ?? ''); // v41: подпись места для таблицы ответов
 
 // ---------- окно шутки ----------
 /** Игрок кладёт карточку на сцену: перетаскиванием или нажатием. Возвращает id карточки или 'timeout'. */
@@ -250,7 +262,8 @@ export function jokeWindow({ over, quote, cards, sec, paused = () => false, onTi
     const box = el(`<div class="joke"><div class="jq"><div class="over">${esc(over)}</div><div class="quote">${esc(quote)}</div>${src ? `<div class="soft jsrc">${esc(src)}</div>` : ''}<div class="jhint soft">${esc(hint || 'Что из твоей таблички объясняет, над чем смеётся зал? Перетащи карточку на сцену или нажми на неё.')}</div></div><div class="drop"><span>${esc(dropLabel || 'Положи ключ сюда')}</span></div><div class="dock"></div>${sec ? '<div class="jbar"><div class="jfill"></div></div>' : ''}</div>`);
     const dock = box.querySelector('.dock'), drop = box.querySelector('.drop'), fill = box.querySelector('.jfill');
     if (!cards.length) dock.innerHTML = '<p class="empty">На табличке пусто. Остаётся смотреть, как смеются другие.</p>';
-    let done = false; const finish = v => { if (done) return; done = true; clearInterval(iv); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); box.remove(); res(v) };
+    let done = false, spent41 = 0; scene41(over); // v41: замер — тем же помощником, полоса шутки — прежняя (sec — как было)
+    const finish = v => { if (done) return; done = true; clearInterval(iv); if (v !== undefined) record41({ kind: 'шутка', over, q: quote, a: v === 'timeout' ? 'не успел' : (cards.find(c => c.id === v)?.title || v), t: spent41, miss: v === 'timeout' }); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); box.remove(); res(v) };
     let drag = null;
     cards.forEach(c => {
       const n = el(cardHtml(c)); n.title = [c.title, c.text].filter(Boolean).join(': '); dock.appendChild(n);
@@ -276,27 +289,30 @@ export function jokeWindow({ over, quote, cards, sec, paused = () => false, onTi
     dock.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { dock.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false });
     requestAnimationFrame(() => { if (dock.scrollWidth > dock.clientWidth + 4) { const m = document.createElement('div'); m.className = 'more'; m.textContent = 'ещё карточки →'; box.appendChild(m); m.style.top = (dock.offsetTop - m.offsetHeight - 4) + 'px'; dock.addEventListener('scroll', () => m.hidden = dock.scrollLeft + dock.clientWidth >= dock.scrollWidth - 4) } });
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    if (sec === 'auto') sec = len41(box.textContent); // v41: перенос в разборе (было без таймера) — длина по тексту окна
     let left = sec, last = performance.now();
-    const iv = sec ? setInterval(() => { const now = performance.now(); if (!paused()) left -= (now - last) / 1000; last = now; fill.style.width = Math.max(0, left / sec * 100) + '%'; fill.classList.toggle('low', left < 6); onTick?.(left); if (left <= 0) finish('timeout') }, 100) : 0;
+    const iv = setInterval(() => { const now = performance.now(), stand = paused() || holding41(); if (!stand) { spent41 += (now - last) / 1000; if (sec) left -= (now - last) / 1000 } last = now; if (!sec) return; fill.style.width = Math.max(0, left / sec * 100) + '%'; fill.classList.toggle('low', left < 6); onTick?.(left); if (left <= 0) finish('timeout') }, 100);
     UI().appendChild(box);
   });
 }
 
 // ---------- выбор карточек (догадки, перенос, разговор после голосования, «что переписать») ----------
 /** Выбрать n карточек из списка. Возвращает массив id. */
-export function pickCards({ over, title, html = '', cards, n = 1, button = 'Готово', cancel = null }) {
+export function pickCards({ over, title, html = '', cards, n = 1, button = 'Готово', cancel = null, miss = null, sec = 0 }) { // v41: miss — что вернуть, если время вышло
   return new Promise(res => {
+    let T41 = null;
     const box = el(`<div class="picker"><div class="body"><div class="over">${esc(over)}</div>${title ? `<h2>${esc(title)}</h2>` : ''}${html}<div class="kgrid"></div></div><div class="acts"></div></div>`);
     const grid = box.querySelector('.kgrid'), acts = box.querySelector('.acts'), sel = [];
     const ok = document.createElement('button'); ok.className = 'btn primary'; ok.textContent = button; ok.disabled = true; acts.appendChild(ok);
-    if (cancel) { const c = document.createElement('button'); c.className = 'btn'; c.textContent = cancel; c.onclick = () => { box.remove(); res(null) }; acts.appendChild(c) }
+    if (cancel) { const c = document.createElement('button'); c.className = 'btn'; c.textContent = cancel; c.onclick = () => { T41?.stop(cancel); box.remove(); res(null) }; acts.appendChild(c) }
     cards.forEach(c => {
       const k = el(cardHtml(c)); grid.appendChild(k);
       k.onclick = () => { const i = sel.indexOf(c.id); if (i >= 0) sel.splice(i, 1); else { if (sel.length >= n) sel.shift(); sel.push(c.id) } grid.querySelectorAll('.kcard').forEach(x => x.classList.toggle('sel', sel.includes(x.dataset.id))); ok.disabled = sel.length !== n };
     });
     if (!cards.length) grid.innerHTML = '<p class="soft">Подходящих карточек нет.</p>';
-    ok.onclick = () => { box.remove(); res(sel.slice()) };
+    ok.onclick = () => { T41?.stop(sel.map(id => short41(cards.find(c => c.id === id)?.title || id, 40)).join(' + ')); box.remove(); res(sel.slice()) };
     UI().appendChild(box);
+    T41 = timed41({ kind: 'задание', over, q: title || over, text: box.textContent, sec, alive: () => box.isConnected, onMiss: () => { box.remove(); res(miss) } }); // v41 (время, п. 30)
   });
 }
 
@@ -319,8 +335,9 @@ export function eraseCard(c, text = 'Стираешь слух с табличк
  *  n — сколько предметов положить (n > 1: положенные остаются в цели, остальные потом выцветают).
  *  cancel — кнопка «ничего не класть» (вернёт null). cls — класс окна (по нему его узнаёт play_check).
  *  Возвращает { item, target } (n = 1), массив таких (n > 1) или null. */
-export function dragTo({ head = {}, items, targets, area = 'dock', check = null, n = 1, cancel = null, cls = '' }) {
+export function dragTo({ head = {}, items, targets, area = 'dock', check = null, n = 1, cancel = null, cls = '', miss = null, sec = 0, notimer = false }) { // v41: miss — что вернуть, если время вышло
   return new Promise(res => {
+    let T41 = null;
     // v32 (шлифовка): было `.ktoast` → out (v26: «всплывашка гаснет, чтобы не закрывать окно действия») — теперь всплывашки переезжают под шапку окна (redodge32)
     const pair = targets === 'items';
     const box = el(`<div class="dragto ${esc(cls)}"><div class="dhead${head.pos ? ' ' + head.pos : ''}">${head.over ? `<div class="over">${esc(head.over)}</div>` : ''}${head.who ? who34.html(head.who, head.mood) : ''}${head.text ? `<div class="say">${head.text}</div>` : ''}${head.note ? `<div class="soft note">${head.tag ? `<span class="badge">${esc(head.tag)}</span> ` : ''}${esc(head.note)}</div>` : ''}<div class="dhint soft">${esc(head.hint || '')}</div><div class="acts"></div></div>${area.startsWith('wax') ? `<div class="dwax ${area.slice(3).trim()}"></div>` : ''}<div class="dock"></div></div>`); // v34 (люди и портреты): имя — через who34 (портрет)
@@ -338,7 +355,7 @@ export function dragTo({ head = {}, items, targets, area = 'dock', check = null,
       n.addEventListener('click', () => { if (sel) accept(sel, t.id) }); n.tabIndex = 0; n.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && sel) { e.preventDefault(); accept(sel, t.id) } });
       box.appendChild(n); return n;
     });
-    if (cancel) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = cancel; b.onclick = () => finish(null); acts.appendChild(b) }
+    if (cancel) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = cancel; b.onclick = () => { T41?.stop(cancel); finish(null) }; acts.appendChild(b) }
     let drag = null, sel = null, done = false; const got = [];
     // v33-5 (вид: предметы): один подвижный предмет — одно нажатие. Цель одна (tap1): нажал на предмет — он летит в цель.
     // Целей несколько (pre): предмет уже в руке, нажатие на цель — положить. Перетаскивание остаётся запасным способом.
@@ -389,15 +406,18 @@ export function dragTo({ head = {}, items, targets, area = 'dock', check = null,
       it.classList.add('used'); it.classList.remove('lift');
       setTimeout(() => g.remove(), 420);
       got.push({ item: id, target: tid });
-      if (n === 1) return setTimeout(() => finish(got[0]), 430);
+      if (n === 1) { T41?.stop(ans41(it, tg)); return setTimeout(() => finish(got[0]), 430) } // v41: ответ принят — время остановлено сразу
       const li = tg.querySelector('.dlist'); if (li) li.insertAdjacentHTML('beforeend', `<div class="dline">${it.innerHTML}</div>`);
-      if (got.length >= n) { setTimeout(() => box.querySelectorAll('.ditem:not(.used)').forEach(k => k.classList.add('faded')), 450); setTimeout(() => finish(got.slice()), 1700) }
+      if (got.length >= n) { T41?.stop(got.map(x => short41(nm41(node(x.item)) || x.item, 40)).join(' + ')); setTimeout(() => box.querySelectorAll('.ditem:not(.used)').forEach(k => k.classList.add('faded')), 450); setTimeout(() => finish(got.slice()), 1700) }
     };
     dock.addEventListener('wheel', e => { if (dock.classList.contains('dock') && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { dock.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false });
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     if (one5 === 'pre') pre5(); // v33-5
     UI().appendChild(box); redodge32(); // v32 (шлифовка)
+    if (!notimer) T41 = timed41({ kind: 'задание', over: head.over, q: head.text || head.over, text: box.textContent, sec, alive: () => box.isConnected, onMiss: () => { if (done) return; box.querySelectorAll('.dghost').forEach(g => g.remove()); finish(miss === null && n > 1 ? got.slice() : miss) } }); // v41 (время, п. 30): n > 1 — «успел перенести» столько, сколько перенёс
   });
 }
+const nm41 = it => (it?.querySelector?.('.kcard > b, b')?.textContent || it?.textContent || it?.dataset?.id || ''); // v41: у ключа-карточки в таблицу идёт только название (не название+текст)
+const ans41 = (it, tg) => short41(nm41(it) + (tg ? ' → ' + (tg.querySelector('.dlabel')?.textContent || nm41(tg) || tg.dataset.id) : ''), 90); // v41: ответ для таблицы
 
 export { AC as asset };

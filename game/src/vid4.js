@@ -3,6 +3,7 @@
 //    (решение ИИ, на проверку). Говорящего ищем по имени среди фигур сцены (.bd .actor) и карты (.world .wfig).
 // 2) Метки источника «[V в.]», «[IV в.]», «[реконстр.]»… — медальоны V22_reliability_* и штамп V22_reconstruction_stamp.
 // 3) Всплывашки ключей — столбиком в одной колонке (не ложатся друг на друга).
+import { queue41 } from './v41.js?v=41'; // v41 (время): очередь окон, которые ждут нажатия
 const B = n => `assets/b/${n}.webp`;
 const UI = () => document.getElementById('ui');
 export const hook4 = { col: null }; // v35: доводка места колонки всплывашек (src/v35.js)
@@ -215,7 +216,8 @@ function onTalk4(t) {
   const a = t.getBoundingClientRect();
   return [...document.querySelectorAll('#ui .talk')].some(n => { const b = visible(n); return b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top });
 }
-export function pushToast4(t, life = 2600) { q4.push({ t, life }); pump4() }
+// v41 (время, п. 27): всплывашка ключа ждёт нажатия, по одной — общая очередь с ui.notice (было: столбиком, гасла через life = 2,6 с)
+export function pushToast4(t, life = 2600) { return queue41(() => { toastCol4().appendChild(t); return t }) }
 function pump4() {
   while (q4.length) {
     const c = toastCol4(), { t, life } = q4[0], u = UI().getBoundingClientRect();
