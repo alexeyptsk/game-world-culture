@@ -1,0 +1,158 @@
+/* v33-4 (вид: окна и кнопки V22, один шрифт). Сделано с ИИ 16.12.2026. Картинки — V22 с Drive (assets/b/V22_*, тело облачка — assets/c).
+   Размеры рамок: --k4 — сколько CSS-пикселей на 1 пиксель файла (≈0,42 на ноутбуке при --base 21px). Числа срезов — в пикселях файлов (tools/v22_prep.py). */
+
+/* ---------- один шрифт: Lora везде (решение ИИ, на проверку), настоящие начертания 400–700 (index.html) ---------- */
+:root{--font-hand:var(--font-ui);--font-head:var(--font-ui)}
+#stage{--k4:calc(var(--base)*.02);--fmin:calc(var(--base)*.86)}
+.teacher{font-family:var(--font-ui)}
+.bubble .who,.bubble .say,.chant,.fadeblk{font-family:var(--font-ui)}
+.fm31.not{opacity:1;color:var(--ink-soft)} /* 8.4: «где не был» — не бледнее 4,5:1, отличие — пунктиром */
+
+/* ---------- окно реплики: облачко V22_speech_bubble ---------- */
+.talk.b4{left:0;top:0;right:auto;bottom:auto;transform:none;width:42%;max-height:none;background:none;border:0 solid transparent;border-radius:0;box-shadow:none;
+  border-image:url("assets/c/V22_speech_bubble.webp") 100 fill / calc(100*var(--k4)) stretch;padding:1em 1.45em 1.1em;gap:.4em;filter:drop-shadow(0 .3em .6em rgba(0,0,0,.45))}
+.talk.b4.pop,.talk.b4.left.pop,.talk.b4.right.pop{animation:pop4 .28s ease-out both}
+@keyframes pop4{from{opacity:0;translate:0 .4em}to{opacity:1;translate:0 0}}
+.talk.b4 .who{font-size:.95em}
+.talk.b4 .say{font-size:1.05em;line-height:1.42}
+.tail4{position:absolute;top:calc(100% - 32*var(--k4));left:50%;width:calc(147*var(--k4));height:calc(90*var(--k4));margin-left:calc(-54*var(--k4));pointer-events:none;
+  background:url("assets/b/V22_speech_bubble.webp") calc(-438*var(--k4)) calc(-240*var(--k4)) / calc(1028*var(--k4)) calc(330*var(--k4)) no-repeat;transform-origin:calc(54*var(--k4)) 0;transform:skewX(var(--skew,0deg))}
+.tail4[hidden],.talk.narr4 .tail4,.talk.info4 .tail4{display:none}
+/* «Справка» (без говорящего) — свиток V22_info_panel */
+.talk.b4.info4{border-image:url("assets/b/V22_info_panel.webp") 40 60 fill / calc(40*var(--k4)*1.4) calc(60*var(--k4)*1.4) stretch;padding:1.1em 2.6em}
+
+/* ---------- метка источника и «Подробнее»: полоса V22_reference_panel, медальоны V22_reliability_*, штамп V22_reconstruction_stamp ---------- */
+.talk .note.n31{font-size:max(.9em,var(--fmin));color:var(--ink);border:0 solid transparent;border-image:url("assets/b/V22_reference_panel.webp") 30 40 30 92 fill / calc(30*var(--k4)*.9) calc(40*var(--k4)*.9) calc(30*var(--k4)*.9) calc(92*var(--k4)*.9) stretch;padding:.35em .9em .35em calc(92*var(--k4)*.9 + .45em)} /* v33-4: левый квадрат полосы (до линии x≈84 файла) — в срез, текст правее линии (наезжал на неё, 4-я сессия) */
+.badge.b4{border:0;background:none;padding:0;display:inline-flex;flex-wrap:wrap;gap:.25em .5em;align-items:center;color:var(--ink);font-size:1em}
+.rel4{display:inline-flex;align-items:center;gap:.3em;font-weight:600;white-space:nowrap}
+.rel4 img{width:1.55em;height:1.55em;object-fit:contain;margin-right:-.1em}
+.rel4.stamp4{border:0 solid transparent;border-image:url("assets/b/V22_reconstruction_stamp.webp") 30 30 30 222 fill / .316em .316em .316em 2.34em stretch;padding:.316em .8em .316em 2.6em;line-height:1.3;color:#5b2a46} /* левый срез 222 — храм до черты, пропорции файла 1070×184 сохранены */
+.rel4.plain4{font-style:italic}
+.talk .note .ntext31{border:0 solid transparent;border-image:url("assets/b/V22_info_panel.webp") 40 60 fill / calc(40*var(--k4)) calc(60*var(--k4)) stretch;padding:.7em 1.9em;margin-top:.2em;color:var(--ink);line-height:1.4}
+.q31,.more31{background:rgba(255,248,232,.75)}
+.jsrc{border:0 solid transparent;border-image:url("assets/b/V22_reference_panel.webp") 30 40 30 92 fill / calc(30*var(--k4)*.9) calc(40*var(--k4)*.9) calc(30*var(--k4)*.9) calc(92*var(--k4)*.9) stretch;padding:.3em .9em .3em calc(92*var(--k4)*.9 + .45em);color:var(--ink)!important}
+
+/* ---------- кнопки: ответы — V22_choice_button (обычная / наведение / выбранная), «Дальше» и реакции — V22_reaction_button ---------- */
+.btn{border:0 solid transparent;border-radius:0;background:none;color:var(--ink);padding:.55em 1.35em .55em 2.15em;min-height:2.6em;
+  border-image:url("assets/b/V22_choice_button_default.webp") 35 60 35 100 fill / .7em 1.2em .7em 2em stretch}
+.btn:not([disabled]):hover{background:none;border-image-source:url("assets/b/V22_choice_button_hover.webp")}
+.btn.picked,.btn.sel4{background:none;border-image-source:url("assets/b/V22_choice_button_selected.webp")}
+.btn.primary,.talk .acts.one4 .btn{background:none;color:var(--ink);font-weight:600;text-align:center;padding:.5em 2.3em;min-height:2.75em;
+  border-image:url("assets/b/V22_reaction_button_default.webp") 80 95 fill / 1.38em 1.65em stretch}
+.btn.primary:not([disabled]):hover,.talk .acts.one4 .btn:not([disabled]):hover{background:none;border-image-source:url("assets/b/V22_reaction_button_hover.webp")}
+.btn.primary:not([disabled]):active,.btn.primary.sel4,.talk .acts.one4 .btn.sel4{border-image-source:url("assets/b/V22_reaction_button_pressed.webp");color:var(--ink)} /* у нажатой картинки светлая середина — текст тёмный (3-я сессия) */
+.btn[disabled]:not(.sel4):not(.picked){opacity:.55}
+.btn.sel4{opacity:1}
+.btn:focus-visible{outline:2px solid var(--terracotta-dark);outline-offset:3px;border-radius:.9em}
+.btn.primary:focus-visible,.talk .acts.one4 .btn:focus-visible,.wview:focus-visible{border-radius:50%} /* обводка фокуса — по форме кнопки (овал), не прямоугольник */
+.talk.b4 .acts{gap:.45em}
+.talk.b4 .acts.many4{flex-direction:column;align-items:stretch}
+.talk.b4 .acts.many4 .btn{width:100%;text-align:left;font-weight:500;padding-left:2.15em;padding-right:1.35em;min-height:2.5em}
+.talk.b4 .acts.one4 .btn{width:auto;padding-left:2.3em;padding-right:2.3em}
+
+/* ---------- всплывашки ключей — одной колонкой ---------- */
+.toasts4{position:absolute;right:2.5%;top:12%;width:26%;display:flex;flex-direction:column;gap:.45em;z-index:5;pointer-events:none}
+.toasts4 .ktoast{position:relative;right:auto;top:auto;width:auto}
+
+/* ---------- мелкий текст: не меньше 0,86 базы (≈18 px на ноутбуке) ---------- */
+.over{font-size:max(.72em,var(--fmin))}
+.tag{font-size:max(.78em,var(--fmin))}
+.btn .rank{font-size:max(.85em,var(--fmin))}
+.task{font-size:max(.85em,var(--fmin))}
+.menu .box p.soft{font-size:max(.85em,var(--fmin))}
+.tablet{font-size:max(.74em,var(--fmin))}
+.lensrow .lq{font-size:max(.8em,var(--fmin))}
+.chip{font-size:max(.84em,var(--fmin))}
+.rhythm .cnt{font-size:max(.85em,var(--fmin))}
+.lensrow .chip{font-size:max(.8em,var(--fmin))}
+.talk .note{font-size:max(.82em,var(--fmin))}
+.badge{font-size:max(.85em,var(--fmin))}
+.pin .lbl small{font-size:max(.75em,var(--fmin))}
+.kcard .kwho{font-size:max(.82em,var(--fmin))}
+.kcard.mini{font-size:max(.82em,var(--fmin))}
+.joke .jhint{font-size:max(.8em,var(--fmin))}
+.joke .more{font-size:max(.8em,var(--fmin))}
+.papyrus{font-size:max(.82em,var(--fmin))}
+.teacher{font-size:max(.78em,var(--fmin))}
+.tagline{font-size:max(.8em,var(--fmin))}
+.papyrus{font-size:max(.74em,calc(var(--base) - 4px))} /* v33-4 (5-я сессия): обрывки в пять узких столбцов — «пол» мягче: на ноутбуке (--base 21) 17 px, на 800×450 — как в базе (с «полом» .86 текст не влезал в окно, кадр papyrus-open) */
+.papyri .papyrus{padding:1.05em .6em 1.25em} /* v33-4 (5-я сессия): отступы меньше (было 1.4em .9em 1.8em) — обрывки видны целиком над «Дальше» на 800×450 */
+.bd .mem .mlbl{font-size:max(.78em,var(--fmin))}
+.joke .dock .kcard{font-size:max(.8em,var(--fmin))}
+.joke .jhint{font-size:max(.74em,var(--fmin))}
+.wme{font-size:max(.72em,var(--fmin))}
+.wmark .wflag{font-size:max(.76em,var(--fmin))}
+.wtask{font-size:max(.84em,var(--fmin))}
+.wtask small{font-size:max(.82em,var(--fmin))}
+.wview{font-size:max(.85em,var(--fmin))}
+.throw .tbasket,.throw .taltar{font-size:max(.8em,var(--fmin))}
+.joke .jsrc{font-size:max(.76em,var(--fmin))}
+.dragto .dhead .note{font-size:max(.78em,var(--fmin))}
+.dragto .dhint{font-size:max(.8em,var(--fmin))}
+.dtarget .dline{font-size:max(.78em,var(--fmin))}
+.ditem.vtab small{font-size:max(.72em,var(--fmin))}
+.flips .flip>div{font-size:max(.84em,var(--fmin))}
+.thing span{font-size:max(.78em,var(--fmin))}
+.dtarget.idea .dlabel{font-size:max(.82em,var(--fmin))}
+.dragto.coins .dtarget .dlabel{font-size:max(.82em,var(--fmin))}
+.bagview .bitem{font-size:max(.85em,var(--fmin))}
+.spots .spot .dlabel{font-size:max(.82em,var(--fmin))}
+.ktoast .plus{font-size:max(.85em,var(--fmin))}
+.tabletview .askcard .over{font-size:max(.8em,var(--fmin))}
+.demes29 .dp29 small{font-size:max(.8em,var(--fmin))}
+.wh29{font-size:max(.82em,var(--fmin))}
+.fr31 .rh{font-size:max(.85em,var(--fmin))}
+.fm31 small{font-size:max(.8em,var(--fmin))}
+.fr31 .rh{font-size:max(.8em,var(--fmin))}
+
+/* ---------- прочие окна — тело облачка V22 без хвостика (assets/c): задание на карте, окно действия, меню и разбор, всплывашки ключей
+   (решение ИИ, на проверку: у команды одно «окно» — облачко; раскладка окон прежняя) ---------- */
+.dragto .dhead,.wtask,.menu .box,.ktoast{background:none;border:0 solid transparent;border-radius:0;box-shadow:none;
+  border-image:url("assets/c/V22_speech_bubble.webp") 100 fill / calc(100*var(--k4)) stretch;filter:drop-shadow(0 .3em .6em rgba(0,0,0,.4))}
+.dragto .dhead{padding:.6em 1.2em .65em} /* v33-4: ниже окно — не закрывает заголовки карточек таблички под ним (dt-guess, 4-я сессия); у прежнего окна было .55em 1em .6em */
+.dragto.guess .dhead{padding:.35em 1.2em .4em;gap:.1em}.dragto.guess .dhead .acts .btn{min-height:1.9em} /* v33-4 (5-я сессия): «Табличка · догадки» на 800×450 — окно с рамкой V22 и «полом» шрифта выросло и закрывало заголовки карточек (кадр dt-guess); ужато по высоте */
+.wtask{padding:.85em 1.3em .95em}
+.wtask .wtop{display:none} /* полоса-меандр нарисована кодом — у рамки V22 свой край */
+.menu .box{padding:.8em 1em .8em 1.2em;border-width:.7em .9em .7em .7em;box-sizing:border-box} /* прозрачная кайма (рамку рисует border-image) — полоса прокрутки внутри бумаги, а не на краю рамки (3-я сессия) */
+.menu .box{width:calc(44% + 3.8em)} /* v33-4 (5-я сессия): кайма съела ширину — содержимое меню шириной как в базе (на 800×450 подпись «Сделано с ИИ…» уходила под прокрутку) */
+@media (max-height:560px){.menu .box{gap:.45em;padding-top:.6em;padding-bottom:.6em;max-height:calc(84% + 1.2em)}.menu .box p{line-height:1.28}} /* v33-4 (6-я сессия): на низком окне (800×450) меню влезает целиком без прокрутки — только отступы и межстрочный, раскладка прежняя */
+.ktoast{padding:.7em 1em;color:var(--ink)}
+.ktoast .over{color:var(--terracotta-dark);font-weight:600}
+.plaque,.caption,.notice,.prompt,.rhythm,.mappick .mhead,.joke .jq,.picker,.bubble,.timer{background:none;border:0 solid transparent;border-radius:0;box-shadow:none;
+  border-image:url("assets/c/V22_speech_bubble.webp") 100 fill / calc(100*var(--k4)) stretch;filter:drop-shadow(0 .3em .6em rgba(0,0,0,.4))}
+.notice,.prompt,.timer{border-image-width:calc(60*var(--k4))}
+.notice{color:var(--ink);padding:.6em 1.2em}
+.timer{padding:.35em 1em}
+.prompt{padding:.5em 1.2em}
+.caption{padding:1em 1.6em}
+.bubble{padding:1em 1.4em}
+.rhythm,.mappick .mhead,.joke .jq{padding:1em 1.35em}
+.plaque{border-width:.6em .9em .6em .6em} /* 9.6: полоса прокрутки .body — внутри бумаги, не на кайме рамки (3-я сессия) */
+.plaque .body{padding:.55em .7em .4em 1em}
+.plaque .acts{padding:.4em .7em .55em 1em}
+.picker{padding:.5em .6em}
+
+/* швы рамки (3-я сессия): на дробных координатах (окно действия — translateX(-50%)) между кусками рамки щель в 1 px — сквозь неё темнел фон.
+   Под рамкой — прямоугольник цвета той же бумаги (#f8e4c6 — середина V22_speech_bubble), отступ 0,6 ширины рамки: за скруглёнными углами его не видно. */
+.talk.b4:not(.info4),.dragto .dhead,.wtask,.menu .box,.ktoast,.plaque,.caption,.notice,.prompt,.rhythm,.mappick .mhead,.joke .jq,.picker,.bubble,.timer{
+  background:linear-gradient(#f8e4c6,#f8e4c6) center/calc(100% - 1.2*var(--bw4,calc(100*var(--k4)))) calc(100% - 1.2*var(--bw4,calc(100*var(--k4)))) no-repeat border-box}
+.notice,.prompt,.timer{--bw4:calc(60*var(--k4))}
+
+/* «Вся карта» / «Ближе» — кнопка V22_reaction_button */
+.wview{background:none;box-shadow:none;border-radius:0;border:0 solid transparent;padding:0 1.5em 0 1.3em;
+  border-image:url("assets/b/V22_reaction_button_default.webp") 80 95 fill / 1.2em 1.45em stretch;filter:drop-shadow(0 .15em .3em rgba(0,0,0,.35))}
+.wview:hover{background:none;border-image-source:url("assets/b/V22_reaction_button_hover.webp")}
+.wview:active{border-image-source:url("assets/b/V22_reaction_button_pressed.webp")}
+
+/* 9.6: длинный текст — видимая полоса прокрутки (раньше на Mac её не было видно, пока не начнёшь крутить) */
+#ui ::-webkit-scrollbar{width:.6em;height:.6em}
+#ui ::-webkit-scrollbar-track{background:rgba(140,90,50,.14);border-radius:.3em}
+#ui ::-webkit-scrollbar-thumb{background:var(--terracotta);border-radius:.3em;border:.12em solid transparent;background-clip:padding-box}
+
+/* 8.1: кнопки и поля браузер рисует своим шрифтом (Arial) — тоже Lora */
+#stage button,#stage input,#stage textarea,#stage select{font-family:var(--font-ui)}
+.icon .cnt{font-size:calc(var(--base)*.75);line-height:1.25}
+.wtask .wtgt{font-size:max(.9em,var(--fmin))}
+.wmark .wflag small{font-size:max(.8em,var(--fmin))} /* подпись под флажком цели («сбор филы») */
+/* 8.4: на воске табличке — тёмный текст (легенда 1,9:1 и «Шуток откроешь» 2,0:1 были бледные). Только цвет; саму табличку делает Вид-5. Глазами не проверено. */
+.tabletview .wax>.soft,.tabletview .jcount{color:#2b1d10}

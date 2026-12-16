@@ -1,0 +1,77 @@
+/* v33-5 (вид: предметы, сумка, ячмень, табличка, жребий) — 16.12.2026, сделано с ИИ. Картинки — только с Drive (V05, V07, V10, V12d, V17). */
+
+/* --- восковая табличка: всегда в рамке V17 (рамка со стилусом), внутри — воск V17_wax_field ---
+   V17_wax_frame_and_stylus 640×417: рамка слева 40–77, внутри 77–495, справа 495–531, стилус 562–576; сверху 35–69, внутри 69–336, снизу 336–370 */
+.tabletview:not(.bagview),.dragto .dwax{border-style:solid;border-color:transparent;border-width:1.68em 3.52em 1.97em 1.87em;border-image:url("assets/b/V17_wax_frame_and_stylus.webp") 69 145 81 77 stretch;border-radius:0;box-shadow:none;background:url("assets/b/V17_wax_field.webp") center/cover padding-box;filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+
+/* --- сумка: своё окно, не восковое — пергамент в кожаной рамке (цвет из V07_bag), картинка сумки в шапке (решение ИИ, на проверку) --- */
+.tabletview.bagview{background:var(--parchment,#f3e6c8);border:.45em solid #9a4a26;border-radius:14px;box-shadow:0 0 0 2px #e2b26f inset,0 10px 40px rgba(0,0,0,.6);outline:2px dashed rgba(226,178,111,.7);outline-offset:-.9em}
+.bagview .bhead5{display:flex;align-items:center;gap:.6em}
+.bagview .bag5{width:3.2em;height:3.2em;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));flex:0 0 auto}
+.bagview .over{color:#6b2f16}
+.bagview .bitem{background:rgba(255,250,238,.9);border:1px solid rgba(154,74,38,.35)}
+
+/* --- значки верхней полосы: сумка и табличка — картинки V07_bag и V17_wax_tablet_full вместо SVG (ui.js не трогаем — зона Вид-4) --- */
+.icons.left .icon[aria-label^="Сумка"] svg,.icons.left .icon[aria-label^="Восковая табличка"] svg{display:none}
+.icons.left .icon[aria-label^="Сумка"]::before,.icons.left .icon[aria-label^="Восковая табличка"]::before{content:"";position:absolute;inset:16%;background:center/contain no-repeat}
+.icons.left .icon[aria-label^="Сумка"]::before{background-image:url("assets/b/V07_bag.webp")}
+.icons.left .icon[aria-label^="Восковая табличка"]::before{background-image:url("assets/b/V17_wax_tablet_full.webp");inset:20% 12%}
+
+/* --- предметы: картинки с Drive; у факела V05_torch_sprite три факела — виден средний --- */
+.thing img.img5[src*="V05_torch_sprite"],.fly5 img[src*="V05_torch_sprite"]{object-fit:cover;clip-path:inset(0 5%)}
+
+/* --- вещь в сумку одним нажатием: цель — значок «Сумка» наверху, вещь мягко пульсирует --- */
+.dragto.take5 .dtarget.bagicon5{box-sizing:border-box;padding:0;border:none;background:none;border-radius:50%;box-shadow:0 0 0 3px rgba(255,236,190,.95),0 0 18px 6px rgba(255,214,140,.75);animation:glow5 1.3s ease-in-out infinite alternate}
+@keyframes glow5{from{box-shadow:0 0 0 3px rgba(255,236,190,.95),0 0 10px 3px rgba(255,214,140,.55)}to{box-shadow:0 0 0 3px rgba(255,236,190,.95),0 0 22px 9px rgba(255,214,140,.9)}} /* свечение не гаснет до нуля — значок видно в любой момент */
+.dragto.take5 .dtarget.bagicon5 .dlabel:empty{display:none}
+.dragto.take5 .ditem.thing{cursor:pointer}
+.fly5{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;animation:pop5 .35s ease-out both;transition:left .65s ease-in,top .65s cubic-bezier(.4,-.5,.8,1),transform .65s ease-in,opacity .3s .4s}
+.fly5.go{transform:translate(-50%,-50%) scale(.3);opacity:0}
+.fly5 .thing span{display:none}
+@keyframes pop5{from{transform:translate(-50%,-50%) scale(.4);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+
+/* --- бросок ячменя: корзина — картинка V07_barley_basket, жертвенник — без пунктира, мягкое золотое свечение --- */
+.throw5 .tbasket{left:58.3%;top:50%;width:7%;height:auto;aspect-ratio:600/591;border:none;border-radius:12px;background:none;padding:0;display:block;cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+.throw5 .tbasket img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 .35em rgba(255,228,160,.95)) drop-shadow(0 4px 8px rgba(0,0,0,.5));pointer-events:none}
+.throw5 .tbasket span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;background:rgba(15,12,9,.6);border-radius:6px;padding:.05em .5em;font-size:.9em}
+.throw5 .tbasket.sel{animation:none}
+.throw5 .taltar{border:none;background:radial-gradient(ellipse at 50% 55%,rgba(255,214,120,.5),rgba(255,190,90,.18) 45%,transparent 70%);border-radius:50%}
+.throw5 .taltar span{background:rgba(15,12,9,.6);border-radius:6px;padding:.05em .5em}
+.throw5 .taltar.over,.throw5 .taltar.lit{background:radial-gradient(ellipse at 50% 55%,rgba(255,200,90,.8),rgba(255,160,60,.35) 45%,transparent 72%)}
+
+/* --- ловля ячменя: крупнее, медленнее, ловится нажатием; промах виден; пауза останавливает. Поле — ниже верхней полосы (пауза нажимается) --- */
+.barley.barley5{inset:12% 0 0 0}
+.barley5 .bl{top:2%}
+.grain5{position:absolute;top:-8%;width:4em;height:3em;transform:translateX(-50%);border:none;background:none;padding:0;cursor:pointer;touch-action:none;animation:fall5 linear both;display:grid;place-items:center}
+.grain5 img{width:70%;height:70%;object-fit:contain;filter:drop-shadow(0 0 .3em rgba(255,240,190,.95)) drop-shadow(0 2px 4px rgba(0,0,0,.6));pointer-events:none}
+.grain5.got{animation-play-state:paused}
+.grain5.got img{filter:drop-shadow(0 0 .5em #b9e07a) drop-shadow(0 0 .2em #4f6b2c);transform:scale(1.35);transition:transform .2s}
+.barley5.paused .grain5{animation-play-state:paused}
+@keyframes fall5{from{top:-8%;rotate:0deg}to{top:105%;rotate:200deg}}
+.miss5{position:absolute;transform:translate(-50%,-50%);width:2.6em;height:2.6em;border-radius:50%;border:2px solid rgba(255,248,236,.9);display:grid;place-items:center;color:#fff8ec;background:rgba(15,12,9,.45);font-size:.78em;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none;animation:miss5 .9s ease-out both}
+@keyframes miss5{from{opacity:1;scale:.6}to{opacity:0;scale:1.3}}
+
+/* --- жребий порядка: названия комедий на табличках V10b --- */
+.order5{position:absolute;inset:0;pointer-events:none}
+.order5 .lab5{position:absolute;transform:translate(-50%,-50%);color:#3b2410;font-weight:600;font-size:1.25em;text-shadow:0 1px 0 rgba(255,240,210,.7);animation:fade .4s both}
+
+/* --- v33 (слияние, 16.12): табличка без прокрутки при «поле» шрифта Вид-4 (≥ 17 px на ноутбуке) — Злата 16.12: «сделать идеально», «подходит».
+   Рамка V17 — та же, на 20 % тоньше (пропорции срезов сохранены); карточки — в 3 столбца на 800×450 (было 2); «Закрыть» — на нижней кромке рамки,
+   а не отдельной полосой. Пролог (3 ключа + вопрос) влезает целиком и на 800×450; до 7 ключей — на 1440×900. Больше — прокрутка с полосой, текст не режем.
+   Окно сумки (.bagview) не трогаем. */
+.tabletview:not(.bagview){inset:6% 6% 4%;border-width:1.34em 2.82em 1.58em 1.5em}
+.tabletview:not(.bagview) .wax{padding:.45em .8em .5em;gap:.4em}
+.tabletview:not(.bagview) .kgrid{grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:.4em}
+.tabletview:not(.bagview) .kcard{padding:.3em .5em;gap:.1em;line-height:1.25}
+.tabletview:not(.bagview) .askcard{padding:.3em .6em;gap:.05em}
+.tabletview:not(.bagview) .acts{position:absolute;right:.4em;bottom:-1.25em;padding:0}
+
+/* --- v33 (слияние, 16.12): жребий порядка — облачко рассказчика не заходит на таблички V10b («Мир», «Льстецы», «Фратеры»; §4 Вид-5 «Соседям»).
+   Надпись .lab5 — размером с табличку (невидимая рамка), и place4 Вид-4 обходит табличку целиком, а не только слово;
+   облачко в этой сцене не шире 37 % — помещается слева от табличек (иначе шире свободного места и ложилось на «Мир» или «Фратеры»). */
+#ui:has(> .order5) > .talk.b4{max-width:37%}
+.order5 .lab5{min-width:29%;min-height:10%;display:grid;place-items:center;box-sizing:border-box}
+
+/* --- v33 (слияние, 16.12, преемник 2): пока открыта табличка, тост «На табличку» не выглядывает из-под рамки справа
+   (пролог: ключ и так виден на табличке; прогон A — UI32 OVL ktoast / tabletview). Решение ИИ, на проверку. */
+#ui:has(> .tabletview) .ktoast{visibility:hidden}

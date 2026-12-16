@@ -1,0 +1,16 @@
+/* v33-1 (вид: карта и дорожки), 16.12.2026. Сделано с ИИ (Claude), сессия «Вид-1». Подключён в index.html после styles.css. */
+/* Кнопка «Вся карта» — только пока ждём выбора цели (walk.js прячет её атрибутом hidden; без этого правила display:flex его перебивает). */
+.wview[hidden]{display:none}
+/* Арка ворот двора поверх героя: тот же кусок карты (класс .wimg) и тот же тон времени суток (класс .wtint — общие правила
+   .world[data-tint=…] .wtint), вырезанные по слою архива карты markers/gate_arch_foreground.png (обрезан по непрозрачной области:
+   в разметке 2048×1152 — (537,338)–(601,382); в единицах карты 1600×900 — ×0,78125). Слой 638 = передний край прохода
+   (y ≈ 318,75 ед.): фигуры ниже на карте — перед аркой, выше — под ней. */
+.v1arch{position:absolute;left:calc(419.53125 * var(--u));top:calc(264.0625 * var(--u));width:calc(50 * var(--u));height:calc(34.375 * var(--u));
+  z-index:638;pointer-events:none;overflow:hidden;
+  -webkit-mask:url(assets/map/gate_arch_foreground.png?v=33) 0 0/100% 100% no-repeat;mask:url(assets/map/gate_arch_foreground.png?v=33) 0 0/100% 100% no-repeat}
+.v1arch .v1img,.v1arch .v1tint{inset:auto;left:calc(-419.53125 * var(--u));top:calc(-264.0625 * var(--u));width:calc(1600 * var(--u));height:calc(900 * var(--u))}
+/* Обновлённые статуи героев фил на агоре (решение Златы 16.12: вариант 2, «как есть»): кусок map_clean.png архива карты
+   (1255–1459 × 189–332 px разметки, мягкий край; tools/vid1_statues.py), увеличен до масштаба map_hd. Лежит между .wimg и .wtint —
+   тон вечера и ночи ложится и на него. В единицах карты 1600×900 — ×0,78125. */
+.v1statues{position:absolute;left:calc(980.46875 * var(--u));top:calc(147.65625 * var(--u));width:calc(159.375 * var(--u));height:calc(111.71875 * var(--u));
+  background:url(assets/map/map_clean_statues.webp?v=33) 0 0/100% 100% no-repeat;pointer-events:none}

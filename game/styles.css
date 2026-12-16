@@ -1,0 +1,551 @@
+/* Токены — design.md, раздел 5. Интерфейс — пергамент поверх кадра. */
+:root{
+  --bg:#0f0c09; --parchment:#efe2c4; --parchment-2:#e6d5b0; --parchment-edge:#c9ae7e;
+  --button:#f8efdb; --button-hover:#fff6e4; --ink:#3b2f22; --ink-soft:#6b5a45;
+  --terracotta:#b5532f; --terracotta-hover:#c45d37; --terracotta-dark:#8f3f22; --ok:#4f6b2c; --on-accent:#fff8ec;
+  --font-ui:"Lora",Georgia,"Times New Roman",serif; --font-hand:"Neucha","Lora",cursive;
+  --base:16px; color-scheme:dark;
+}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden}
+body{font-family:var(--font-ui);color:var(--ink);-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--bg)}
+#stage{position:relative;aspect-ratio:16/9;width:min(100vw,calc(100vh*16/9));max-height:100vh;overflow:hidden;background:var(--bg);font-size:var(--base)}
+#game,#game canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#ui{position:absolute;inset:0;pointer-events:none;font-weight:500;line-height:1.45}
+#ui>*{pointer-events:auto}
+#loading,#rotate{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--parchment);text-align:center;font-family:var(--font-ui);z-index:50}
+#loading[hidden],#rotate[hidden]{display:none}
+#rotate .phone{width:40px;height:68px;border:3px solid var(--parchment);border-radius:8px;margin:0 auto 16px;animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* плашка */
+.plaque{position:absolute;bottom:4%;width:45%;max-height:82%;display:flex;flex-direction:column;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:rise .35s ease-out both}
+.plaque.left{left:2.5%}.plaque.right{right:2.5%}.plaque.center{left:50%;transform:translateX(-50%);animation:fade .35s ease-out both}
+.plaque .body{overflow:auto;padding:.9em 1.1em .4em;display:flex;flex-direction:column;gap:.65em}
+.plaque .acts{padding:.4em 1.1em .9em;display:grid;gap:.4em}
+.acts.two{grid-template-columns:1fr 1fr}.acts.three{grid-template-columns:1fr 1fr 1fr}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.over{font-size:.72em;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--terracotta-dark)}
+.plaque h2{font-size:1.25em;font-weight:600;margin:0;color:var(--ink);text-wrap:balance}
+.plaque p{margin:0}
+.soft{color:var(--ink-soft);font-size:.88em}
+.quote{background:var(--parchment-2);border-left:3px solid var(--terracotta);border-radius:0 6px 6px 0;padding:.55em .8em;font-style:italic}
+.card{background:var(--parchment-2);border:1px solid var(--parchment-edge);border-radius:6px;padding:.6em .8em;display:flex;flex-direction:column;gap:.3em}
+.card b{font-weight:600}
+.tag{align-self:flex-start;font-size:.78em;color:var(--ink-soft);border:1px solid var(--parchment-edge);border-radius:6px;padding:0 .45em}
+.verdict{font-weight:600}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--terracotta-dark)}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.score .cell{background:var(--parchment-2);border:1px solid var(--parchment-edge);border-radius:6px;padding:.5em .7em}
+.score .num{font-size:1.4em;font-weight:600;color:var(--terracotta)}
+/* кнопки */
+.btn{font:inherit;font-size:.95em;min-height:2.6em;padding:.35em .8em;border-radius:6px;border:1px solid var(--parchment-edge);background:var(--button);color:var(--ink);cursor:pointer;text-align:left;line-height:1.25}
+.btn:hover{background:var(--button-hover)}.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--terracotta);border-color:var(--terracotta-dark);color:var(--on-accent);font-weight:600;text-align:center}
+.btn.primary:hover{background:var(--terracotta-hover)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.picked{border-color:var(--terracotta-dark);background:var(--parchment-2)}
+.btn .rank{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--terracotta);color:var(--on-accent);font-weight:600;font-size:.85em;margin-right:.4em}
+.btn:focus-visible,.icon:focus-visible{outline:2px solid var(--terracotta-dark);outline-offset:2px}
+/* крупный момент */
+.moment{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;animation:fade .5s both}
+.moment .dim{position:absolute;inset:0;background:rgba(15,12,9,.4)}
+.moment .bar{position:relative;height:12%;background:#151009;z-index:1}
+.moment .bar.top{clip-path:polygon(0 0,100% 0,100% 82%,93% 100%,84% 86%,72% 98%,60% 85%,48% 100%,36% 88%,24% 99%,12% 86%,0 97%)}
+.moment .bar.bot{clip-path:polygon(0 4%,10% 16%,22% 2%,34% 14%,46% 0,58% 15%,70% 3%,82% 14%,92% 0,100% 12%,100% 100%,0 100%)}
+.moment .mid{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2%;padding:0 3%}
+.portrait{height:92%;max-width:24%;object-fit:contain;filter:drop-shadow(2px 0 0 #fff8ec) drop-shadow(-2px 0 0 #fff8ec) drop-shadow(0 2px 0 #fff8ec) drop-shadow(0 -2px 0 #fff8ec);align-self:flex-end}
+.portrait.svg{height:70%;width:22%;display:flex;align-items:flex-end;justify-content:center}.portrait.svg svg{height:100%;width:100%}
+.bubble{position:relative;align-self:center;max-width:46%;background:var(--parchment);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.45);padding:.8em 1.1em;display:flex;flex-direction:column;gap:.5em}
+.bubble .who{font-family:var(--font-hand);font-size:.95em;letter-spacing:.06em;text-transform:uppercase;color:var(--terracotta-dark);text-align:center}
+.bubble .say{font-family:var(--font-hand);font-size:1.15em;line-height:1.3}
+.bubble:after{content:"";position:absolute;bottom:22%;width:0;height:0;border:12px solid transparent}
+.bubble.from-left:after{left:-22px;border-right-color:var(--parchment)}
+.bubble.from-right:after{right:-22px;border-left-color:var(--parchment)}
+.bubble .acts{display:grid;gap:.4em}
+/* подписи и уведомления */
+.caption{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:70%;background:var(--parchment);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.45);padding:.7em 1.1em;font-size:1.05em;text-align:center;animation:fade .5s both}
+.caption .acts{display:flex;justify-content:center;gap:.4em;margin-top:.6em}
+.notice{position:absolute;top:3%;left:50%;transform:translateX(-50%);max-width:60%;background:rgba(15,12,9,.78);color:var(--parchment);border-radius:6px;padding:.45em .9em;font-size:.92em;text-align:center;animation:fade .3s both}
+.timer{position:absolute;top:3%;left:50%;transform:translateX(-50%);background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:6px;padding:.15em .7em;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.timer.low{color:var(--terracotta-dark)}
+.prompt{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:6px;padding:.3em .8em;font-size:.92em;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer}
+.prompt kbd{font-family:var(--font-ui);font-weight:600;border:1px solid var(--parchment-edge);border-radius:4px;padding:0 .35em;background:var(--button)}
+.task{position:absolute;top:12%;left:2%;max-width:30%;background:rgba(239,226,196,.92);border:1px solid var(--parchment-edge);border-radius:6px;padding:.35em .7em;font-size:.85em}
+.task .over{display:block}
+/* иконки — бумажная вырезка по углам */
+.icons{position:absolute;top:2.5%;display:flex;gap:.5em}
+.icons.left{left:2%}.icons.right{right:2%}
+.icon{width:2.4em;height:2.4em;border-radius:50%;border:none;background:var(--parchment);box-shadow:0 0 0 2px #fff8ec,0 4px 12px rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
+.icon svg{width:58%;height:58%}
+.icon[aria-pressed="false"] svg{opacity:.45}
+/* полноэкранные картинки и видео */
+.scene{position:absolute;inset:0;overflow:hidden;animation:fade .5s both;background:var(--bg)}
+.scene img,.scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene img.pan{animation:pan 14s ease-in-out infinite alternate}
+@keyframes pan{from{object-position:0% 50%}to{object-position:100% 50%}}
+.skip{position:absolute;top:2.5%;right:2.5%;background:rgba(239,226,196,.72);border:1px solid var(--parchment-edge);border-radius:6px;padding:.3em .8em;font:inherit;font-size:.9em;color:var(--ink);cursor:pointer;z-index:3}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:4em;height:4em;border-radius:50%;border:1px solid var(--terracotta-dark);background:var(--terracotta);color:var(--on-accent);font-size:1.2em;cursor:pointer}
+/* меню */
+.menu{position:absolute;inset:0;display:flex;align-items:center;padding-left:6%;animation:fade .5s both}
+.menu .box{width:44%;max-height:84%;margin-top:2.6em;overflow:auto;font-size:.92em;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.5);padding:1.2em 1.4em;display:flex;flex-direction:column;gap:.7em}
+.menu .box p{margin:0;line-height:1.35}.menu .box p.soft{font-size:.85em}
+.menu h1{margin:0;font-size:2.4em;font-weight:600;color:var(--ink);letter-spacing:.02em}
+.meander{height:.6em;background:repeating-linear-gradient(90deg,var(--terracotta-dark) 0 .6em,transparent .6em .85em,var(--terracotta-dark) .85em 1.1em,transparent 1.1em 1.45em);opacity:.75}
+/* листы */
+.list{display:flex;flex-direction:column;gap:.35em}
+.list .hint{font-size:.92em;border-bottom:1px dashed var(--parchment-edge);padding-bottom:.3em}
+.tablets{display:flex;gap:.4em;flex-wrap:wrap}
+.tablet{width:5.6em;min-height:5.2em;overflow-wrap:anywhere;background:#e9d9b6;border:1px solid var(--parchment-edge);border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:.74em;padding:.3em .2em;animation:rise .45s both}
+.tablet.mine{border:2px solid var(--terracotta)}.tablet small{color:var(--terracotta-dark);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.plaque.still,.moment.still,.moment.still .bubble{animation:none}
+.plaque.still .body{animation:fade .25s both}
+
+/* v2: линзы, ритм хора, ячмень, свиток */
+.lensrow{display:flex;flex-direction:column;gap:.25em}
+.lensrow .lq{font-size:.8em;font-weight:600;color:var(--terracotta-dark)}
+.chips{display:flex;flex-wrap:wrap;gap:.3em}
+.chip{font:inherit;font-size:.84em;padding:.25em .6em;border-radius:999px;border:1px solid var(--parchment-edge);background:var(--button);color:var(--ink);cursor:pointer}
+.chip:hover{background:var(--button-hover)}
+.chip.on{background:var(--terracotta);border-color:var(--terracotta-dark);color:var(--on-accent)}
+.lensres{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:.2em;font-size:.92em}
+.lensres li.ok::marker{content:"✓ ";color:var(--ok)}.lensres li.no::marker{content:"✗ ";color:var(--terracotta-dark)}
+.card.idea{border-color:var(--terracotta)}
+.known{margin:0;padding-left:1.1em;font-size:.92em}
+.scroll{margin:.2em 0 0;padding-left:1.1em;display:flex;flex-direction:column;gap:.35em;font-size:.9em}
+.score .num.small{font-size:1.05em}
+.chant{font-family:var(--font-hand);font-size:1.25em}
+.fastnote{color:var(--terracotta-dark);font-weight:600}
+.rhythm{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:34%;font-size:.9em;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.5);padding:.8em 1em;display:grid;gap:.5em;transition:box-shadow .15s}
+.rhythm .lane{position:relative;height:1.6em;background:var(--parchment-2);border-radius:999px;overflow:hidden}
+.rhythm .line{position:absolute;left:75%;top:0;bottom:0;width:.5em;margin-left:-.25em;background:var(--terracotta-dark);opacity:.8}
+.rhythm .mark{position:absolute;top:.2em;width:1.2em;height:1.2em;margin-left:-.6em;border-radius:50%;background:var(--terracotta)}
+.rhythm .cnt{font-size:.85em;color:var(--ink-soft);text-align:center}
+.rhythm.ok{box-shadow:0 0 0 4px var(--ok),0 8px 30px rgba(0,0,0,.5)}.rhythm.miss{box-shadow:0 0 0 4px var(--terracotta-dark),0 8px 30px rgba(0,0,0,.5)}
+.barley{position:absolute;inset:0;overflow:hidden}
+.barley .bl{position:absolute;top:12%;left:50%;transform:translateX(-50%);background:var(--parchment);border-radius:6px;padding:.4em .9em;box-shadow:0 6px 24px rgba(0,0,0,.45);font-weight:600}
+.grain{position:absolute;top:-6%;width:2.2em;height:1.2em;border-radius:50%;border:2px solid #8f6a2a;background:#e8c46a;cursor:pointer;animation:fall linear both}
+.grain.got{background:var(--ok);border-color:var(--ok);animation-play-state:paused}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(115vh) rotate(540deg)}}
+.plaque.wide{width:52%}
+.plaque.wide .quote{font-size:.92em;padding:.45em .7em}
+.plaque.wide .body{gap:.5em}
+.lensrow .chip{font-size:.8em;padding:.2em .55em}
+.plaque.wide{max-height:90%;bottom:3%}
+.plaque.wide .lensrow{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.3em}
+.plaque.wide .lensrow .lq{margin-right:.2em}
+.plaque.wide .lensrow .chips{display:contents}
+.plaque.wide{width:57%}
+.plaque.wide .quote{font-size:.86em}
+.plaque.wide .acts{padding-top:.2em}
+.plaque.wide .acts .btn{min-height:2.2em}
+
+/* ===== версия 3: сцены из картинок команды ===== */
+.bd{position:absolute;inset:0;overflow:hidden;background:#1b140d;container-type:size;z-index:0}
+.bdimg{position:absolute;inset:-6px;background-size:cover;background-position:center;transition:opacity .25s;filter:var(--dimf,none)}
+.bdact{position:absolute;inset:0}
+.bdtint{position:absolute;inset:0;pointer-events:none;transition:background .8s}
+.actor{position:absolute;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:bob 3.4s ease-in-out infinite;user-select:none;-webkit-user-drag:none}
+.actor.flip{transform:translateX(-50%) scaleX(-1)}
+.actor.sheet{background-repeat:no-repeat;animation:none}
+.actor.sheet.anim{animation:frames var(--spd,.9s) steps(4,jump-none) infinite}
+.actor.still{animation:none}
+.actor.fly{animation:fly 3.2s ease-in-out infinite}
+.actor.jump{animation:jump .7s ease-out}
+.actor.dimmed{filter:brightness(.55) saturate(.6)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -.6%}}
+@keyframes fly{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -6%;rotate:2deg}}
+@keyframes jump{0%{translate:0 0}40%{translate:0 -8%}100%{translate:0 0}}
+@keyframes frames{from{background-position:0% var(--row)}to{background-position:100% var(--row)}} /* 4 колонки: steps(4,jump-none) = кадры 0,1,2,3; steps(3) давал полкадра — фигуры «мигали» */
+.talk{position:absolute;left:50%;transform:translateX(-50%);bottom:3%;width:64%;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.5);padding:.75em 1.1em .8em;display:flex;flex-direction:column;gap:.35em}
+.talk.pop{animation:riseC .3s ease-out both}
+@keyframes riseC{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translateX(-50%)}}
+.talk .who{font-weight:600;color:var(--terracotta-dark);font-size:.9em}
+.talk .say{font-size:1.02em}
+.talk .note{font-size:.82em}
+.talk .acts{display:flex;flex-wrap:wrap;gap:.4em;justify-content:flex-end;margin-top:.2em}
+.talk .acts .btn{width:auto;padding-left:1.1em;padding-right:1.1em}
+.badge{display:inline-block;font-size:.85em;border:1px solid var(--parchment-edge);border-radius:5px;padding:0 .4em;color:var(--ink-soft);background:var(--parchment-2)}
+.mappick{position:absolute;inset:0;animation:fade .4s both}
+.mappick .mhead{position:absolute;left:2.5%;bottom:4%;width:30%;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;padding:.8em 1em;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:.4em}
+.mappick h2{margin:0;font-size:1.2em}.mappick p{margin:0;font-size:.92em}
+.pin{position:absolute;transform:translate(-50%,-100%);background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.25em;padding:0;font:inherit}
+.pin .dot{width:1.3em;height:1.3em;border-radius:50%;background:var(--terracotta);border:3px solid #fff8ec;box-shadow:0 0 0 0 rgba(181,83,47,.7);animation:pulse 1.6s infinite;order:2}
+.pin .lbl{background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:6px;padding:.3em .6em;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;max-width:14em;text-align:center}
+.pin .lbl small{font-size:.75em;color:var(--ink-soft);line-height:1.25}
+.pin:hover .lbl,.pin:focus-visible .lbl{background:var(--button-hover);outline:2px solid var(--terracotta)}
+.pin.locked{cursor:default}.pin.locked .lbl{background:#d9ccb0;color:var(--ink-soft)}.pin[disabled]{opacity:1}.pin.locked .dot{background:#8a7d6a;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 .7em rgba(181,83,47,0)}100%{box-shadow:0 0 0 0 rgba(181,83,47,0)}}
+.kcard{background:#f6ecd2;border:1px solid var(--parchment-edge);border-left:5px solid var(--ok);border-radius:6px;padding:.45em .6em;display:flex;flex-direction:column;gap:.2em;font-size:.86em;line-height:1.3;cursor:pointer;user-select:none;touch-action:none}
+.kcard b{font-weight:600}.kcard .ktext{color:var(--ink)}.kcard .kwho{font-size:.82em;color:var(--ink-soft)}
+.kcard.mid{border-left-color:#c49a2c}.kcard.game{border-left-color:#7a8ea0}.kcard.rumor{border-left-color:var(--terracotta);background:#f3e0d0}.kcard.guess{border-left-color:#5b3f86;background:#ece3f1}
+.kcard.sel{outline:3px solid var(--terracotta);background:#fff6e4}
+.kcard.lift{opacity:.4}
+.kcard.ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);width:14em;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.kcard.mini{font-size:.82em}
+.ktoast{position:absolute;right:2.5%;top:12%;width:22%;background:rgba(15,12,9,.82);border-radius:8px;padding:.5em;display:flex;flex-direction:column;gap:.35em;animation:rise .35s both;transition:opacity .5s,transform .5s}
+.ktoast .over{color:#f1c9a0}.ktoast.out{opacity:0;transform:translateY(-10px)}
+.tabletview{position:absolute;inset:6% 8%;display:flex;flex-direction:column;background:url("assets/b/V17_wax_field.webp") center/cover;border:10px solid #8b5a2b;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:fade .3s both;z-index:6}
+.tabletview .wax{flex:1;overflow:auto;padding:1em 1.2em;display:flex;flex-direction:column;gap:.6em}
+.tabletview .over{color:#3b2410}
+.tabletview .acts{padding:.6em 1.2em;display:flex;justify-content:flex-end}.tabletview .acts .btn{width:auto;padding:0 2em}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.5em}
+.joke{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto auto;pointer-events:none}
+.joke>*{pointer-events:auto}
+.joke .jq{margin:2% 2.5% 0 calc(2% + 5.6em);width:52%;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;padding:.7em 1em;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:.35em;animation:rise .35s both}
+.joke .jq .quote{font-size:1em}
+.joke .jhint{font-size:.8em}
+.joke .drop{margin:1% 3% 1% auto;width:30%;align-self:end;min-height:3.2em;align-self:center;border:3px dashed rgba(255,248,236,.85);border-radius:12px;display:grid;place-items:center;color:#fff8ec;font-weight:600;text-shadow:0 1px 4px #000;background:rgba(15,12,9,.25);transition:background .2s}
+.joke .drop.over{background:rgba(181,83,47,.5)}
+.joke .drop .btn{width:auto;padding:0 1.4em}
+.joke .dock{display:flex;gap:.5em;overflow-x:auto;padding:.6em 2.5%;background:linear-gradient(transparent,rgba(15,12,9,.75) 30%)}
+.joke .dock .kcard{flex:0 0 12em}
+.joke .dock{scrollbar-width:thin;pointer-events:auto}
+.joke .more{position:absolute;right:2.5%;background:rgba(15,12,9,.6);border-radius:6px;padding:.1em .6em;color:#fff8ec;font-size:.8em;text-shadow:0 1px 4px #000;pointer-events:none}
+.joke .dock .empty{color:#fff8ec;margin:.5em 0}
+.joke .jbar{height:.5em;background:rgba(15,12,9,.7)}.joke .jfill{height:100%;width:100%;background:var(--ok);transition:width .1s linear}.joke .jfill.low{background:var(--terracotta)}
+.picker{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70%;max-height:88%;display:flex;flex-direction:column;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.55);animation:fade .3s both;z-index:4}
+.picker .body{overflow:auto;padding:.9em 1.1em .4em;display:flex;flex-direction:column;gap:.55em}
+.picker h2{margin:0;font-size:1.2em}.picker p{margin:0}
+.picker .acts{padding:.5em 1.1em .9em;display:flex;gap:.5em;justify-content:flex-end}.picker .acts .btn{width:auto;padding:0 1.6em}
+.icon .cnt{position:absolute;right:-.3em;top:-.3em;background:var(--terracotta);color:#fff8ec;border-radius:1em;font-size:.65em;min-width:1.5em;padding:0 .3em;font-weight:600}
+.icon{position:relative}
+.reveal{display:flex;flex-direction:column;gap:.5em}
+.papyri{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em}
+.papyrus{background:var(--pap) center/100% 100% no-repeat;padding:1.1em .8em;min-height:7em;font-size:.82em;display:flex;flex-direction:column;justify-content:center;text-align:center;color:#3b2410}
+.papyrus.open{outline:3px solid var(--ok);border-radius:8px}
+.papyrus.shut{opacity:.8}
+.teacher{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:.78em;background:#f6ecd2;border:1px solid var(--parchment-edge);border-radius:6px;padding:.6em}
+.tagline{font-size:.8em;color:var(--ink-soft)}
+
+/* v3.1 визуал по заказу (14.12): кран, стирание воска, значки ключей, таблички жребия */
+.actor.go{transition:left 1s ease-in-out,bottom .8s ease-in-out} /* v24: рука жребия опускается в урну плавно */
+.erase{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.6em;background:rgba(15,12,9,.45);z-index:8;animation:fade .3s both}
+.erase .wt{width:min(28em,60cqw);aspect-ratio:640/417;background:url("assets/b/V17_wax_frame_and_stylus.webp") center/100% 100% no-repeat;position:relative}
+.erase .wf{position:absolute;left:9%;top:11%;width:72%;height:78%;background:url("assets/b/V17_wax_field.webp") center/cover;display:grid;place-items:center;padding:.6em}
+.erase .wl{position:absolute;inset:0;background:center/cover no-repeat;transition:background-image .3s}
+.erase p{color:#fff8ec;font-weight:600;text-shadow:0 1px 4px #000}
+.ktoast{flex-direction:row;align-items:center;gap:.5em;width:26%}.ktoast .kicon{width:3.2em;height:3.2em;object-fit:contain;flex:0 0 auto}
+.tablet{width:7em;min-height:2.6em;background:url("assets/b/V10_lottery_tablet.webp") center/100% 100% no-repeat;border:none;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.order3{position:absolute;left:64%;top:16%;display:flex;flex-direction:column;gap:.5em}
+.order3 .tablet{font-size:.9em;color:#3b2410;font-weight:600}
+.papyrus{min-height:8.5em;padding:1.4em 1.1em 1.8em}
+.bd.night .actor{filter:brightness(.62) saturate(.8) drop-shadow(0 0 10px rgba(255,170,60,.35))}.bd.evening .actor{filter:brightness(.9) sepia(.15) drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.papyrus{font-size:.74em;overflow-wrap:anywhere;padding:1.4em .9em 1.8em}
+
+/* 14.12: готовые кадры сцены, кадры-воспоминания, окно реплики сбоку (сделано с ИИ) */
+.bd .frames{position:absolute;inset:0}
+.bd .frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition-property:opacity;transition-timing-function:ease-in-out}
+.bd .frames img.on{opacity:1}
+.bd.memo .bdimg{filter:blur(3px) brightness(.55) saturate(.7)}
+.bd .mem{position:absolute;border:.35em solid #efe2c4;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55);overflow:hidden;container-type:size;rotate:var(--tilt);animation:fade .8s both}
+.bd .mem .mimg{position:absolute;inset:0;background-size:cover;background-position:center;filter:sepia(.25)}
+.bd .mem .mact{position:absolute;inset:0}
+.bd .mem .mlbl{position:absolute;left:0;right:0;bottom:0;padding:.25em .6em;background:rgba(15,12,9,.7);color:#fff8ec;font-size:.78em;text-align:center}
+.bd .rope{position:absolute;width:.25cqw;min-width:2px;background:#6b4a2b;transform:translateX(-50%);}
+.bd .actor.hang{animation:swing 3s ease-in-out infinite;transform-origin:50% 0}
+@keyframes swing{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+.talk.left,.talk.right{transform:none;width:47%}
+.talk.left{left:2.5%}.talk.right{left:auto;right:2.5%}
+.talk.left.pop,.talk.right.pop{animation:rise .3s ease-out both}
+.actor.portrait{background:#e9d9b6;border:.3em solid #efe2c4;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);filter:none}
+/* 14.12: окно шутки — карточки компактнее (текст в 2 строки, полный — в подсказке), чтобы фигуры на помосте были видны целиком */
+.joke .dock{padding:.4em 2.5%}
+.joke .dock .kcard{flex:0 0 13em;font-size:.8em;gap:.1em;padding:.35em .55em}
+.joke .dock .kcard .ktext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 14.12: окно цитаты шутки шире и ниже — длинная цитата не закрывает головы фигур на помосте (верх фигур ≈ 52 % от верха) */
+.joke .jq{width:64%;padding:.55em .9em;gap:.25em}
+.joke .jq .quote{font-size:.93em}
+.joke .jhint{font-size:.74em}
+
+/* ---------- бродилка (src/walk.js; v17 — 14.12: тени, ноги на земле, обзор карты, игровые метки) ---------- */
+.world{position:absolute;inset:0;overflow:hidden;z-index:0;background:#2a2014;touch-action:none}
+.world[hidden]{display:none}
+.wmap{position:absolute;left:0;top:0;will-change:transform;cursor:pointer}
+.wimg{position:absolute;inset:0;background:url(assets/b/map_hd.webp) center/100% 100% no-repeat}
+.wact,.wmarks{position:absolute;inset:0}
+.wtint{position:absolute;inset:0;pointer-events:none;transition:background 1.2s}
+.world[data-tint=morning] .wtint{background:rgba(255,200,140,.12)}
+.world[data-tint=evening] .wtint{background:linear-gradient(rgba(70,25,40,.35),rgba(90,35,10,.4))}
+.world[data-tint=night] .wtint{background:rgba(8,14,40,.62)}
+/* фигура: точка — под ногами; тень на земле; рост --hh задаёт walk.js */
+.wfig{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;transition:opacity .45s}
+.wfig.gone{opacity:0}
+.wsh{position:absolute;left:0;top:0;width:calc(var(--hh)*.46);height:calc(var(--hh)*.13);translate:-50% -55%;border-radius:50%;background:radial-gradient(closest-side,rgba(28,16,6,.55),rgba(28,16,6,.25) 60%,rgba(28,16,6,0))}
+.wbody{position:absolute;left:0;bottom:0;height:var(--hh);translate:calc(-50% + var(--fx,0%)) 0;transform-origin:50% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 .6px rgba(40,25,10,.7))}
+.wbody.flip{transform:scaleX(-1)}
+.wbody.sheet.anim{animation:frames var(--spd,.62s) steps(4,jump-none) infinite}
+.wbody.idle{animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{scale:1 1}50%{scale:1 1.012}}
+.world[data-tint=night] .wbody{filter:brightness(.82) drop-shadow(0 0 5px rgba(255,170,60,.55))}
+.world[data-tint=night] .wsh{opacity:.6}
+.world[data-tint=evening] .wbody{filter:brightness(.92) sepia(.12) drop-shadow(0 0 .6px rgba(40,25,10,.7))}
+.wme{display:none;position:absolute;left:0;bottom:calc(var(--hh) + 6px);translate:-50% 0;background:var(--terracotta);color:var(--on-accent);font-size:.72em;font-weight:600;border-radius:1em;padding:.05em .55em;box-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap}
+.world.far .wme{display:block}
+.world.far .wbody{min-height:14px}
+/* метки целей: светлое кольцо на земле + флажок-табличка над головой */
+.wmark{position:absolute;width:0;height:0;border:0;padding:0;background:none;z-index:3000;cursor:pointer;font:inherit;color:var(--ink)}
+.wmarks.dim .wmark{opacity:.55}
+.wmark .wring{position:absolute;left:0;top:0;width:max(calc(var(--u)*17),18px);height:max(calc(var(--u)*6),7px);translate:-50% -50%;border-radius:50%;border:2px solid #fff1cc;box-shadow:0 0 0 2px rgba(143,63,34,.85),0 0 14px 4px rgba(255,205,120,.55);animation:wring 1.8s ease-in-out infinite}
+@keyframes wring{50%{scale:1.22;opacity:.55}}
+/* v22: --lift — флажок выше на длинной ножке, --dx — вбок (в обзоре близкие цели не наезжают друг на друга и на героя) */
+.wmark .wflag{position:absolute;left:0;bottom:calc(max(calc(var(--u)*27),26px) + var(--lift,0px));translate:calc(-50% + var(--dx,0px)) 0;background:var(--parchment);border:1px solid var(--parchment-edge);border-top:3px solid var(--terracotta);border-radius:3px 3px 6px 6px;padding:.22em .7em .3em;font-size:.76em;line-height:1.2;white-space:nowrap;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.45);transition:transform .15s}
+.wmark .wflag b{font-weight:600;color:var(--terracotta-dark)}
+.wmark .wflag small{display:block;color:var(--ink-soft);font-size:.86em}
+.wmark .wflag::after{content:'';position:absolute;left:calc(50% - var(--dx,0px));top:100%;width:2px;height:calc(max(calc(var(--u)*24),22px) + var(--lift,0px));translate:-50% 0;background:linear-gradient(rgba(239,226,196,.95),rgba(239,226,196,.2))}
+.wmark:not(.locked):hover .wflag{transform:translateY(-2px);background:#fff6e2}
+.wmark.locked{cursor:default}.wmark.locked .wring{border-color:#b9ad97;box-shadow:0 0 0 2px rgba(80,70,55,.6);animation:none}
+.wmark.locked .wflag{background:#d9ccb0;border-top-color:#8a7d6a}.wmark.locked .wflag b{color:var(--ink-soft)}
+.wmark[disabled]{opacity:1}
+/* окно задания — пергамент с меандром, как реплики */
+.wtask{position:absolute;top:13%;left:2%;max-width:36%;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;padding:.55em .85em .6em;font-size:.84em;z-index:5;box-shadow:0 8px 26px rgba(0,0,0,.45);animation:rise .35s ease-out both}
+.wtask .wtop{height:.45em;margin:-.15em 0 .4em;background:repeating-linear-gradient(90deg,var(--terracotta-dark) 0 .6em,transparent .6em .85em,var(--terracotta-dark) .85em 1.1em,transparent 1.1em 1.45em);opacity:.7}
+.wtask .over{display:block}.wtask p{margin:.15em 0 .1em}
+.wtask .wgo{display:flex;flex-wrap:wrap;gap:.35em;margin-top:.4em}
+.wtask .wtgt{font-size:.9em;padding:.2em .75em .2em .5em;min-height:2.1em;display:inline-flex;align-items:center;gap:.4em;font-weight:600;color:var(--terracotta-dark)}
+.wtask .wtgt i{width:.75em;height:.75em;border-radius:50%;border:2px solid var(--terracotta);box-shadow:0 0 0 2px #fff1cc inset;flex:none}
+.wtask .wtgt:hover{background:var(--button-hover)}
+.wtask small{display:block;color:var(--ink-soft);margin-top:.35em;font-size:.82em}
+/* v22: обзор — главный вид при выборе цели, поэтому текст задания в обзоре не прячется; окно встаёт в свободный угол (walk.js → placeTask) */
+/* кнопка «Вся карта» */
+.wview{position:absolute;top:2.5%;right:calc(2% + 5.9em);height:2.4em;display:flex;align-items:center;gap:.35em;padding:0 .8em 0 .55em;border:none;border-radius:1.2em;background:var(--parchment);box-shadow:0 0 0 2px #fff8ec,0 4px 12px rgba(0,0,0,.35);font:inherit;font-size:.85em;font-weight:600;color:var(--ink);cursor:pointer;z-index:4}
+.wview svg{width:1.4em;height:1.4em}
+.wview:hover{background:var(--button-hover)}
+/* сцена поверх карты: прозрачная; переход сцена ↔ карта — проявлением */
+.bd{transition:background-color .5s}
+.bd.over{background:transparent;pointer-events:none}.bd.over .bdimg{opacity:0!important;transition:opacity .5s}
+
+/* v19: переход «Наутро…» — затемнение с надписью */
+.fadeblk{position:absolute;inset:0;z-index:2;background:#0b0805;opacity:0;transition:opacity .9s ease;display:grid;place-items:center;pointer-events:none}.fadeblk.on{opacity:1}.fadeblk span{font-family:var(--font-hand);font-size:2.1em;letter-spacing:.06em;color:#f1e3c2;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+
+/* v23: бросок ячменя у жертвенника (фон map_temple: корзина — на голове канефоры, жертвенник с огнём — левее центра) */
+.throw{position:absolute;inset:0}
+.throw .thint{position:absolute;top:4%;left:50%;transform:translateX(-50%);max-width:70%;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;padding:.45em .9em;box-shadow:0 6px 24px rgba(0,0,0,.45);font-weight:600;text-align:center}
+.throw .tbasket,.throw .taltar{position:absolute;border:3px dashed rgba(255,248,236,.9);border-radius:50%;background:rgba(181,83,47,.2);color:#fff8ec;font:inherit;font-weight:600;font-size:.8em;text-shadow:0 1px 4px #000;display:grid;place-items:end center;padding:0 0 .2em;cursor:grab;touch-action:none;animation:pulse 1.6s ease-in-out infinite}
+.throw .tbasket{left:57.5%;top:52%;width:9%;height:12%} /* v24: корзина на голове канефоры (x 62, b 29, h 13.5) */
+.throw .taltar{left:35%;top:55%;width:17%;height:24%;border-radius:14px;cursor:pointer}
+.throw .tbasket.sel{background:rgba(110,160,80,.45);animation:none}.throw .taltar.over{background:rgba(181,83,47,.55)}
+.throw .tgrain{position:absolute;width:2.2em;transform:translate(-50%,-50%);transition:left .9s ease-in,top .9s cubic-bezier(.3,-.6,.7,1),opacity .4s .8s;pointer-events:none}
+.thand{position:fixed;width:2.4em;transform:translate(-50%,-50%);pointer-events:none;z-index:99}
+/* v23: источник под цитатой в окне переноса */
+.joke .jsrc{font-size:.76em}
+
+/* v25: действие вместо выбора — перетащить на цель (stage.js dragTo). Сделано с ИИ (Claude) 14.12. */
+.dragto{position:absolute;inset:0;pointer-events:none;z-index:4}
+.dragto>*{pointer-events:auto}
+.dragto .dhead{position:absolute;top:2.5%;left:50%;transform:translateX(-50%);width:62%;background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:.55em 1em .6em;display:flex;flex-direction:column;gap:.25em;animation:riseC .3s ease-out both;z-index:2}
+.dragto .dhead.left{left:2.5%;transform:none;width:54%;animation-name:rise}.dragto .dhead.right{left:auto;right:2.5%;transform:none;width:54%;animation-name:rise}
+.dragto .dhead .who{font-weight:600;color:var(--terracotta-dark);font-size:.9em}
+.dragto .dhead .note{font-size:.78em}
+.dragto .dhint{font-size:.8em}.dragto .dhint:empty{display:none}.dragto .dhint.bad{color:var(--terracotta-dark);font-weight:600}
+.dragto .dhead .acts{display:flex;justify-content:flex-end;gap:.4em}.dragto .dhead .acts:empty{display:none}.dragto .dhead .acts .btn{width:auto;min-height:2.1em;padding:0 1.1em}
+.dragto .dock{position:absolute;left:0;right:0;bottom:0;display:flex;gap:.5em;overflow-x:auto;padding:.5em 2.5%;background:linear-gradient(transparent,rgba(15,12,9,.75) 30%);scrollbar-width:thin}
+.dragto .dock:empty{display:none}
+.dragto .dock .ditem{flex:0 0 12.5em}
+.dragto .dock .kcard .ktext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dragto .dwax{position:absolute;left:6%;right:6%;top:27%;bottom:4%;background:url("assets/b/V17_wax_field.webp") center/cover;border:9px solid #8b5a2b;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:.7em;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.5em;overflow:auto}
+.dragto .dwax.left{right:auto;width:44%;top:24%}
+.dragto .dwax .ditem{flex:0 0 calc(25% - .4em)}
+.dragto .dwax.left .ditem{flex:1 0 calc(50% - .3em)}
+.ditem{cursor:grab;user-select:none;touch-action:none;transition:opacity .35s}
+.ditem.placed{position:absolute;transform:translate(-50%,-50%)}
+.ditem.fixed{cursor:default}
+.ditem.sel{filter:drop-shadow(0 0 .35em #fff6e4) drop-shadow(0 0 .2em var(--terracotta))}
+.ditem.sel .kcard,.ditem.hov .kcard{outline:3px solid var(--terracotta);background:#fff6e4}
+.ditem:focus-visible,.dtarget:focus-visible{outline:2px solid #fff8ec;outline-offset:2px}
+.dragto .dwax .kcard .ktext{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ditem.gdone .kcard{background:#efe6f6;animation:fade .5s both}
+.ditem.lift{opacity:.3}
+.ditem.used{opacity:.2;pointer-events:none}
+.ditem.faded{opacity:.12;filter:grayscale(1);pointer-events:none;transition:opacity 1.1s,filter 1.1s}
+.ditem.no,.dtarget.no{animation:shake .45s}
+.dghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);filter:drop-shadow(0 10px 18px rgba(0,0,0,.5));font-size:var(--base)}
+.dtarget{position:absolute;transform:translate(-50%,-50%);border:3px dashed rgba(255,248,236,.85);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.3em;padding:.4em;color:#fff8ec;font-weight:600;text-align:center;text-shadow:0 1px 4px #000;background:rgba(15,12,9,.22);transition:background .2s;cursor:pointer}
+.dtarget .dlabel{font-size:.9em;line-height:1.2}
+.dtarget.hov,.dragto.armed .dtarget{background:rgba(181,83,47,.42)}
+.dragto.armed .dtarget{animation:pulse 1.3s ease-in-out infinite}
+.dtarget .dlist{display:flex;flex-direction:column;gap:.25em;width:100%}.dtarget .dlist:empty{display:none}
+.dtarget .dline{font-size:.78em;font-weight:500;color:#3b2410;text-shadow:none;background:rgba(246,236,210,.85);border-radius:4px;padding:.15em .4em;animation:fade .4s both}
+.dtarget .dline .kcard{background:none;border:none;padding:0;font-size:1em}
+.dtarget .dline .kwho{display:none}
+@keyframes shake{0%,100%{translate:0}20%{translate:-.5em}40%{translate:.45em}60%{translate:-.3em}80%{translate:.2em}}
+/* голосование: таблички судьи лежат на столе (фон V10b без табличек), урна нарисована в фоне */
+.ditem.vtab{height:11.5%;background:url("assets/b/V10_lottery_tablet.webp") center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3b2410;text-align:center;line-height:1.1;font-family:var(--font-head,serif);font-size:1.05em}
+.ditem.vtab small{font-size:.72em;color:#6b4a2a;font-family:var(--font-ui)}
+.ditem.vtab.dghost{rotate:-4deg}
+.dtarget.urn{border-color:transparent;background:none;justify-content:flex-start}
+.dtarget.urn .dlabel{background:rgba(15,12,9,.55);border-radius:6px;padding:.1em .6em}
+.dragto.armed .dtarget.urn,.dtarget.urn.hov{border-color:rgba(255,248,236,.85);background:rgba(181,83,47,.25)}
+/* слух: облачко соседа; табличка — восковая */
+.ditem.rbubble .kcard{font-size:.95em;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dtarget.wax{background:url("assets/b/V17_wax_tablet_full.webp") center/contain no-repeat;border-color:transparent;justify-content:flex-end}
+.dtarget.wax .dlabel,.dtarget.away .dlabel{background:rgba(15,12,9,.55);border-radius:6px;padding:.1em .6em}
+.dragto.armed .dtarget.wax,.dtarget.wax.hov{border-color:rgba(255,248,236,.85)}
+/* собеседник: ключ кладут ему «в разговор» */
+.dtarget.npc{border-radius:50% 50% 14px 14px;justify-content:flex-start}
+.dtarget.npc .dlabel{background:rgba(15,12,9,.55);border-radius:6px;padding:.1em .6em}
+/* новый свиток («что переписать») */
+.dtarget.scroll{background:url("assets/b/V07_papyrus_fragment.webp") center/100% 100% no-repeat;border-color:transparent;justify-content:flex-start;padding:1.6em 1.4em}
+.dtarget.scroll .dlabel{color:#3b2410;text-shadow:none}
+.dragto.armed .dtarget.scroll,.dtarget.scroll.hov{border-color:rgba(255,248,236,.85)}
+.ditem.rwline .kcard{border-left-color:#7a8ea0}
+/* «Фратеры»: свёрнутые обрывки разворачиваются нажатием */
+.papyrus.rolled{cursor:pointer;transform:scaleY(.42);opacity:.85;transition:transform .5s ease-out,opacity .3s}
+.papyrus.rolled b,.papyrus.rolled small{visibility:hidden}
+.papyrus.rolled::after{content:"нажми — развернуть";position:absolute;inset:auto 0 35% 0;font-size:1.6em;font-weight:600;transform:scaleY(2.2);color:#3b2410}
+.papyrus{position:relative;transition:transform .5s ease-out}
+.papyrus.lost b{opacity:.75}.papyrus .pk{display:block;margin-top:.3em;font-size:.95em;color:var(--ok);font-weight:600}
+/* разбор: карточки переворачиваются нажатием */
+.flips{display:grid;grid-template-columns:repeat(var(--fc,3),1fr);gap:.5em}
+/* v26: правила карточек — только внутри .flips: класс .flip есть и у фигур (.actor.flip, .wbody.flip), им давал position:relative и высоту 6.5em — фигуры шествия «взлетали» на крышу храма */
+.flips .flip{position:relative;display:grid;min-height:6.5em;cursor:pointer;perspective:40em}
+.flips .flip>div{grid-area:1/1;backface-visibility:hidden;transition:transform .5s;border:1px solid var(--parchment-edge);border-radius:6px;padding:.45em .6em;display:flex;flex-direction:column;gap:.2em;font-size:.84em;line-height:1.3}
+.flips .flip .fr{background:#f6ecd2;justify-content:center;text-align:center}.flips .flip .fr small{color:var(--ink-soft)}
+.flips .flip .bk{background:#fff6e4;transform:rotateY(180deg)}
+.flips .flip.on .fr{transform:rotateY(-180deg)}.flips .flip.on .bk{transform:rotateY(0)}
+.flips .flip.ok .fr{border-left:5px solid var(--ok)}.flips .flip.idea .fr{border-left:5px solid #5b3f86}
+/* пролог: табличка зовёт нажать на неё */
+.icon.call{animation:pulse 1.1s ease-in-out infinite;box-shadow:0 0 0 3px var(--terracotta),0 0 18px 6px rgba(255,220,150,.9)}
+.papyrus .pk.no{color:var(--ink-soft,#6b5a44);font-weight:500;font-style:italic}
+.papyrus.rolled .pk{visibility:hidden}
+
+/* ---------- v26 (15.12, с ИИ): сумка T33, вести, действия в кадре вместо кнопок ---------- */
+.kcard.news{border-left-color:#4f7fa8}
+.thing{display:flex;flex-direction:column;align-items:center;gap:.2em;text-align:center}
+.thing img,.thing .sicon{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
+.thing span{font-size:.78em;font-weight:600;color:#fff8ec;background:rgba(15,12,9,.6);border-radius:6px;padding:.05em .5em;line-height:1.25}
+.ditem.thing{animation:pulse 1.6s ease-in-out infinite;border-radius:12px}
+.ditem.thing.sel,.ditem.thing.hov{background:rgba(255,246,228,.25);animation:none}
+.dtarget.bag{border-radius:50% 50% 18px 18px;justify-content:flex-end;background:rgba(15,12,9,.28)}
+.dtarget.bag .sicon{width:78%;flex:1 1 auto;min-height:0}
+.dtarget.bag .dlabel{background:rgba(15,12,9,.55);border-radius:6px;padding:.1em .6em}
+.dtarget.idea{background:rgba(246,236,210,.93);color:#3b2410;text-shadow:none;border-color:rgba(139,90,43,.75);justify-content:center;font-weight:500}
+.dtarget.idea .dlabel{font-size:.82em}
+.dragto.armed .dtarget.idea,.dtarget.idea.hov{background:#fff6e4;border-color:var(--terracotta)}
+.dtarget.npc.toast,.dragto.coins .dtarget{justify-content:flex-start}
+.dragto.coins .dtarget .dlabel{background:rgba(15,12,9,.6);border-radius:6px;padding:.1em .6em;font-size:.82em}
+.icons.left .icon:nth-child(3).got{animation:pulse .5s ease-in-out 3}
+.icon .cnt[hidden]{display:none}
+.bagview .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.6em}
+.bagview .bitem{display:flex;gap:.6em;align-items:center;background:rgba(246,236,210,.85);border-radius:8px;padding:.4em .6em;color:#3b2410;font-size:.85em}
+.bagview .bitem .thing{flex:0 0 3.6em}
+.bagview .over{color:#3b2410}
+/* v26: окно задания слева — ниже значков (пауза, табличка, сумка), а не поверх них */
+.dragto .dhead.left{top:calc(2.5% + 3em)}
+/* места в кадре (S.spots) */
+.spots .spot{position:absolute;transform:translate(-50%,-50%);border:3px dashed rgba(255,248,236,.9);border-radius:14px;background:rgba(181,83,47,.18);color:#fff8ec;font:inherit;font-weight:600;text-shadow:0 1px 4px #000;display:flex;align-items:flex-start;justify-content:center;padding:.25em;cursor:pointer;animation:pulse 1.6s ease-in-out infinite}
+.spots .spot:hover,.spots .spot:focus-visible{background:rgba(181,83,47,.45);outline:none}
+.spots .spot .dlabel{font-size:.82em;line-height:1.2;background:rgba(15,12,9,.55);border-radius:6px;padding:.05em .5em}
+.spots .spot .dlabel:empty{display:none}
+.spots .spot.fig{border-radius:40% 40% 10px 10px}
+.spots .spot.lbot{align-items:flex-end} /* v26: подпись внизу рамки — не закрывает фигуру */
+.spots .spot.off{opacity:.25;animation:none;cursor:default}
+.spots .spot.no{animation:shake .45s}
+.spots .spot.hit{background:rgba(110,160,80,.5);animation:none}
+.plaque textarea.free{width:100%;font:inherit;padding:.5em;border:1px solid var(--parchment-edge);border-radius:6px;background:#fffaf0;resize:vertical}
+
+/* v27 (v27-1): волна 1 плана добавок */
+/* три лица у сумки: жрец, земледелец, гражданин — голова из листа (кадр «лицом»); кивок — без чисел и слов */
+.icons.left .faces{display:flex;gap:.3em;align-items:center;margin-left:.15em}
+.icons.left .faces[hidden]{display:none}
+.face{position:relative;display:block;width:2em;height:2em;border-radius:50%;overflow:hidden;background:#e9d9b6;box-shadow:0 0 0 2px #fff8ec,0 3px 8px rgba(0,0,0,.35)}
+.face i{position:absolute;display:block;left:50%;top:-8%;width:170%;transform:translateX(-50%);background-repeat:no-repeat}
+.face.nod{animation:nodring 1.8s ease-out}
+.face.nod i{animation:nodhead 1.1s ease-in-out}
+@keyframes nodring{0%{box-shadow:0 0 0 2px #fff8ec,0 0 0 0 rgba(255,220,150,.95)}35%{box-shadow:0 0 0 3px #f1c9a0,0 0 14px 6px rgba(255,220,150,.9)}100%{box-shadow:0 0 0 2px #fff8ec,0 3px 8px rgba(0,0,0,.35)}}
+@keyframes nodhead{0%,100%{translate:0 0}25%{translate:0 9%}50%{translate:0 0}75%{translate:0 6%}}
+/* «+1 шутка» во всплывашке ключа */
+.ktoast .plus{align-self:flex-start;background:var(--terracotta);color:var(--on-accent);border-radius:1em;padding:.05em .6em;font-weight:600;font-size:.85em;animation:plusflash .9s ease-out 2}
+@keyframes plusflash{0%{transform:scale(.8);opacity:.4}40%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+/* табличка: счётчик шуток и вопрос из пролога */
+.tabletview .jcount{color:var(--terracotta-dark)}
+.tabletview .askcard{background:#fff3dc;border:1px dashed var(--terracotta);border-radius:6px;padding:.45em .7em;display:flex;flex-direction:column;gap:.15em}
+.tabletview .askcard .over{font-size:.8em}
+.tabletview .askcard.closed{border-style:solid;border-color:var(--ok);background:#eef1e2}
+.tabletview .askcard.closed b{text-decoration:line-through;text-decoration-color:rgba(79,107,44,.6)}
+.kcard.ask{border-left-color:var(--terracotta-dark);background:#fff3dc}
+.plaque .qclosed{color:var(--ok);font-weight:600;animation:plusflash .9s ease-out 2}
+.plaque .need{font-size:.9em;color:var(--terracotta-dark)} /* v27 (v27-2): «Открывает: … — где был ключ» сразу под вердиктом, видно без прокрутки */
+/* v28 (волна 2, ночь 16.12): заметки на воске, реплики героя карточкой, спор своих, скандирование зала */
+.v28line{background:#fbf3df;border:1px solid var(--parchment-edge);border-left:4px solid var(--terracotta-dark);border-radius:6px;padding:.45em .7em;font-size:.92em;line-height:1.3;max-width:19em;color:#2a2118}
+.dragto .dtarget.v28tab{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px}
+.dragto .dtarget.v28tab img{width:80%;height:auto;max-height:78%;object-fit:contain;pointer-events:none}
+.v28notes{margin:.4em 0;display:flex;flex-direction:column;gap:.25em;font-size:.9em}
+.v28notes>div{background:#efe2c2;border-radius:5px;padding:.2em .5em}
+.v28notes .v28worn{opacity:.6;filter:blur(.3px);box-shadow:inset 0 0 8px rgba(120,90,40,.45)}
+.v28chant{position:absolute;top:13%;left:22%;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(15,12,9,.72);color:#fff3dc;font-weight:700;font-size:1.25em;padding:.25em 1em .35em;border-radius:20px;animation:v28pulse .52s ease-in-out infinite alternate;text-align:center;transition:opacity .5s}
+.v28chant small{display:block;font-size:.55em;font-weight:400;opacity:.8}
+.v28chant.out{opacity:0}
+@keyframes v28pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.07)}}
+#stage.v28chanting .aud{animation:v28hop .52s ease-in-out infinite alternate}
+@keyframes v28hop{from{translate:0 0}to{translate:0 -1.2%}}
+/* v29 (волна 3): хор дифирамба (T11), схема трёх частей филы (T03), шёпот своих (T14.3), отклики у стола хорега, надпись треножника (T29.1) */
+@keyframes hop29{0%,100%{translate:0 0}35%{translate:0 -7%}}
+.bd .bdact .actor.hop29{animation:hop29 .34s ease-out}
+.bd .bdact .actor.glow29{filter:drop-shadow(0 0 12px rgba(255,214,120,.95)) drop-shadow(0 0 4px rgba(255,240,190,.9));transition:filter .4s}
+.dish29{position:absolute;left:22%;bottom:40%;width:6%;z-index:5;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.dish29 svg{width:100%;height:auto;display:block} /* v29 (волна 3): блюдо — на полу двора, выше окна реплики (внизу его закрывала реплика хорега) */
+.demes29{position:absolute;inset:0;pointer-events:none;transition:transform .6s ease}
+.demes29.done{transform:translateY(-24%)} /* v29 (волна 3): после ответа схема поднимается — окно реплики не закрывает побережье и равнину */
+.demes29 svg{position:absolute;inset:0;width:100%;height:100%}
+.demes29 line{stroke:var(--parchment);stroke-width:3;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;opacity:.85}
+.demes29 .dm29,.demes29 .dp29{position:absolute;transform:translate(-50%,-50%);background:var(--parchment);border:1px solid var(--parchment-edge);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.45);text-align:center;padding:.35em .8em;color:var(--ink)}
+.demes29 .dm29{font-weight:700;color:var(--terracotta-dark);border-radius:999px}
+.demes29 .dp29{min-width:16%}
+.demes29 .dp29 small{display:block;font-size:.8em;color:var(--ink-soft)}.demes29 .dp29 small:empty{display:none}
+.demes29 .dp29.me{box-shadow:0 0 0 3px var(--ok),0 6px 20px rgba(0,0,0,.45)}
+.wh29{position:absolute;bottom:51%;transform:translateX(-50%);max-width:15%;background:#fffaf0;color:var(--ink);border-radius:12px;padding:.3em .6em;font-size:.82em;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:fade .3s both}
+.wh29::after{content:'';position:absolute;left:50%;bottom:-.45em;margin-left:-.4em;border:.45em solid transparent;border-bottom:0;border-top-color:#fffaf0}
+.plaque .ins29{font-size:1.15em;line-height:1.45;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border:2px solid var(--parchment-edge);border-radius:6px;padding:.6em .8em;background:var(--parchment-2)}
+
+/* v31 (волна 4 «Ритм и финал»): 4.1 справка по «Подробнее», «?» у метки, две реплики на экран; 4.2 разбор; 4.3 карта праздника */
+.talk .note.n31{display:flex;flex-wrap:wrap;align-items:center;gap:.3em .45em}
+.talk .note .ntext31{flex-basis:100%}
+.talk .note .leg31{font-style:italic}
+.q31,.more31{font:inherit;font-size:.95em;background:none;border:1px solid var(--parchment-edge);border-radius:5px;color:var(--terracotta-dark);cursor:pointer;padding:0 .45em;line-height:1.5}
+.q31{border-radius:50%;width:1.6em;padding:0;font-weight:600}
+.q31:hover,.more31:hover,.q31:focus-visible,.more31:focus-visible{background:var(--button-hover);outline:2px solid var(--terracotta)}
+.pair31{display:flex;flex-direction:column;gap:.15em}
+.pair31 .who{font-weight:600;color:var(--terracotta-dark);font-size:.9em;margin-top:.25em}
+.pair31 .who:first-child{margin-top:0}
+.rw31{list-style:none;margin:.2em 0 .6em;padding:0}
+.rw31 li{padding:.15em 0}
+.rw31 .mk{display:inline-block;width:1.3em;font-weight:700}
+.rw31 li.ok .mk{color:#3f7a3a}.rw31 li.no .mk{color:var(--terracotta-dark)}
+.phr31{border-left:3px solid var(--terracotta);padding-left:.6em}
+.fmap31{display:flex;flex-direction:column;gap:.4em;margin:.3em 0 .5em}
+.fr31{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:.6em}
+.fr31 .rh{font-size:.85em;color:var(--ink-soft);text-align:right}
+.fr31 .cells{display:grid;gap:.5em}.fr31 .cells.c2{grid-template-columns:1fr 1fr}
+.fm31{border:1px solid var(--parchment-edge);border-radius:7px;padding:.35em .6em;display:flex;flex-direction:column;line-height:1.3}
+.fm31 small{font-size:.8em;color:var(--ink-soft)}
+.fm31.here{background:var(--parchment-2);border:2px solid var(--terracotta)}
+.fm31.here small:first-of-type{color:var(--terracotta-dark);font-weight:600}
+.fm31.not{opacity:.6;border-style:dashed}
+.total31{margin:.2em 0}
+/* v31: карта праздника — путь слева направо (столбцы), чтобы окно не прокручивалось; разбор компактнее */
+.fmap31{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em;align-items:stretch}
+.fr31{display:flex;flex-direction:column;gap:.35em}
+.fr31 .rh{text-align:center;font-size:.8em}
+.fr31 .cells,.fr31 .cells.c2{grid-template-columns:1fr;flex:1;align-content:center}
+.fm31{padding:.3em .45em}
+.rw31 li{font-size:.92em;padding:.05em 0}
+.talk-after31,.after31{font-weight:600}
+.fm31 b{font-size:.92em;line-height:1.2}
+.fmap31{font-size:.95em}
+/* v32 (шлифовка) */
+/* (а) пока камера отъезжает к обзору (1,4 с), флажки не мелькают под значками сверху — появляются, когда камера доехала (класс wait32 снимает walk.js) */
+.wmark .wflag{transition:transform .15s,opacity .3s}
+.wmarks.wait32 .wflag{opacity:0}
+/* (в)(д) всплывашки — поверх окна действия (ставятся под его шапку), нажатия не перехватывают */
+.notice{z-index:6}
+.ktoast{z-index:5;pointer-events:none}
+/* (е) «Фратеры» · обрывки: окно шире — текст в полосках ломается по словам, а не по слогам */
+.plaque.wide:has(.papyri){width:90%}
+.papyri .papyrus{overflow-wrap:break-word;line-height:1.25;padding:1.2em .8em 1.5em}
+/* (д) всплывашка ключа гаснет через 2,6 с: раньше класс out перебивала анимация появления (rise … both), и всплывашка исчезала рывком */
+.ktoast.out{animation:ktout32 .5s ease-in both}
+@keyframes ktout32{from{opacity:1}to{opacity:0;transform:translateY(-10px)}}
+/* широкие окна (обрывки, разбор) не заходят верхом на значки сверху: было max-height 90 % при bottom 3 % — верх окна на 7 %, под паузой, табличкой и лицами */
+.plaque.wide{max-height:86%}

@@ -1,0 +1,24 @@
+/* v36 (движение и сцены), 16.12.2026 — к src/v36.js; разбор — работа/Злата/2026-12-16_жребий_v36_разбор_v1.md */
+
+/* п. 1: шаг без листа ходьбы — подъём на каждый шаг (0,42 с) и покачивание на два шага; сильнее, чем .actor.sheet{animation:none} */
+#stage .bd .bdact .actor.step36 { animation: bob36 .42s ease-in-out infinite, sway36 .84s ease-in-out infinite }
+@keyframes bob36 { 0%, 100% { translate: 0 0 } 50% { translate: 0 -1.2% } }
+@keyframes sway36 { 0%, 100% { rotate: -1.4deg } 50% { rotate: 1.4deg } }
+
+/* пп. 4–5: зёрна и продукты крутятся вокруг своего центра (translate вместо transform — поворот не уводит в сторону) */
+#stage .bd .bdact .actor.g36, #stage .bd .bdact .actor.f36 { transform: none; translate: -50% 0; transform-origin: 50% 50%; animation: none }
+#stage .bd .bdact .actor.g36 { z-index: 6; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)) }
+
+/* пп. 6–7: рука вынимает дощечку из урны */
+.bd .bdact > .lot36 { position: absolute; inset: 0; pointer-events: none; z-index: 6 }
+.lot36 > .lc36 { position: absolute; inset: 0 }
+.lot36 .lt36 { position: absolute; background: url("assets/b/V10_lottery_tablet.webp") center/100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45));
+  display: grid; place-items: center; overflow: hidden }
+.lot36 .lt36 > span { color: #3b2410; font-weight: 600; white-space: nowrap; opacity: 0 }
+.lot36 > .lh36 { position: absolute; width: auto; max-width: none; transform-origin: 10% 79%; transform: translate(-10%, -79%) rotate(-58deg);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); user-select: none; -webkit-user-drag: none }
+/* надписи порядка лежат на нарисованных дощечках: перспектива, тёмная выжженная краска */
+.order5 .lab5.l36 { transform: translate(-50%, -50%) perspective(28em) rotateX(36deg); color: #4b2c12; text-shadow: none; mix-blend-mode: multiply }
+
+/* п. 9: восковая табличка у «Записать на табличку» видна всегда, и когда слух в руке (раньше заливка .armed закрывала картинку) */
+.dragto.armed .dtarget.wax, .dragto .dtarget.wax.hov { background: url("assets/b/V17_wax_tablet_full.webp") center/contain no-repeat, rgba(181, 83, 47, .28) }

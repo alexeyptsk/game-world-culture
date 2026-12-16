@@ -1,0 +1,53 @@
+/* v35 (финал вида), 16.12.2026 — план «внешний вид» §8. Подключён последним (index.html). JS — src/v35.js. */
+
+/* ---------- 2. Участники диалога не сливаются с фоном ----------
+   Подход включается классом на #stage (src/v35.js → FIG35; для сравнения — адрес ?fig35=f35-spk или ?fig35=none).
+   Работает только пока открыт разговор: облачко (.talk) или окно действия (.dragto). Крупные фигуры (высота ≥ 30 % кадра) — класс big35 из v35.js.
+   Тон времени суток (styles-vid2.css: вечером — теплее, ночью — темнее) сохраняется: --pre35 ставится до контура. */
+#stage { --o35: calc(var(--base, 16px) * .065); --c35: rgba(255, 247, 228, .85) } /* v35 сессия 2: контур тоньше (было .1 и .93) */
+#stage .bd.evening { --pre35: brightness(.9) sepia(.15) }
+#stage .bd.night { --pre35: brightness(.75) saturate(.8); --c35: rgba(255, 216, 160, .85) }
+
+/* f35-line — светлый контур вокруг фигуры (как наклейка) и мягкая тень */
+#stage.f35-line:has(#ui > .talk, #ui > .dragto) .bd .bdact .actor.big35:not(.portrait):not(.dimmed) {
+  filter: var(--pre35,) drop-shadow(var(--o35) 0 0 var(--c35)) drop-shadow(calc(var(--o35) * -1) 0 0 var(--c35)) drop-shadow(0 var(--o35) 0 var(--c35)) drop-shadow(0 calc(var(--o35) * -1) 0 var(--c35)) drop-shadow(0 .35em .4em rgba(20, 10, 0, .45))
+}
+
+/* f35-dim — фон за разговором чуть темнее и тише (фигуры в разговоре — поверх затемнения), под ногами — мягкая тень */
+#stage .bd .bdact::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease;
+  background: linear-gradient(to top, rgba(26, 16, 6, .42), rgba(26, 16, 6, .3) 55%, rgba(26, 16, 6, .24)); -webkit-backdrop-filter: saturate(.6); backdrop-filter: saturate(.6) } /* v35 сессия 2: сильнее (было .32/.14/.1, saturate .72) */
+#stage.f35-dim:has(#ui > .talk, #ui > .dragto) .bd .bdact::before { opacity: 1 }
+/* v35 сессия 2: тень под ногами — только без контура (с контуром тень обводится и выглядит как белая подставка) */
+#stage.f35-dim:not(.f35-line):has(#ui > .talk, #ui > .dragto) .bd .bdact .actor.big35.sheet::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: -4%; height: 7%;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 10, 0, .5), rgba(20, 10, 0, 0)); pointer-events: none }
+
+/* f35-spk — подсветка того, кто говорит сейчас: тёплый ореол; остальные крупные фигуры чуть тише */
+#stage.f35-spk:has(#ui > .talk, #ui > .dragto) .bd .bdact:has(.spk35) .actor.big35:not(.spk35):not(.portrait) { filter: var(--pre35,) brightness(.8) saturate(.75) drop-shadow(0 .35em .4em rgba(20, 10, 0, .35)) }
+#stage.f35-spk:has(#ui > .talk, #ui > .dragto) .bd .bdact .actor.spk35 { filter: var(--pre35,) drop-shadow(0 0 var(--o35) rgba(255, 246, 220, .95)) drop-shadow(0 0 calc(var(--o35) * 6) rgba(255, 210, 120, .85)) }
+
+/* ---------- v35 сессия 4: f35-ground — люди «принадлежат фону» (замечание Златы 16.12 вечер, п. 3) ----------
+   Злата: «персонажи, которые стоят на фоне, должны принадлежать фону а не быть наложенным на него»; «свет пока везде мигает на фоне и персонажах».
+   Было (f35-line + f35-dim): светлый контур и затемнение фона включались только при открытом облачке — на каждой реплике фон темнел и светлел,
+   фигуры за 1,6 с меняли фильтр (переход тона Вид-2) — это и было мигание. Теперь — всегда одно и то же, без переключения:
+   тон как у фона (чуть тише и теплее), вместо мягкой тени вокруг всей фигуры («парит над фоном») — тонкий тёмный край (гасит светлую кайму вырезки)
+   и тень под ногами (.sh35 — src/v35.js); где фон размыт (разговор — --dimf), дальние люди размыты так же. Без контура и ореола, в т. ч. ночью. */
+#stage.f35-ground { --tone35: saturate(.9) sepia(.06) brightness(.98) }
+#stage.f35-ground .bd.evening { --tone35: brightness(.9) sepia(.18) saturate(.92) }
+#stage.f35-ground .bd.night { --tone35: brightness(.75) saturate(.8) }
+#stage.f35-ground .bd .bdact .actor:not(.portrait):not(.dimmed):not(.glow29) { filter: var(--tone35) drop-shadow(0 0 .05em rgba(48, 30, 12, .6)) }
+#stage.f35-ground .bd.dof35 .bdact .actor:not(.big35):not(.portrait):not(.glow29) { filter: var(--tone35) blur(.9px) drop-shadow(0 0 .05em rgba(48, 30, 12, .5)) }
+#stage.f35-ground .bd .bdact .actor.dimmed { filter: var(--tone35) brightness(.6) saturate(.65) }
+#stage.f35-ground .bd .bdact > .sh35 { position: absolute; pointer-events: none; border-radius: 50%; translate: -50% 0; z-index: 0;
+  background: radial-gradient(closest-side, rgba(28, 16, 4, .42), rgba(28, 16, 4, .22) 55%, rgba(28, 16, 4, 0)); transition: opacity .3s }
+#stage.f35-ground .bd.night .bdact > .sh35 { background: radial-gradient(closest-side, rgba(8, 6, 14, .5), rgba(8, 6, 14, 0)) }
+#stage.f35-ground .bd.dof35 .bdact > .sh35.far35 { filter: blur(1px) }
+/* лица у сумки — как прочие кнопки (замечание Златы п. 3: «лица сверху видны очень плохо на большом экране, делаем больше») */
+.icons.left .faces .face { width: 2.4em; height: 2.4em }
+/* ---------- v35 сессия 5 ----------
+   Разговор поверх карты (.bd.over: улица, «Пойдём ко мне во двор»): крупные фигуры стояли ногами на крышах и стенах карты (замечание Златы п. 4, скрин 04).
+   Теперь они ниже края кадра — видны примерно до колен, как люди на переднем плане, ближе к зрителю; ног на крышах нет. Тень под ногами им не рисуется (src/v35.js sh35). */
+#stage .bd.over .bdact .actor.big35 { translate: 0 22% }
+/* тень под ногами чуть заметнее (стенд 16.12: на вечернем театре почти не видна) */
+#stage.f35-ground .bd .bdact > .sh35 { background: radial-gradient(closest-side, rgba(28, 16, 4, .5), rgba(28, 16, 4, .26) 55%, rgba(28, 16, 4, 0)) }
+/* подпись над человеком, к которому подойти («Гончар из Бутад» в комосе — скрин 20, «подписан невидимо»): крупнее и плотнее, как кнопка */
+#stage .ring3 .flag3 { font-size: max(.8em, 15px); font-weight: 600; padding: .22em .7em; background: #fbf1da; box-shadow: 0 2px 0 rgba(143, 63, 34, .35), 0 6px 14px rgba(0, 0, 0, .35) }

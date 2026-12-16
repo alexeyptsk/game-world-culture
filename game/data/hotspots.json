@@ -1,0 +1,396 @@
+{
+ "_note": "Координаты — в пикселях исходной иллюстрации 1536×1024 (как в map.json). В игре умножаются на world.scale. phase — в каких фазах точка активна.",
+ "world": {
+  "source_w": 1536,
+  "source_h": 1024,
+  "scale": 1.5,
+  "viewport_w": 1920,
+  "viewport_h": 1080
+ },
+ "player": {
+  "start": [
+   1150,
+   700
+  ],
+  "speed": 120,
+  "foot_radius": 6
+ },
+ "camera": {
+  "lerp": 0.1,
+  "deadzone": [
+   240,
+   90
+  ],
+  "stage_focus": [
+   1200,
+   330
+  ],
+  "stage_pan_ms": 800,
+  "dialog_zoom": 1.15
+ },
+ "timers": {
+  "interval": 75,
+  "fast": 9
+ },
+ "theatre_center": [
+  1206,
+  391
+ ],
+ "spots": [
+  {
+   "id": "gate",
+   "label": "Вход в театр",
+   "pos": [
+    1041,
+    448
+   ],
+   "access": [
+    1041,
+    448
+   ],
+   "r": 50,
+   "phase": []
+  },
+  {
+   "id": "seat_A",
+   "label": "Сектор Ойнеиды",
+   "pos": [
+    991,
+    288
+   ],
+   "access": [
+    989,
+    300
+   ],
+   "r": 34,
+   "phase": [
+    "theatre",
+    "interval1"
+   ],
+   "seat": "A"
+  },
+  {
+   "id": "urn_vote",
+   "label": "Урна судей",
+   "pos": [
+    1210,
+    556
+   ],
+   "access": [
+    1206,
+    580
+   ],
+   "r": 50,
+   "phase": [
+    "prevote"
+   ]
+  },
+  {
+   "id": "libation",
+   "label": "Стол с чашами",
+   "pos": [
+    257,
+    800
+   ],
+   "access": [
+    330,
+    770
+   ],
+   "r": 60
+  },
+  {
+   "id": "market",
+   "label": "Рынок — пир",
+   "pos": [
+    679,
+    742
+   ],
+   "access": [
+    678,
+    790
+   ],
+   "r": 80
+  },
+  {
+   "id": "proc_priests",
+   "label": "Встать: жрецы, архонт",
+   "pos": [
+    450,
+    790
+   ],
+   "access": [
+    450,
+    818
+   ],
+   "r": 38,
+   "nobubble": true
+  },
+  {
+   "id": "proc_kanephoros",
+   "label": "Встать: канефора",
+   "pos": [
+    560,
+    790
+   ],
+   "access": [
+    560,
+    839
+   ],
+   "r": 38,
+   "nobubble": true
+  },
+  {
+   "id": "proc_choregoi",
+   "label": "Встать: хореги",
+   "pos": [
+    670,
+    790
+   ],
+   "access": [
+    670,
+    845
+   ],
+   "r": 38,
+   "nobubble": true
+  },
+  {
+   "id": "proc_metics",
+   "label": "Встать: метеки",
+   "pos": [
+    780,
+    790
+   ],
+   "access": [
+    780,
+    845
+   ],
+   "r": 38,
+   "nobubble": true
+  },
+  {
+   "id": "proc_citizens",
+   "label": "Встать: граждане",
+   "pos": [
+    890,
+    790
+   ],
+   "access": [
+    890,
+    821
+   ],
+   "r": 38,
+   "nobubble": true
+  },
+  {
+   "id": "proc_allies",
+   "label": "Встать: союзники",
+   "pos": [
+    990,
+    790
+   ],
+   "access": [
+    990,
+    797
+   ],
+   "r": 38,
+   "nobubble": true
+  }
+ ],
+ "npcs": [
+  {
+   "id": "archon",
+   "name": "Архонт",
+   "pos": [
+    1206,
+    402
+   ]
+  },
+  {
+   "id": "priest",
+   "name": "Жрец Диониса",
+   "pos": [
+    1355,
+    356
+   ]
+  },
+  {
+   "id": "herald",
+   "name": "Глашатай",
+   "pos": [
+    1170,
+    400
+   ]
+  },
+  {
+   "id": "guest",
+   "name": "Гость с Хиоса",
+   "pos": [
+    1389,
+    307
+   ],
+   "aisle": [
+    1401,
+    326
+   ]
+  },
+  {
+   "id": "expert",
+   "name": "Знаток театра",
+   "pos": [
+    1053,
+    350
+   ]
+  },
+  {
+   "id": "farmer",
+   "name": "Земледелец из Ахарн",
+   "pos": [
+    962,
+    300
+   ],
+   "agora": [
+    300,
+    720
+   ]
+  },
+  {
+   "id": "potter",
+   "name": "Гончар из Бутад",
+   "pos": [
+    1022,
+    302
+   ],
+   "agora": [
+    440,
+    735
+   ]
+  },
+  {
+   "id": "choregos",
+   "name": "Хорег из Лакиад",
+   "pos": [
+    990,
+    272
+   ],
+   "agora": [
+    395,
+    820
+   ]
+  },
+  {
+   "id": "aristophanes",
+   "name": "Аристофан",
+   "pos": [
+    1140,
+    578
+   ]
+  },
+  {
+   "id": "eupolis",
+   "name": "Эвполид",
+   "pos": [
+    1185,
+    570
+   ]
+  },
+  {
+   "id": "leucon",
+   "name": "Левкон",
+   "pos": [
+    1240,
+    580
+   ]
+  },
+  {
+   "id": "shouter",
+   "name": "Крикун из зала",
+   "pos": [
+    1100,
+    300
+   ]
+  }
+ ],
+ "audience_groups": {
+  "citizens": {
+   "label": "Граждане",
+   "arc": [
+    195,
+    235
+   ],
+   "color": "#c4a591"
+  },
+  "metics": {
+   "label": "Метеки",
+   "arc": [
+    235,
+    265
+   ],
+   "color": "#8e935a"
+  },
+  "experts": {
+   "label": "Знатоки",
+   "arc": [
+    265,
+    300
+   ],
+   "color": "#4b7976"
+  },
+  "guests": {
+   "label": "Гости",
+   "arc": [
+    300,
+    345
+   ],
+   "color": "#dc6353"
+  },
+  "priest": {
+   "label": "Жрец",
+   "arc": [
+    270,
+    272
+   ],
+   "color": "#f8e5c6"
+  },
+  "council": {
+   "label": "Совет",
+   "arc": [
+    252,
+    288
+   ],
+   "color": "#c9ae7e"
+  }
+ },
+ "procession": {
+  "priests": [
+   450,
+   790
+  ],
+  "kanephoros": [
+   560,
+   790
+  ],
+  "choregoi": [
+   670,
+   790
+  ],
+  "metics": [
+   780,
+   790
+  ],
+  "citizens": [
+   890,
+   790
+  ],
+  "allies": [
+   990,
+   790
+  ]
+ },
+ "odeion": {
+  "label": "Одеон",
+  "pos": [
+   1185,
+   560
+  ]
+ }
+}

@@ -1,0 +1,34 @@
+/* v34 (люди и портреты), 16.12.2026: портрет команды у имени говорящего (облачко, окно двух реплик, заголовок окна действия);
+   три лица у сумки — портреты, слово стороны при кивке, подпись при наведении и касании, пояснение при первом появлении.
+   Окна — flex-колонки, поэтому портрет ставится сеткой: портрет слева на две строки (имя и текст), остальное — во всю ширину. */
+.pt34{display:block;width:3.3em;height:3.3em;border-radius:50%;object-fit:cover;background:#efdcb8;box-shadow:0 0 0 2px #fff8ec,0 .15em .45em rgba(0,0,0,.3);align-self:start}
+.talk:has(> .pt34),.dragto .dhead:has(> .pt34){display:grid;grid-template-columns:auto 1fr;column-gap:.65em;align-content:start}
+.talk:has(> .pt34) > *,.dragto .dhead:has(> .pt34) > *{grid-column:1 / -1}
+.talk:has(> .pt34) > .pt34,.dragto .dhead:has(> .pt34) > .pt34{grid-column:1;grid-row:span 2}
+.talk:has(> .pt34) > .who,.talk:has(> .pt34) > .say,.dragto .dhead:has(> .pt34) > .who,.dragto .dhead:has(> .pt34) > .say{grid-column:2;align-self:start}
+.dragto .dhead > .pt34{width:2.6em;height:2.6em}
+/* две реплики: каждый говорящий — свой блок; с портретом — сетка, без портрета — как было */
+.pair31 .sp34:has(> .pt34){display:grid;grid-template-columns:auto 1fr;column-gap:.55em;align-items:start}
+.pair31 .sp34 > .pt34{grid-row:span 2;width:2.7em;height:2.7em}
+.pair31 .sp34 > .who,.pair31 .sp34 > .say1{grid-column:2}
+.pair31 .sp34 .who{margin-top:0}
+.pair31 .sp34 + .sp34,.pair31 .say1 + .sp34{margin-top:.3em}
+/* три лица у сумки */
+/* .faces без своего position: пояснение .hint34 отсчитывается от .icons.left (левый край полосы значков), а не от лиц */
+.icons.left .faces{position:static}
+.icons.left .faces .face{overflow:visible;cursor:pointer}
+.face .pt34{width:100%;height:100%;box-shadow:none;background:#e9d9b6}
+.face.nod .pt34{animation:nodhead 1.1s ease-in-out}
+.face .w34,.face .tip34{position:absolute;left:50%;top:calc(100% + .35em);transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  font-size:var(--fmin);line-height:1.2;color:var(--ink);background:#f8e4c6;border-radius:.7em;padding:.12em .55em;box-shadow:0 0 0 1px #d9b98a,0 .15em .4em rgba(0,0,0,.3);
+  opacity:0;visibility:hidden;transition:opacity .25s}
+.face .w34{font-weight:600;color:var(--terracotta-dark)}
+.face .tip34{text-align:center;z-index:3}
+.face.nod .w34{opacity:1;visibility:visible}
+.face:hover .tip34,.face:focus-visible .tip34,.face.show34 .tip34{opacity:1;visibility:visible}
+.face:hover .w34,.face:focus-visible .w34,.face.show34 .w34{opacity:0;visibility:hidden}
+.faces .hint34{position:absolute;left:0;top:calc(100% + 2.1em);width:19em;z-index:4;font-size:var(--fmin);line-height:1.35;color:var(--ink);cursor:pointer;
+  border:0 solid transparent;border-image:url("assets/b/V22_info_panel.webp") 40 60 fill / calc(40*var(--k4)) calc(60*var(--k4)) stretch;padding:.75em 2em;
+  filter:drop-shadow(0 .2em .4em rgba(0,0,0,.35));animation:rise .3s ease-out both;transition:opacity .4s} /* rise, не riseC: riseC сдвигал панель на полширины влево, за край экрана; top 2.1em — ниже слова стороны под лицом */
+.faces .hint34 p{margin:0}
+.faces .hint34.out34{opacity:0}

@@ -1,0 +1,47 @@
+/* v33-2 (вид: время суток), 16.12.2026, сделано с ИИ (Claude). План внешнего вида §2 строка 2, ляпы §1.
+   Одно время суток на всю игру: тон карты и сцены — от #stage[data-tod] (stage.js → tod, смены ведёт src/vid2.js), одна сила.
+   Старые тона .world[data-tint=…] (styles.css 269–283) и заливка .bdtint из stage.js больше не действуют — остаются в коде запасом.
+   Плавно: градиент не анимируется, поэтому вечер и ночь — слои ::before / ::after с opacity; утро — background-color. */
+
+/* ---------- тон: один и тот же слой на карте (.wtint) и в сцене (.bdtint) ---------- */
+#stage .wtint, #stage .bdtint { background: transparent; transition: background-color var(--tod33, 1.6s) ease, opacity .5s ease }
+#stage .wtint::before, #stage .wtint::after, #stage .bdtint::before, #stage .bdtint::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity var(--tod33, 1.6s) ease }
+#stage .wtint::before, #stage .bdtint::before { background: linear-gradient(rgba(62, 22, 50, .48), rgba(90, 35, 10, .34)) } /* вечер: небо темнее — сумерки */
+#stage .wtint::after, #stage .bdtint::after { background: rgba(8, 14, 40, .62) } /* ночь */
+#stage[data-tod=morning] .wtint, #stage[data-tod=morning] .bdtint { background-color: rgba(255, 200, 140, .12) } /* утро */
+#stage[data-tod=evening] .wtint::before, #stage[data-tod=evening] .bdtint::before { opacity: 1 }
+#stage[data-tod=night] .wtint::after, #stage[data-tod=night] .bdtint::after { opacity: 1 }
+/* прозрачная сцена поверх карты — свой тон не кладёт (иначе карта темнела бы дважды) */
+#stage .bd.over .bdtint { opacity: 0 }
+
+/* ---------- фигуры: одинаково на карте и в сценах ---------- */
+#stage .world[data-tint] .wbody { filter: drop-shadow(0 0 .6px rgba(40, 25, 10, .7)) } /* гасим старые тона по data-tint */
+#stage .world[data-tint] .wsh { opacity: 1 }
+#stage .world .wbody { transition: filter var(--tod33, 1.6s) ease }
+#stage .world .wsh { transition: opacity var(--tod33, 1.6s) ease }
+#stage[data-tod=evening] .world .wbody { filter: brightness(.9) sepia(.15) drop-shadow(0 0 .6px rgba(40, 25, 10, .7)) }
+#stage[data-tod=night] .world .wbody { filter: brightness(.75) saturate(.8) drop-shadow(0 0 5px rgba(255, 170, 60, .55)) }
+#stage[data-tod=night] .world .wsh { opacity: .6 }
+.bd.night .actor { filter: brightness(.75) saturate(.8) drop-shadow(0 0 10px rgba(255, 170, 60, .35)) } /* было .62 — теперь как на карте */
+.bd.evening .actor { filter: brightness(.9) sepia(.15) drop-shadow(0 6px 6px rgba(0, 0, 0, .35)) }
+.bd .bdact .actor { transition: filter var(--tod33, 1.6s) ease }
+.bd .bdact .actor.go { transition: left 1s ease-in-out, bottom .8s ease-in-out, filter var(--tod33, 1.6s) ease } /* рука жребия (styles.css .actor.go) */
+
+/* ---------- смена времени суток: одна подпись ----------
+   затемнение (.fadeblk.tod33) — как прежнее «Наутро…»; мягкая (.soft33) — без чёрного, полоса под надписью, тон меняется под ней */
+.fadeblk.tod33 { transition: opacity .9s ease, background-color .9s ease }
+.fadeblk.tod33.soft33 { background-color: transparent }
+.fadeblk.tod33.top33 { place-items: start center; padding-top: 15% } /* подпись, начатая полосой, остаётся на месте и в затемнении */
+.fadeblk.tod33 span { transition: background-color .9s ease, box-shadow .9s ease }
+.fadeblk.tod33.soft33 span { background: rgba(11, 8, 5, .58); border-radius: .35em; padding: .15em 1.1em; box-shadow: 0 0 40px 18px rgba(11, 8, 5, .38) }
+#ui { transition: opacity .5s ease }
+.fadeblk.tod33.blk ~ #ui { opacity: 0 } /* пока экран чёрный, окна новой главы не видны */
+
+/* ---------- факелы V05_torch_sprite: три кадра пламени в ряд, кадр — по центру своего факела ---------- */
+@keyframes torch33 { 0% { object-position: 17% 50% } 33.33% { object-position: 50.4% 50% } 66.67% { object-position: 82.6% 50% } 100% { object-position: 17% 50% } }
+.bd .torch33 { position: absolute; aspect-ratio: 1 / 2; transform: translateX(-50%); pointer-events: none }
+.bd .torch33 img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: torch33 .72s steps(1, end) infinite }
+.bd .torch33 .glow33 { position: absolute; left: 50%; top: 14%; width: 560%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 176, 70, .45), rgba(255, 140, 40, .16) 55%, rgba(255, 140, 40, 0)); mix-blend-mode: screen }
+/* на карте (вечер у театра): спрайт карты W.sprite с src */
+#stage .world .wfig.torch33 .wbody { aspect-ratio: 1 / 2; width: auto; object-fit: cover; animation: torch33 .72s steps(1, end) infinite; filter: drop-shadow(0 0 4px rgba(255, 170, 60, .9)) drop-shadow(0 0 10px rgba(255, 150, 50, .55)) }
+#stage .world .wfig.torch33 .wsh { display: none }
