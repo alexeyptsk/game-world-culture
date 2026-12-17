@@ -46,7 +46,7 @@ const LATE = []; // v33-1: что сделать, когда разметка д
 export const onReady = f => NAV.ready ? f() : LATE.push(f);
 export async function load(base = 'assets/map/') {
   NAV.t = [performance.now()]; // v33-1: время загрузки (мс от начала страницы) — для проверки
-  const job = Promise.all([fetch(base + 'navigation.json?v=41').then(r => r.json()), loadMask(base + 'walkable_mask.png?v=41')]);
+  const job = Promise.all([fetch(base + 'navigation.json?v=42').then(r => r.json()), loadMask(base + 'walkable_mask.png?v=42')]); /* v42: кэш 41 → 42 */
   try {
     await Promise.race([job, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 6000))]);
   } catch (e) {

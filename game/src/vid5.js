@@ -1,11 +1,11 @@
 // v33-5 (вид: предметы, сумка, ячмень, жребий) — 16.12.2026, сделано с ИИ (Claude) по замыслу Златы §2 п. 9, 10, 1 и §8 п. 7,
 // ляпы §5, §6, §10. Отдельный файл по образцу wave4.js: методы Game переопределены здесь, старые в game.js оставлены запасом
 // (рядом метка «переопределено в vid5.js»). Подписи ИИ — data/b.json → _ai_vid5. Решения ИИ — на проверку (план, §5).
-import { Game } from './game.js?v=41';
-import * as ui from './ui.js?v=41';
-import * as S from './stage.js?v=41';
-import * as audio from './audio.js?v=41';
-import { timed41 } from './v41.js?v=41'; // v41 (время)
+import { Game } from './game.js?v=42'; /* v42: кэш 41 → 42 */
+import * as ui from './ui.js?v=42';
+import * as S from './stage.js?v=42';
+import * as audio from './audio.js?v=42';
+import { timed41 } from './v41.js?v=42'; // v41 (время)
 const { esc } = ui;
 const P = Game.prototype;
 const UI = () => document.getElementById('ui');

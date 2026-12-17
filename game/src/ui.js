@@ -1,5 +1,5 @@
 // Интерфейс поверх кадра: плашки, крупные моменты, подписи, таймер, иконки. Всё — DOM, стили в styles.css.
-import { queue41, hint41 } from './v41.js?v=41'; // v41 (время): очередь окон, которые ждут нажатия
+import { queue41, hint41 } from './v41.js?v=42'; // v41 (время): очередь окон, которые ждут нажатия /* v42: кэш 41 → 42 */
 const ui = () => document.getElementById('ui');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const fmt = (tpl, o = {}) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? `{${k}}`));
@@ -30,7 +30,25 @@ export function plaque({ over = '', title = '', html = '', buttons = [], side = 
     });
     if (!reuse) ui().appendChild(p); layer = p;
     p.querySelector('.body').scrollTop = 0;
-    const first = acts.querySelector('button'); if (first) setTimeout(() => first.focus({ preventScroll: true }), 50);
+    // v42-5: скрытая системная полоса → подсказка до конца прокрутки. Поле сохраняет фокус.
+    const scroller = p.querySelector('.reason42, .body:has(.verdict, .flips, .papyri)');
+    if (scroller) {
+      // v42-7: высота с полями → проверяем, остались ли ниже края строки или карточки.
+      const mark = () => {
+        const edge = scroller.getBoundingClientRect().bottom + 2;
+        const more = scroller.scrollHeight > scroller.clientHeight + 2 &&
+          [...scroller.children].some(child => child.getBoundingClientRect().bottom > edge);
+        acts.classList.toggle('more42', more);
+      };
+      const papyri = scroller.querySelector('.papyri');
+      if (papyri) papyri.addEventListener('click', () => requestAnimationFrame(mark));
+      scroller.tabIndex = 0;
+      scroller.addEventListener('scroll', mark);
+      scroller.addEventListener('toggle', mark, true);
+      requestAnimationFrame(mark);
+    }
+    const first = acts.querySelector('button');
+    if (first && !p.querySelector('.judgeme')) setTimeout(() => first.focus({ preventScroll: true }), 50);
   });
 }
 /** Плашка без ожидания: вернёт сам элемент (для живых списков, например ранжирования). */

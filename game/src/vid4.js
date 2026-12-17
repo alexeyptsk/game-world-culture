@@ -3,7 +3,7 @@
 //    (решение ИИ, на проверку). Говорящего ищем по имени среди фигур сцены (.bd .actor) и карты (.world .wfig).
 // 2) Метки источника «[V в.]», «[IV в.]», «[реконстр.]»… — медальоны V22_reliability_* и штамп V22_reconstruction_stamp.
 // 3) Всплывашки ключей — столбиком в одной колонке (не ложатся друг на друга).
-import { queue41 } from './v41.js?v=41'; // v41 (время): очередь окон, которые ждут нажатия
+import { queue41 } from './v41.js?v=42'; // v41 (время): очередь окон, которые ждут нажатия /* v42: кэш 41 → 42 */
 const B = n => `assets/b/${n}.webp`;
 const UI = () => document.getElementById('ui');
 export const hook4 = { col: null }; // v35: доводка места колонки всплывашек (src/v35.js)
@@ -77,8 +77,11 @@ export function place4(box, who, pos = '') {
   const open = box.querySelector('.ntext31:not([hidden])'); // раскрыто «Подробнее» — облачко шире, иначе вырастает на весь экран и наезжает на кнопки сверху (3-я сессия)
   const wr = open ? 0.6 : sp ? (many ? 0.46 : 0.42) : (many ? 0.5 : 0.52);
   box.style.width = Math.round(W * wr) + 'px'; box.style.left = '0px'; box.style.top = '0px';
+  // v42-5: обычный хвостик остаётся снаружи, прокрутка нужна только длинной реплике.
+  box.classList.remove('long42');
+  box.classList.toggle('long42', box.offsetHeight > H * .935 - parseFloat(getComputedStyle(box).fontSize) * 3.75);
   const w = box.offsetWidth, h = box.offsetHeight, k = (parseFloat(getComputedStyle(document.getElementById('stage')).fontSize) || 16) * 0.02; // как --k4 в styles-vid4.css
-  const tailH = 58 * k, m = W * 0.015, top0 = H * 0.02;
+  const tailH = 58 * k, m = W * 0.015, top0 = Math.max(H * .15, H * .025 + k * 50 * 3.75); // v42-5: край сцены → ниже значков
   // что нельзя закрывать: фигуры (говорящий и герой — вдвое важнее), значки сверху, окно задания, кнопка «Вся карта»
   const obst = figs.map(f => ({ ...f.r, wt: sps.includes(f) || f.hero ? 4 : 1 }));
   // v33-4 (5-я сессия): «Вся карта» (.wview) живёт в .world, не в #ui — прежний селектор её не находил (кадр note31-open: облачко закрывало кнопку);

@@ -3,10 +3,10 @@
 // 3) Носильщики серебра — в game.js (ceremonies, // v36). 4) Ячмень — бросок по циклу (barley36). 5) Ступка — продукт летит дугой.
 // 6) «Из Фрии» — рука вынимает дощечку из урны (lotDraw36). 7) Порядок — три дощечки по одной (order36). 11) Венок опускается (wreath36).
 // Отдельный файл, как v34/v35: в game.js, stage.js, vid5.js, walk.js — только короткие правки с меткой «// v36».
-import { Game } from './game.js?v=41';
-import * as S from './stage.js?v=41';
-import * as audio from './audio.js?v=41';
-import { esc } from './ui.js?v=41';
+import { Game } from './game.js?v=42'; /* v42: кэш 41 → 42 */
+import * as S from './stage.js?v=42';
+import * as audio from './audio.js?v=42';
+import { esc } from './ui.js?v=42';
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const BD = () => document.querySelector('#stage > .bd');

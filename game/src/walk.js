@@ -15,9 +15,9 @@
 // путь — по разметке архива карты (src/vid1.js: navigation.json внутри walkable_mask.png), старые имена мест N сохранены;
 // шаг ровный (без «бега»); клик — в саму точку; цели нажимаются и во время свободной ходьбы; обзор — «уместить героя
 // и варианты», а не вся карта (одна цель — без отъезда); «Вся карта» — только пока ждём выбора; арка ворот двора поверх героя.
-import { esc } from './ui.js?v=41';
-import { sheetTo, frame, backdrop, META } from './stage.js?v=41';
-import * as NAV from './vid1.js?v=41'; // v33-1 (вид: карта и дорожки)
+import { esc } from './ui.js?v=42'; /* v42: кэш 41 → 42 */
+import { sheetTo, frame, backdrop, META } from './stage.js?v=42';
+import * as NAV from './vid1.js?v=42'; // v33-1 (вид: карта и дорожки)
 await NAV.load(); // v33-1: разметка грузится до начала игры (не дольше 6 с; не загрузилась — старые дорожки)
 
 const MW = 1600, MH = 900;
@@ -239,7 +239,7 @@ function place(id, p) {
   if (Math.abs((s.hh || 0) - hh) > 0.05) { s.hh = hh; s.box.style.setProperty('--hh', hh + 'px') }
 }
 /** Поза: стоит лицом dir или идёт в сторону dir. Ступни выравниваются по кадру (meta.json → fx). */
-function pose(s, dir, walking, spd = 0.24 /* v38: было 0.34 («проезжает», цель ≈1,0 роста за цикл); v36: было 0.62 — за цикл ~2,7 роста, ноги «не успевали» */) {
+function pose(s, dir, walking, spd = 0.26 /* v42: было 0.24 («семенят», Злата 17.12) */ /* v38: было 0.34 («проезжает», цель ≈1,0 роста за цикл); v36: было 0.62 — за цикл ~2,7 роста, ноги «не успевали» */) {
   if (!s.sheet) return; s.face = dir;
   const fc = faceOf(s.sheet, dir), rows = +s.n.dataset.rows, cols = +s.n.dataset.cols, flip = walking ? dir === 'left' : !!fc[2]; // v33-3
   const row = walking ? (dir === 'front' ? 2 : dir === 'back' ? 3 : 1) : 0;
@@ -264,7 +264,7 @@ export function column(ids, pts, { speed = SPEED, gap = 16, from = null, to = nu
   const S0 = from ?? off(ids.length - 1), S1 = to ?? tr.L;
   const ms = ids.map(id => W.sprites[id]).filter(Boolean); // порядок в строю = порядок ids
   const tok = {}; ms.forEach(s => { s.token = tok; s.dirT = 0 });
-  const spd = clamp(0.24 * SPEED / Math.max(speed, 1), 0.2, 1.6) /* v38: было 0.34; v36: было 0.62 / 0.32 */;
+  const spd = clamp(0.26 /* v42: было 0.24 («семенят», Злата 17.12) */ * SPEED / Math.max(speed, 1), 0.2, 1.6) /* v38: было 0.34; v36: было 0.62 / 0.32 */;
   return new Promise(res => {
     let t0 = null;
     const step = ts => {
@@ -382,7 +382,7 @@ export function trail(id, pts, st, { join, gap = 26, speed = 70 } = {}) {
       if (ds > 0.01) {
         s3 += ds; const p = tr.at(s3), q = tr.at(s3 + 6); place(id, p);
         const want = dirOf(q[0] - p[0], q[1] - p[1], s.walking ? s.face : null);
-        if (!s.walking || want !== s.face) { s.walking = true; pose(s, want, true, clamp(0.24 * SPEED / Math.max(st.speed, 1), 0.2, 1.6) /* v38: было 0.34 */) }
+        if (!s.walking || want !== s.face) { s.walking = true; pose(s, want, true, clamp(0.26 /* v42: было 0.24 («семенят», Злата 17.12) */ * SPEED / Math.max(st.speed, 1), 0.2, 1.6) /* v38: было 0.34 */) }
       } else if (s.walking) { s.walking = false; pose(s, s.face, false) }
       if (st.done && s3 >= goal - 0.5) { s.walking = false; s.token = null; pose(s, s.face, false); setNode(nearest(s.p)); return res() }
       requestAnimationFrame(step);
@@ -464,14 +464,20 @@ function flagLayout(u) {
   const rw = Math.max(u * 17, 18) / 2 + 3, rh = Math.max(u * 6, 7) / 2 + 3;
   ms.forEach(m => busy.push([m._p[0] * u - rw, m._p[1] * u - rh, m._p[0] * u + rw, m._p[1] * u + rh]));
   const hit = (r, q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1];
-  const b0 = Math.max(u * 27, 26), flags = [];
+  // v42-2: высокая стопка → короткие ножки, запасной ряд под кольцами.
+  const b0 = Math.max(u * 22, 19), flags = [];
+  const view = goalView(), edge = viewAt(view.z, view.cam);
   ms.slice().sort((a, b) => b._p[1] - a._p[1]).forEach(m => { // ниже на карте — первым: его флажок остаётся у кольца
-    if (!m._w) { m._w = m.lastChild.offsetWidth; m._h = m.lastChild.offsetHeight } // размер флажка не зависит от масштаба
-    const w = m._w, fh = m._h, x = m._p[0] * u, y = m._p[1] * u;
+    const w = m.lastChild.offsetWidth, fh = m.lastChild.offsetHeight, x = m._p[0] * u, y = m._p[1] * u;
     let best = null;
-    for (let lift = 0; lift <= 160 && !best; lift += 6) for (const s of [0, -0.38, 0.38]) {
-      const cx = x + s * w, r = [cx - w / 2 - 3, y - b0 - lift - fh - 3, cx + w / 2 + 3, y - b0 - lift + 3];
-      if (!busy.some(q => hit(r, q))) { best = { m, lift, dx: s * w, r }; break }
+    for (const below of [false, true]) {
+      for (let lift = 0; lift <= 54 && !best; lift += 6) for (const s of [0, -.22, .22, -.45, .45]) {
+        const cx = x + s * w, top = below ? y + b0 + lift : y - b0 - lift - fh;
+        const r = [cx - w / 2 - 3, top - 3, cx + w / 2 + 3, top + fh + 3];
+        if (r[0] < edge.x || r[2] > edge.x + W.vw || r[1] < edge.y + W.vh * .16 || r[3] > edge.y + W.vh) continue;
+        if (!busy.some(q => hit(r, q))) { best = { m, lift, dx: s * w, r, below }; break }
+      }
+      if (best) break;
     }
     best ||= { m, lift: 0, dx: 0, r: [x - w / 2, y - b0 - fh, x + w / 2, y - b0] };
     busy.push(best.r); flags.push(best);
@@ -482,24 +488,29 @@ function flagLayout(u) {
 function spreadFlags() {
   if (!W?.marks.children.length || !W.vw) return;
   const u = W.vw * goalView().z / MW; // v33-1 (было: W.zMin — вся карта); v32 (шлифовка): слой — по низу флажка на экране: нижний флажок поверх, ножки верхних уходят за него, а не через его текст
-  flagLayout(u).flags.forEach(({ m, lift, dx }) => { m.style.setProperty('--lift', lift + 'px'); m.style.setProperty('--dx', dx + 'px'); m.style.zIndex = 3000 + Math.round(m._p[1] - lift / u) });
+  flagLayout(u).flags.forEach(({ m, lift, dx, below }) => { m.classList.toggle('below42', !!below); m.style.setProperty('--lift', lift + 'px'); m.style.setProperty('--dx', dx + 'px'); m.style.zIndex = 3000 + Math.round(m._p[1] - lift / u) });
 }
 /** v22: окно задания — в тот угол экрана, где в обзоре нет ни героя, ни меток с флажками (по умолчанию — слева вверху). */
 function placeTask() {
   const box = W?.taskEl; if (!box || !W.vw) return;
   const g = goalView(), { u, x: vx, y: vy } = viewAt(g.z, g.cam), ox = -vx, oy = -vy; // v33-1: вид выбора цели (было — вся карта по центру экрана)
   const { busy } = flagLayout(u);
-  const bw = box.offsetWidth, bh = box.offsetHeight, mx = W.vw * 0.02, top = W.vh * 0.13, bot = W.vh * 0.04;
+  // v42-2: фиксированные 13 % → под реальной строкой значков, с учётом подсказки у лиц.
+  const ui = box.parentElement, origin = ui.getBoundingClientRect();
+  const top = Math.ceil(Math.max(...[...ui.querySelectorAll('.icons')].map(n => n.getBoundingClientRect().bottom - origin.top), W.vh * .13) + 7);
+  const hint = ui.querySelector('.hint34')?.getBoundingClientRect();
+  const bw = box.offsetWidth, bh = box.offsetHeight, mx = W.vw * 0.02, bot = W.vh * 0.04;
   const C = [['left', 'top', mx, top], ['left', 'bottom', mx, W.vh - bot - bh], ['right', 'top', W.vw - mx - bw, top], ['right', 'bottom', W.vw - mx - bw, W.vh - bot - bh]];
   let best = null;
   for (const [sx, sy, x, y] of C) {
+    if (hint && sx === 'left' && y < hint.bottom - origin.top + 6) continue;
     let a = 0;
     busy.forEach(q => { const w = Math.min(x + bw, q[2] + ox) - Math.max(x, q[0] + ox), h = Math.min(y + bh, q[3] + oy) - Math.max(y, q[1] + oy); if (w > 0 && h > 0) a += w * h + 1e5 });
     if (!best || a < best.a) best = { sx, sy, a };
     if (!a) break;
   }
   box.style.left = box.style.right = box.style.top = box.style.bottom = 'auto'; // 'auto', а не '': иначе остаётся top из CSS и окно тянется
-  box.style[best.sx] = '2%'; box.style[best.sy] = best.sy === 'top' ? '13%' : '4%'; box.dataset.corner = best.sx + '-' + best.sy;
+  box.style[best.sx] = '2%'; box.style[best.sy] = best.sy === 'top' ? top + 'px' : '4%'; box.dataset.corner = best.sx + '-' + best.sy;
 }
 // v33-1 (ляп 4.3): клик — в саму точку (ближайшая проходимая, не дальше ~60 ед.), а не к ближайшему узлу; рядом с кольцом цели — к цели.
 // Пока герой идёт сам, метки остаются и нажимаются (цель перебивает путь); цель выбрана (W.committed) — клики не принимаются.

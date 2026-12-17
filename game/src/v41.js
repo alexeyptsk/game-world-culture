@@ -89,46 +89,76 @@ function pump() {
   };
   c.el = c.open(close);
   if (!c.el) return close();
-  c.el.classList.add('wait41'); c.el.setAttribute('role', 'button'); c.el.tabIndex = 0;
-  c.el.addEventListener('click', e => { e.stopPropagation(); close() });
+  next42(c.el, close); // v42-2: всё окно → кнопка внутри
   const kd = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close() } }, ku = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation() } };
   window.addEventListener('keydown', kd, true); window.addEventListener('keyup', ku, true);
   keyOff = () => { window.removeEventListener('keydown', kd, true); setTimeout(() => window.removeEventListener('keyup', ku, true), 400) };
   wd = setInterval(() => { if (!c.el.isConnected) close() }, 400); // окно сняли снаружи — не держать очередь
 }
-/** Подсказка без очереди: стоит, пока не нажмут или не сделают первый шаг (стрелка, нажатие по сцене). */
-export function hint41(el, { life = 0 } = {}) {
-  let gone = false;
-  const off = () => { if (gone) return; gone = true; window.removeEventListener('keydown', kd, true); window.removeEventListener('pointerdown', pd, true); clearTimeout(tm); el.classList.add('out41'); setTimeout(() => el.remove(), 320) };
-  const kd = e => { if (/^Arrow|^[wasd]$/i.test(e.key) || e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') off() }, pd = () => off();
-  window.addEventListener('keydown', kd, true); window.addEventListener('pointerdown', pd, true);
-  el.classList.add('wait41'); el.style.pointerEvents = 'auto'; el.addEventListener('click', off);
-  const tm = life ? setTimeout(off, life) : 0; return off;
+/* v42-2 (п. 44): окно остаётся текстом, закрывает его только кнопка или клавиша. */
+function next42(el, close) {
+  el.classList.add('wait41');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn primary next42'; b.textContent = 'Дальше';
+  b.onclick = e => { e.stopPropagation(); close() };
+  el.appendChild(b);
+}
+export function hint41(el, { life = 0, onClose } = {}) {
+  const off = () => {
+    window.removeEventListener('keydown', kd, true);
+    window.removeEventListener('pointerdown', step, true);
+    clearTimeout(tm); el.remove(); onClose?.();
+  };
+  const kd = e => {
+    if (cur) return;
+    if (['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); off() }
+    else if (map && /^Arrow|^[wasd]$/i.test(e.key)) off();
+  };
+  // Подсказка ходьбы по-прежнему уходит с первым шагом.
+  const map = el.classList.contains('hint41');
+  const step = e => { if (!el.contains(e.target) && e.target.closest('.wtgt, .wmark, .wmap')) off() };
+  const tm = life ? setTimeout(off, life) : 0;
+  window.addEventListener('keydown', kd, true);
+  if (map) window.addEventListener('pointerdown', step, true);
+  next42(el, off);
+  return off;
 }
 
 // ---------- п. 31: «шепчут вслед» — облачки у голов своих ----------
-/** Ставит облачки .wh39 над головами своих (ownIds — data-id фигур). Облачко не закрывает голову ни своего, ни другого своего и не лезет
- *  на соседнее облачко и на строку значков: сначала сторона по умолчанию (lf/rt), затем противоположная, поднимая выше шагами. Вызывается каждый кадр. */
-export function placeWh41(bubbles, ui, ownIds) {
+/** v42-5: над головой → сбоку. Следим за фигурами и камерой каждый кадр. */
+export function placeWh41(bubbles, ui, ownIds, actor = null) { // v42-3: только карта → можно передать фигуру крупного плана
   const ur = ui.getBoundingClientRect(), base = parseFloat(getComputedStyle(document.getElementById('stage') || ui).getPropertyValue('--base')) || 14;
-  const heads = ownIds.map(id => { const r = document.querySelector(`#stage [data-id="${id}"] .wbody`)?.getBoundingClientRect(); return r ? { id, cx: (r.left + r.right) / 2 - ur.left, l: r.left - ur.left, r: r.right - ur.left, t: r.top - ur.top, hb: r.top + r.height * 0.42 - ur.top } : null }).filter(Boolean);
-  const top0 = base * 3.3; // ниже строки значков и подписи «Путь по игре»
-  const hit = (a, b, tol = 1) => a.l < b.r - tol && a.r > b.l + tol && a.t < b.b - tol && a.b > b.t + tol; // tol — допуск наложения, px
-  const placed = [];
-  bubbles.forEach(({ id, b }) => {
-    const h = heads.find(x => x.id === id); if (!h) return;
-    const bw = b.offsetWidth, bh = b.offsetHeight, em = parseFloat(getComputedStyle(b).fontSize) || 12, sh = em * 0.9, gap = em * 0.55; // gap — хвостик
-    const pref = b.classList.contains('rt') ? 'rt' : 'lf', sides = [pref, pref === 'lf' ? 'rt' : 'lf'];
-    let best = null;
-    search: for (const dy of [0, 5, 10, 15, 20, 26, 32, 40, 48, 56]) for (const sd of sides) {
-      const left = sd === 'lf' ? h.cx + sh - bw : h.cx - sh, bottom = h.t - gap - dy, rect = { l: left, r: left + bw, t: bottom - bh, b: bottom };
-      const bad = (rect.t < top0 ? 3 : 0) + heads.filter(o => o.id !== id && hit(rect, { l: o.l, r: o.r, t: o.t, b: o.hb }, 5)).length * 2 + placed.filter(q => hit(rect, q, 6)).length * 2 + (dy > 0 && sd !== pref ? 0.1 : 0) + (sd !== pref ? 0.2 : 0);
-      if (!best || bad < best.bad) best = { bad, sd, rect, bottom };
-      if (bad < 0.3) break search;
-    } // не нашли чистое место — остаётся лучшее
-    b.classList.toggle('lf', best.sd === 'lf'); b.classList.toggle('rt', best.sd === 'rt');
-    b.style.left = h.cx + 'px'; b.style.top = best.bottom + 'px'; placed.push(best.rect);
+  const heads = ownIds.map(id => { const r = (actor || document.querySelector(`#stage [data-id="${id}"] .wbody`))?.getBoundingClientRect(); return r ? { id, cx: (r.left + r.right) / 2 - ur.left, l: r.left - ur.left, r: r.right - ur.left, t: r.top - ur.top, hb: r.top + r.height * 0.42 - ur.top } : null }).filter(Boolean);
+  // v42-5: тесная стопка → выноски сбоку, с зазором от значков и лиц.
+  const top0 = Math.max(ur.height * .16, base * 3.75 + ur.height * .025);
+  const gap = Math.max(7, base * .55), placed = [];
+  const crowd = [...document.querySelectorAll('.world [data-id^="aud40_"] .wbody')].map(n => {
+    const r = n.getBoundingClientRect();
+    return { l: r.left - ur.left, r: r.right - ur.left, t: r.top - ur.top, hb: r.top + r.height * .42 - ur.top };
   });
+  for (const { id, b } of bubbles) {
+    const h = heads.find(o => o.id === id); if (!h) continue;
+    const bw = b.offsetWidth, bh = b.offsetHeight;
+    const cy = Math.max(top0 + bh / 2, (h.t + h.hb) / 2);
+    let best;
+    for (let d = 0; d < ur.height && (!best || d < best.cost); d += gap) {
+      for (const y of [cy - d, cy + d]) for (const left of [id !== 'potter', id === 'potter']) {
+        const x = left ? h.l - gap - bw : h.r + gap;
+        const t = y - bh / 2;
+        if (x < gap || x + bw > ur.width - gap || t < top0 || t + bh > ur.height - gap) continue;
+        const hits = o => x < o.r + gap - .1 && x + bw > o.l - gap + .1 && t < o.hb + gap && t + bh > o.t - gap;
+        if (heads.some(hits) || placed.some(hits)) continue;
+        const cost = d + crowd.filter(hits).length * gap * 4;
+        if (!best || cost < best.cost) best = { left, l: x, r: x + bw, t, hb: t + bh, cost };
+      }
+    }
+    if (!best) continue;
+    placed.push(best);
+    b.classList.add('aside42');
+    b.classList.toggle('lf', best.left); b.classList.toggle('rt', !best.left);
+    b.style.left = best.l + 'px'; b.style.top = best.t + 'px';
+    b.style.setProperty('--tipY42', Math.max(9, Math.min(bh - 9, (h.t + h.hb) / 2 - best.t)) + 'px');
+  }
 }
 
 // ---------- п. 28: таблица для учителя ----------

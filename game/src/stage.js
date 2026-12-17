@@ -1,15 +1,15 @@
 // «Жребий», версия 3 («Смеётся тот, кто понял»): сцены из картинок команды.
 // Фон + вырезанные фигуры, реплики внизу, карта праздника, восковая табличка ключей, окно шутки.
-import { esc } from './ui.js?v=41';
-import { timed41, holding41, record41, scene41, short41, len41 } from './v41.js?v=41'; // v41 (время): общий помощник — полоса, замеры
-import { place4, remember4, again4, badge4, fix4, toastCol4, pushToast4 } from './vid4.js?v=41'; // v33-4 (вид: окна V22): облачко у говорящего, медальоны, всплывашки столбиком
+import { esc } from './ui.js?v=42'; /* v42: кэш 41 → 42 */
+import { timed41, holding41, record41, scene41, short41, len41 } from './v41.js?v=42'; // v41 (время): общий помощник — полоса, замеры
+import { place4, remember4, again4, badge4, fix4, toastCol4, pushToast4 } from './vid4.js?v=42'; // v33-4 (вид: окна V22): облачко у говорящего, медальоны, всплывашки столбиком
 const A = n => `assets/b/${n}.webp`;
 // v34 (люди и портреты): имя говорящего — через хук; src/v34.js ставит перед именем портрет команды (если он есть у этого человека)
 export const hook36 = { enter: null }; // v36 (движение и сцены): выход из двери скены / из-за края — src/v36.js
 export const who34 = { html: (w, mood) => `<div class="who">${esc(w)}</div>`, sad: (box, on) => {} }; // v35 (финал вида): mood 3 — огорчённый портрет; sad — портрет в шапке окна огорчается при отказе (src/v35.js)
 // assets/c — фигуры с обрезанными полями и листы, нарезанные по промежуткам на ровные клетки
 // (tools/slice_sheets.py, 14.12). meta: {cols, rows, w, h} для листа, {w, h} для фигуры.
-export const META = await fetch('assets/c/meta.json?v=41').then(r => r.json()).catch(() => ({}));
+export const META = await fetch('assets/c/meta.json?v=42').then(r => r.json()).catch(() => ({}));
 const AC = n => META[n] ? `assets/c/${n}.webp` : A(n);
 const ST = () => document.getElementById('stage');
 const UI = () => document.getElementById('ui');
@@ -17,22 +17,63 @@ const el = html => { const d = document.createElement('div'); d.innerHTML = html
 
 // ---------- фон и фигуры ----------
 let bd = null;
+/* v42-7 (п. 1, 4): сохраняем сами картинки, чтобы при показе не запрашивать их заново. */
+const images42 = new Map();
+export function image42(name, low = false, sheet = false) {
+  const src = sheet ? AC(name) : A(name);
+  if (!images42.has(src)) {
+    const pic = new Image();
+    pic.alt = '';
+    pic.decoding = 'sync';
+    if (low) pic.fetchPriority = 'low';
+    pic.addEventListener('error', () => images42.delete(src), { once: true });
+    images42.set(src, pic);
+    pic.src = src;
+  }
+  const pic = images42.get(src);
+  if (!low) pic.fetchPriority = 'high';
+  return pic;
+}
+export function ready42(pic) {
+  if (pic.complete) return Promise.resolve(pic.naturalWidth > 0);
+  return new Promise(resolve => {
+    pic.addEventListener('load', () => resolve(true), { once: true });
+    pic.addEventListener('error', () => resolve(false), { once: true });
+  });
+}
 /** Ставит фон и фигуры. actors: [{src | sheet, x, b, h, flip, cls, id}] — x и b в % от левого и нижнего края, h — высота в % кадра. */
 export function backdrop(bg, actors = [], { dim = 0, tint = '', over = false } = {}) {
   // over — прозрачная сцена поверх карты бродилки (портреты собеседников по бокам)
   if (!bd) { bd = el('<div class="bd"><div class="bdimg"></div><div class="bdtint"></div><div class="bdact"></div></div>'); ST().insertBefore(bd, UI()) }
   const img = bd.querySelector('.bdimg');
-  const url = bg ? `url("${A(bg)}")` : 'none';
-  // поверх карты прежняя картинка не меняется, а тает (CSS .bd.over) — плавный переход сцена → карта
-  if (!over && img.dataset.bg !== bg) { img.style.opacity = 0; setTimeout(() => { img.style.backgroundImage = url; img.style.opacity = 1 }, img.dataset.bg ? 220 : 0); img.dataset.bg = bg || '' }
+  // v42-7: ожидание decode и повторный запрос CSS → замена готовым узлом в один кадр.
+  const w = document.querySelector('.world');
+  clearTimeout(bd._wt);
+  const next = !over && bg ? image42(bg) : null;
+  img._next42 = next;
+  if (over) {
+    if (w) w.hidden = false;
+    bd.classList.add('over');
+  } else if (next) {
+    img.dataset.bg = bg;
+    const show = ok => {
+      if (img._next42 !== next) return;
+      if (ok && img.firstChild !== next) img.replaceChildren(next);
+      if (!img.firstChild) return;
+      bd.classList.remove('over');
+      if (w && !w.hidden) bd._wt = setTimeout(() => {
+        if (!bd.classList.contains('over')) w.hidden = true;
+      }, 700);
+    };
+    // Карта остаётся под сценой до начала проявления, в обычной сцене остаётся прежний фон.
+    if (next.complete && next.naturalWidth) show(true);
+    else ready42(next).then(ok => { if (img._next42 === next) { show(ok); torches33() } });
+  }
   // v33-2 (вид: время суток): тон — не от аргумента tint, а от времени суток (tod ниже); заливку даёт styles-vid2.css — одна сила на карте и в сценах.
   // было: bd.querySelector('.bdtint').style.background = tint === 'evening' ? 'rgba(80,30,10,.28)' : tint === 'night' ? 'rgba(10,15,40,.55)' : 'transparent';
   img.style.setProperty('--dimf', dim ? 'blur(1.5px)' : 'none'); // v33-2: одно размытие без затемнения (было blur(dim px) brightness(.8)); на самой картинке: backdrop-filter на слое тона гасил его заливку
   bd.classList.toggle('night', TOD === 'night'); bd.classList.toggle('evening', TOD === 'evening'); bd.dataset.tod = TOD; // v33-2: было от tint; v19: фигуры ночью темнеют
   bd.querySelectorAll('.bdx').forEach(x => x.remove()); bd.classList.remove('memo');
-  // карта ↔ сцена: карта под сценой не прячется сразу — сцена проявляется поверх неё (затемнение без чёрного кадра)
-  bd.classList.toggle('over', !!over); const w = document.querySelector('.world');
-  if (w) { clearTimeout(bd._wt); if (over) w.hidden = false; else if (!w.hidden) bd._wt = setTimeout(() => { if (!bd.classList.contains('over')) w.hidden = true }, 700) }
   setActors(actors); torches33(); // v33-2
 }
 // v33-2 (вид: время суток): одно время суток на всю игру — 'morning' | 'day' | 'evening' | 'night'. Смены ведёт src/vid2.js.
@@ -46,7 +87,7 @@ export function tod(mode, ms = 1600) {
   if (bd) { bd.classList.toggle('night', TOD === 'night'); bd.classList.toggle('evening', TOD === 'evening'); bd.dataset.tod = TOD; torches33() }
 }
 // v33-2: «в свете факелов» — у стола хорега вечером и ночью два факела V05_torch_sprite у портика: [x, b, h] в % кадра (места — решение ИИ, на проверку)
-const TORCH33 = { map_yard: [[25.4, 47.5, 12], [59.3, 47.5, 12]] };
+const TORCH33 = { map_yard: [[26.7, 51, 10], [53.7, 56, 10]] /* v42: рядом с портиком → на крайних колоннах */ };
 function torches33() {
   bd.querySelectorAll('.torch33').forEach(x => x.remove());
   const at = TORCH33[bd.querySelector('.bdimg').dataset.bg];
@@ -133,16 +174,31 @@ export function talk({ who = '', text = '', options = null, note = '', tag = '',
   const tid41 = ++talkSeq41; // v35 (финал вида): mood 3 — огорчённый портрет (неудачный ответ)
   return new Promise(res => {
     if (!line || !line.isConnected) { line = el('<div class="talk b4" role="dialog"></div>'); UI().appendChild(line) } // v33-4: облачко V22
+    // v42-7: длинная пара у правого края → между собеседниками.
+    line.classList.toggle('assembly42', over === 'Театр Диониса · перед собранием');
+    line.classList.toggle('platform42', pos === 'platform42'); // v42-5: внизу → над помостом
     line.classList.toggle('left', pos === 'left'); line.classList.toggle('right', pos === 'right');
     const opts = options && options.length ? options : [{ label: 'Дальше', value: 'next', primary: true }];
     line.innerHTML = `${over ? `<div class="over">${esc(over)}</div>` : ''}${who ? who34.html(who, mood) : ''}<div class="say">${text}</div>${note ? noteHtml31(note, tag) : ''}<div class="acts"></div><i class="tail4" aria-hidden="true"></i>`; // v31 (волна 4, 4.1): справка — по «Подробнее» // v33-4: хвостик облачка // v34 (люди и портреты): имя — через who34 (портрет)
+    // v42-7: в перерыве используем уже загруженный портрет, без пустой рамки.
+    if (actor('breakHerald42') && who === 'Глашатай') {
+      const portrait = image42('herald_portrait_1');
+      portrait.className = 'pt34';
+      portrait.draggable = false;
+      const slot = line.querySelector('.pt34');
+      if (portrait.naturalWidth) slot?.replaceWith(portrait);
+      else slot?.remove();
+    }
     line.classList.toggle('info4', !who && /^справка/i.test(over)); fix4(line); // v33-4: «Справка» — свиток info_panel; метки в тексте — медальоны
     wireNote31(line);
     line.classList.remove('pop'); void line.offsetWidth; line.classList.add('pop');
     const acts = line.querySelector('.acts');
     acts.classList.add(opts.length > 1 ? 'many4' : 'one4'); // v33-4: ответы — choice_button, одна кнопка («Дальше», реакция) — reaction_button
+    // v42-6: все одиночные кнопки → отдельно помечаем «Дальше» для ждущих окон.
+    if (opts.length === 1 && opts[0].label === 'Дальше') acts.classList.add('continue42');
     let T41 = null; delete line.dataset.t41; line.classList.remove('missed41');
     opts.forEach(o => { const b = document.createElement('button'); b.className = 'btn' + (o.primary ? ' primary' : ''); b.innerHTML = o.html || esc(o.label); b.onclick = () => { T41?.stop(short41(o.label ?? o.html)); b.classList.add('sel4'); acts.querySelectorAll('button').forEach(x => x.disabled = true); res(o.value ?? o.label) }; acts.appendChild(b) }); // v33-4: sel4 — выбранная/нажатая
+    line.scrollTop = 0; // v42-5: прокрутка прежней справки → начало новой реплики
     place4(line, who, pos); remember4(line, who, pos); // v33-4: облачко — у говорящего
     if (opts.length > 1) { // v41 (время, п. 30): выбор реплики — полоса по низу; вышло — вариант по умолчанию
       const me = line, d = opts.find(o => o.def) || opts[0]; me.dataset.t41 = String(tid41);
@@ -256,43 +312,68 @@ const lab41 = (p, id) => p ? short41(p.label || p.title || p.id, 60) : String(id
 
 // ---------- окно шутки ----------
 /** Игрок кладёт карточку на сцену: перетаскиванием или нажатием. Возвращает id карточки или 'timeout'. */
-// v23: sec = 0 — без таймера (урна, перенос в разборе); hint, drop, put — свои подписи; src — источник под цитатой
-export function jokeWindow({ over, quote, cards, sec, paused = () => false, onTick, hint = '', drop: dropLabel = '', put = 'Положить', src = '' }) {
+// v42-2: sec = 0 — без таймера, auto — расчёт v41 для переноса. hint, drop — подписи, src — источник.
+/* v42-2 (п. 41, 45): карточка отвечает сразу, сцена принимает перенос. */
+// v42-5: единая строка → отдельный заголовок на экране
+export function jokeWindow({ over, heading42, quote, cards, sec, paused = () => false, onTick, hint = '', drop: dropLabel = '', src = '' }) {
   return new Promise(res => {
-    const box = el(`<div class="joke"><div class="jq"><div class="over">${esc(over)}</div><div class="quote">${esc(quote)}</div>${src ? `<div class="soft jsrc">${esc(src)}</div>` : ''}<div class="jhint soft">${esc(hint || 'Что из твоей таблички объясняет, над чем смеётся зал? Перетащи карточку на сцену или нажми на неё.')}</div></div><div class="drop"><span>${esc(dropLabel || 'Положи ключ сюда')}</span></div><div class="dock"></div>${sec ? '<div class="jbar"><div class="jfill"></div></div>' : ''}</div>`);
+    const box = el(`<div class="joke"><div class="jq"><div class="over">${esc(heading42 || over)}</div><div class="quote">${esc(quote)}</div>${src ? `<div class="soft jsrc">${esc(src)}</div>` : ''}<div class="jhint soft">${esc(hint || 'Что из твоей таблички объясняет, над чем смеётся зал? Перетащи карточку на сцену или нажми на неё.')}</div></div><div class="drop"><span>${esc(dropLabel || 'Положи ключ сюда')}</span></div><div class="dock"></div>${sec ? '<div class="jbar"><div class="jfill"></div></div>' : ''}</div>`);
     const dock = box.querySelector('.dock'), drop = box.querySelector('.drop'), fill = box.querySelector('.jfill');
     if (!cards.length) dock.innerHTML = '<p class="empty">На табличке пусто. Остаётся смотреть, как смеются другие.</p>';
     let done = false, spent41 = 0; scene41(over); // v41: замер — тем же помощником, полоса шутки — прежняя (sec — как было)
-    const finish = v => { if (done) return; done = true; clearInterval(iv); if (v !== undefined) record41({ kind: 'шутка', over, q: quote, a: v === 'timeout' ? 'не успел' : (cards.find(c => c.id === v)?.title || v), t: spent41, miss: v === 'timeout' }); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); box.remove(); res(v) };
+    const finish = v => {
+      if (done) return;
+      done = true; clearInterval(iv);
+      if (v !== undefined) record41({ kind: 'шутка', over, q: quote, a: v === 'timeout' ? 'не успел' : (cards.find(c => c.id === v)?.title || v), t: spent41, miss: v === 'timeout' });
+      window.removeEventListener('pointermove', mv);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      cancel();
+      if (v === 'timeout') { box.remove(); res(v); return }
+      // v42-2: подтверждение → короткая подсветка после остановки таймера и записи ответа.
+      box.classList.add('answered42');
+      setTimeout(() => { box.remove(); res(v) }, 260);
+    };
     let drag = null;
+    const cancel = () => {
+      drag?.ghost?.remove(); drag?.n.classList.remove('lift');
+      drag = null; drop.classList.remove('over');
+    };
+    const pick = n => {
+      if (done) return;
+      n.classList.add('sel'); finish(n._answer42);
+    };
     cards.forEach(c => {
       const n = el(cardHtml(c)); n.title = [c.title, c.text].filter(Boolean).join(': '); dock.appendChild(n);
-      n.addEventListener('pointerdown', e => { e.preventDefault(); drag = { id: c.id, n, x0: e.clientX, y0: e.clientY, ghost: null } });
+      n._answer42 = c.id; n.tabIndex = 0; n.setAttribute('role', 'button');
+      n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(n) } };
+      n.onclick = e => { if (e.detail === 0) pick(n) };
+      n.addEventListener('pointerdown', e => { if (done || drag || e.button !== 0) return; e.preventDefault(); drag = { n, pointer: e.pointerId, x0: e.clientX, y0: e.clientY, ghost: null } });
     });
     const mv = e => {
-      if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag || e.pointerId !== drag.pointer) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
       if (!drag.ghost && Math.hypot(dx, dy) > 8) { drag.ghost = drag.n.cloneNode(true); drag.ghost.classList.add('ghost'); document.body.appendChild(drag.ghost); drag.n.classList.add('lift') }
       if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; const r = drop.getBoundingClientRect(); drop.classList.toggle('over', e.clientY < r.bottom && e.clientY > r.top && e.clientX > r.left && e.clientX < r.right) }
     };
     const up = e => {
-      if (!drag) return; const d = drag; drag = null; d.n.classList.remove('lift');
-      if (!d.ghost) { pick(d.id); return }
-      d.ghost.remove(); const r = drop.getBoundingClientRect(); drop.classList.remove('over');
-      if (e.clientY < r.bottom && e.clientY > r.top && e.clientX > r.left && e.clientX < r.right) finish(d.id);
-    };
-    const pick = id => { // нажатие: подтверждение одной кнопкой
-      dock.querySelectorAll('.kcard').forEach(k => k.classList.toggle('sel', k.dataset.id === id));
-      drop.innerHTML = `<button class="btn primary">${esc(put)} «${esc(cards.find(c => c.id === id).title)}»</button>`;
-      drop.querySelector('button').onclick = () => finish(id);
+      if (!drag || e.pointerId !== drag.pointer) return;
+      const d = drag, r = drop.getBoundingClientRect();
+      cancel();
+      if (!d.ghost || (e.clientY < r.bottom && e.clientY > r.top && e.clientX > r.left && e.clientX < r.right)) pick(d.n);
     };
     // колесо мыши листает ряд карточек вбок; подсказка, если карточки не помещаются
     dock.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { dock.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false });
-    requestAnimationFrame(() => { if (dock.scrollWidth > dock.clientWidth + 4) { const m = document.createElement('div'); m.className = 'more'; m.textContent = 'ещё карточки →'; box.appendChild(m); m.style.top = (dock.offsetTop - m.offsetHeight - 4) + 'px'; dock.addEventListener('scroll', () => m.hidden = dock.scrollLeft + dock.clientWidth >= dock.scrollWidth - 4) } });
+    // v42-2: абсолютная надпись поверх сцены → соседняя ячейка сетки.
+    const more = el('<div class="more" hidden>ещё карточки →</div>');
+    const update = () => { more.hidden = dock.scrollLeft + dock.clientWidth >= dock.scrollWidth - 4 };
+    dock.addEventListener('scroll', update);
+    window.addEventListener('pointercancel', cancel);
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     if (sec === 'auto') sec = len41(box.textContent); // v41: перенос в разборе (было без таймера) — длина по тексту окна
     let left = sec, last = performance.now();
     const iv = setInterval(() => { const now = performance.now(), stand = paused() || holding41(); if (!stand) { spent41 += (now - last) / 1000; if (sec) left -= (now - last) / 1000 } last = now; if (!sec) return; fill.style.width = Math.max(0, left / sec * 100) + '%'; fill.classList.toggle('low', left < 6); onTick?.(left); if (left <= 0) finish('timeout') }, 100);
-    UI().appendChild(box);
+    if (!dropLabel) drop.firstElementChild.textContent = 'Сцена · перетащи ключ сюда'; // v42-2: новая подпись после расчёта времени v41
+    box.appendChild(more); UI().appendChild(box); requestAnimationFrame(update);
   });
 }
 
@@ -340,7 +421,9 @@ export function dragTo({ head = {}, items, targets, area = 'dock', check = null,
     let T41 = null;
     // v32 (шлифовка): было `.ktoast` → out (v26: «всплывашка гаснет, чтобы не закрывать окно действия») — теперь всплывашки переезжают под шапку окна (redodge32)
     const pair = targets === 'items';
-    const box = el(`<div class="dragto ${esc(cls)}"><div class="dhead${head.pos ? ' ' + head.pos : ''}">${head.over ? `<div class="over">${esc(head.over)}</div>` : ''}${head.who ? who34.html(head.who, head.mood) : ''}${head.text ? `<div class="say">${head.text}</div>` : ''}${head.note ? `<div class="soft note">${head.tag ? `<span class="badge">${esc(head.tag)}</span> ` : ''}${esc(head.note)}</div>` : ''}<div class="dhint soft">${esc(head.hint || '')}</div><div class="acts"></div></div>${area.startsWith('wax') ? `<div class="dwax ${area.slice(3).trim()}"></div>` : ''}<div class="dock"></div></div>`); // v34 (люди и портреты): имя — через who34 (портрет)
+    // v42-7: перенос последней цифры → счётчик целиком на одной строке, over для журнала прежний.
+    const title42 = esc(head.over || '').replace(/· \d+ из \d+$/, '<span style="white-space:nowrap">$&</span>');
+    const box = el(`<div class="dragto ${esc(cls)}"><div class="dhead${head.pos ? ' ' + head.pos : ''}">${head.over ? `<div class="over">${title42}</div>` : ''}${head.who ? who34.html(head.who, head.mood) : ''}${head.text ? `<div class="say">${head.text}</div>` : ''}${head.note ? `<div class="soft note">${head.tag ? `<span class="badge">${esc(head.tag)}</span> ` : ''}${esc(head.note)}</div>` : ''}<div class="dhint soft">${esc(head.hint || '')}</div><div class="acts"></div></div>${area.startsWith('wax') ? `<div class="dwax ${area.slice(3).trim()}"></div>` : ''}<div class="dock"></div></div>`); // v34 (люди и портреты): имя — через who34 (портрет)
     const dock = box.querySelector(area.startsWith('wax') ? '.dwax' : '.dock'), hint = box.querySelector('.dhint'), acts = box.querySelector('.acts');
     const node = id => box.querySelector(`.ditem[data-id="${CSS.escape(id)}"]`);
     items.forEach(it => {

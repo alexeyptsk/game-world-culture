@@ -5,9 +5,9 @@
 // 16) Сын вдовы: (а) юноши входят и встают в профиль, сын выходит последним, отдельно, и встаёт лицом к скамьям (youths37);
 //     (б) в задании — «Вдова просила посмотреть, как её сын» (game.js, b.json → _v37).
 // Отдельный файл, как v34–v36: в game.js — только короткие правки с меткой «// v37».
-import { Game } from './game.js?v=41';
-import * as S from './stage.js?v=41';
-import * as W from './walk.js?v=41';
+import { Game } from './game.js?v=42'; /* v42: кэш 41 → 42 */
+import * as S from './stage.js?v=42';
+import * as W from './walk.js?v=42';
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -29,18 +29,13 @@ P.passBy37 = async function (ptr, lead, gap) {
   await W.walkTo('agora', { zoom: true });
 };
 
-// ---------- п. 16а: сын вдовы выходит последним ----------
-/** Юноши в доспехах (все листы YS, кроме последнего) входят строем слева и встают в профиль (лицом по ходу строя);
- *  когда встали — отдельно выходит сын вдовы (последний лист) и встаёт с краю, лицом к скамьям (к нам — мать где-то в зале).
- *  Возвращает обещание: сын встал (или сцену сменили). */
+// v42-3: отдельный выход сына → один шаг и остановка для всех шестерых.
 P.youths37 = function (bg, YS, XS, extra = []) {
-  const k = YS.length - 1, b = 12, h = 26, dur = 4300, v = 52 / dur; // скорость строя, как в v36: 52 % за 4,3 с
-  S.backdrop(bg, [...YS.slice(0, k).map((n, i) => ({ sheet: n, row: 1, play: true, x: XS[i], from: XS[i] - 52, dur, b, h, id: 'yo37_' + i, then: { row: 0, col: 0, play: false } })), ...extra]);
-  const first = S.actor('yo37_0');
-  return (async () => {
-    await sleep(dur + 1000); if (!first?.isConnected) return; // сцену сменили — сына не выводим
-    const from = -10, ms = Math.round((XS[k] - from) / v);
-    S.addActor({ sheet: YS[k], row: 1, play: true, x: XS[k], from, dur: ms, b, h, id: 'son37', then: { row: 0, col: 2, play: false } });
-    await sleep(ms + 200);
-  })();
+  const dur = 4300, last = YS.length - 1;
+  S.backdrop(bg, [...YS.map((sheet, i) => ({
+    sheet, row: 1, play: true, x: XS[i], from: XS[i] - (XS[0] + 8), dur, b: 21, h: 23,
+    id: i === last ? 'son37' : 'yo37_' + i,
+    then: { row: 0, col: i === last ? 2 : 0, play: false } // сын ищет мать на скамьях
+  })), ...extra]);
+  return sleep(dur + 200);
 };

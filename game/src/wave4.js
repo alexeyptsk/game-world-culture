@@ -1,11 +1,11 @@
 // v31 (волна 4 «Ритм и финал», 16.12.2026) — план добавок §2, пункты 4.1–4.3 (4.4 «Рим» не делаем).
 // Отдельный файл, чтобы при слиянии с волнами 2 и 3 (git merge-file) не спорить за конец game.js.
 // В game.js — только короткие вызовы с меткой «// v31 (волна 4)». Подписи — data/b.json → _ai31, rewrite31.
-import { Game } from './game.js?v=41';
-import * as ui from './ui.js?v=41';
-import * as S from './stage.js?v=41';
-import * as W from './walk.js?v=41';
-import './vid3.js?v=41'; // v33-3 (вид: люди в сценах): подойти к человеку, две фигуры в разговоре, рост
+import { Game } from './game.js?v=42'; /* v42: кэш 41 → 42 */
+import * as ui from './ui.js?v=42';
+import * as S from './stage.js?v=42';
+import * as W from './walk.js?v=42';
+import './vid3.js?v=42'; // v33-3 (вид: люди в сценах): подойти к человеку, две фигуры в разговоре, рост
 const { esc, fmt } = ui;
 const P = Game.prototype;
 const A31 = g => g.B?._ai31 || {};
@@ -42,7 +42,8 @@ P.rewriteTruth31 = function (RW, B) {
   const list = mine.length ? `<p><b>${esc(fmt(A.rw_head, { n, all: mine.length }))}</b></p><ul class="rw31">${mine.map(c => { const ok = !!C[c.id]?.ok, why = C[c.id]?.why; return `<li class="${ok ? 'ok' : 'no'}"><span class="mk">${ok ? '✓' : '✗'}</span>${esc(c.text)} <span class="soft">— ${esc(why || (ok ? A.rw_yes : A.rw_no))}</span></li>` }).join('')}</ul>` : '';
   const TH = this.B.phratores?.theme, k = f.choices.phrTheme;
   const phr = TH && k && TH.options?.[k] ? `<p class="phr31">${esc(fmt(A.phr_mine, { theme: TH.options[k] }))} <b>${esc(R.phr_unknown || '')}</b></p>` : '';
-  return ui.plaque({ over: 'Что дошло на самом деле', html: `${list}${phr}<p>${esc(RW.truth)}</p><p><b>Победа ≠ память.</b></p><p class="soft">${esc(B.fragments)}</p>`, buttons: [{ label: 'Дальше', primary: true }], side: 'center', wide: true });
+  // v42-2: привязка к необязательным спискам → метка на обязательном абзаце для размеров окна.
+  return ui.plaque({ over: 'Что дошло на самом деле', html: `${list}${phr}<p class="truth42">${esc(RW.truth)}</p><p><b>Победа ≠ память.</b></p><p class="soft">${esc(B.fragments)}</p>`, buttons: [{ label: 'Дальше', primary: true }], side: 'center', wide: true });
 };
 /** «Что было дальше», карточка «Чья власть в театре» (Платон о театрократии): + твой ответ на собрании (T30). */
 P.afterNote31 = function () {

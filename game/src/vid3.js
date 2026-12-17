@@ -2,9 +2,9 @@
 // Решение Златы: «ко всем подходить» — разговор начинается, когда герой подошёл; никто не зовёт издалека.
 // В разговоре оба видны и смотрят друг на друга. Отдельный файл, как wave4.js: в game.js — только короткие вызовы с меткой «// v33-3».
 // Подписи ИИ — data/b.json → _ai_vid3.
-import { Game } from './game.js?v=41';
-import * as S from './stage.js?v=41';
-import * as W from './walk.js?v=41';
+import { Game } from './game.js?v=42'; /* v42: кэш 41 → 42 */
+import * as S from './stage.js?v=42';
+import * as W from './walk.js?v=42';
 const P = Game.prototype;
 const AI3 = g => g.B?._ai_vid3 || {};
 const sleep = ms => new Promise(r => setTimeout(r, ms));

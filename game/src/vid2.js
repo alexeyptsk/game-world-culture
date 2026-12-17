@@ -2,10 +2,10 @@
 // Каждая смена времени суток — одна плавная смена с одной подписью, как «Наутро…»; без пропущенных вечеров и ночей.
 // Отдельный файл по образцу wave4.js: обёртки методов Game, в game.js ни строки. Тон — stage.js (tod), вид — styles-vid2.css.
 // Подписи — data/b.json → _ai_vid2 (решение ИИ, на проверку). Порядок времени — передача Вид-2 (таблица по главам).
-import { Game } from './game.js?v=41';
-import * as S from './stage.js?v=41';
-import * as W from './walk.js?v=41';
-import { esc } from './ui.js?v=41';
+import { Game } from './game.js?v=42'; /* v42: кэш 41 → 42 */
+import * as S from './stage.js?v=42';
+import * as W from './walk.js?v=42';
+import { esc } from './ui.js?v=42';
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DEF = { evening: 'Вечереет…', dusk: 'Стемнело…', dawn: 'Наутро…', next: 'На другой день…', later: 'Через несколько дней…', after: 'После праздника…' };
@@ -65,8 +65,21 @@ chapter('pBreak', async function (go) { await shift(T2(this).evening, { soft: tr
 chapter('pPhratores', function (go) { return shift(T2(this).next, { steps: viaNight(), to: 'day', run: go }) }); // третья комедия — новый день
 chapter('pDebrief', function (go) { return shift(T2(this).after, { steps: viaNight(), to: 'day', run: go }) }); // стол хорега → ночь → собрание днём
 
-// «Наутро…» в дне шествия (game.js dawn) — та же общая смена; утро ставится в темноте
-P.dawn = async function (text, setup) { await shift(text, { steps: viaNight(), to: 'morning', run: () => { setup?.() } }) };
+// v42 (33): смена под чёрным экраном → видимый рассвет на карте за те же 3,3 секунды.
+P.dawn = async function (text, setup) {
+  S.hideTalk();
+  setup?.();
+  // v42-5: короткое обычное утро → розовый рассвет после шествия и плавный день
+  const stage = document.getElementById('stage');
+  stage.classList.add('dawn42');
+  try {
+    await shift(T2(this).dawn || text, { soft: true, to: 'morning' });
+    await sleep(2200);
+  } finally {
+    S.tod('day', 1800);
+    setTimeout(() => stage.classList.remove('dawn42'), 1850);
+  }
+};
 
 // ---------- внутри глав ----------
 // первая комедия: утро слухов → день под строкой игры «С утра ты смотрел трагедии… а теперь…» (подпись — сама строка; без затемнения)

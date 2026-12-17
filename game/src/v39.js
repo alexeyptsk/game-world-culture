@@ -6,13 +6,13 @@
 //     навстречу вверх по другой стороне прохода и проходят мимо; разминулись — оборачиваются вслед, облачка по одному. Окно «Свои шепчут вслед.» + «Иду»;
 //     дальше клятва у алтаря (game.js, pLot). Заменяет Game.prototype.whisper из game.js.
 // 22) Ходьба стрелками — в walk.js (раздел «v39»); здесь — подсказка «Стрелки — идти» при первом выходе на карту (не на телефоне).
-import { Game } from './game.js?v=41';
-import * as S from './stage.js?v=41';
-import * as W from './walk.js?v=41';
-import * as NAV from './vid1.js?v=41';
-import * as audio from './audio.js?v=41';
-import * as ui from './ui.js?v=41';
-import { placeWh41 } from './v41.js?v=41'; // v41 (п. 31)
+import { Game } from './game.js?v=42'; /* v42: кэш 41 → 42 */
+import * as S from './stage.js?v=42';
+import * as W from './walk.js?v=42';
+import * as NAV from './vid1.js?v=42';
+import * as audio from './audio.js?v=42';
+import * as ui from './ui.js?v=42';
+import { placeWh41 } from './v41.js?v=42'; // v41 (п. 31)
 const P = Game.prototype;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -86,6 +86,6 @@ P.whisper = async function () {
 /** Подсказка «Стрелки — идти» — один раз, при первом выходе на карту с целью; на телефоне (касание) не показывается. */
 const wg = P.walkGoal; let hinted = false;
 P.walkGoal = function (o) {
-  if (!hinted && !matchMedia('(pointer:coarse)').matches) { hinted = true; setTimeout(() => ui.notice(this.B._v39?.keys_hint || 'Стрелки — идти', 4200, { hint: true }) /* v41: до нажатия или первого шага */, 1200) }
+  if (!hinted && !matchMedia('(pointer:coarse)').matches) { hinted = true; setTimeout(() => document.querySelector('.wtask') && ui.notice(this.B._v39?.keys_hint || 'Стрелки — идти', 4200, { hint: true }) /* v42-2: запоздалая подсказка → только при открытом задании */, 1200) }
   return wg.call(this, o);
 };
