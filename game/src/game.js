@@ -285,14 +285,13 @@ export class Game {
     W.sprite('amb1', { sheet: 'V09b_carrier_sack_sheet', at: 'agoraE' }); W.stroll('amb1', ['agoraE', 'agora', 'agoraW'], { pause: 2500 }); // живой фон
     await this.walkGoal({ over: 'Утро · Афины', text: 'Твоя фила собирается у статуй героев, давших имена филам. Иди к своим.', targets: [this.toGroup34(['elder', 'farmer', 'potter', 'choregos'], 'Статуи героев', 'сбор филы', { as: 'phyle' })] }); // v34 (люди и портреты): «Группы у мест» — одна цель на всю кучку своих, герой встаёт среди них // v33-3: было — метка на старшем
     W.faceTo('hero', 'elder');
-    // v42-3: окно → облачко у говорящего
-    await this.own42('elder', 'Старший филы', Ph.elder, this.btn(Ph.answer || this.WD.answer)); // v27 (v27-1): ответ героя «Из Фрии» — словом на кнопке (T34, строка 491), подпись «Ты: …» больше не нужна
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    await this.say('V03c_tribal_elder_walk_sheet', 'Старший филы', Ph.elder, this.btn(Ph.answer || this.WD.answer)); // v27 (v27-1): ответ героя «Из Фрии» — словом на кнопке (T34, строка 491), подпись «Ты: …» больше не нужна
     // v34 (люди и портреты): дальше все из кучки говорят по очереди, подходить к каждому не нужно (было v33-3: meet3 к земледельцу и к хорегу)
-    // v42-3: пара → по одному на карте
-    await this.own42('farmer', 'Земледелец из Ахарн', Ph.farmer);
-    await this.own42('potter', 'Гончар из Бутад', Ph.potter);
-    // v42-3: окно → облачко у говорящего
-    await this.own42('choregos', 'Хорег из Лакиад', Ph.choregos, this.note(Ph.note));
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    await this.sayPair31('V01_farmer_walk_sheet', ['Земледелец из Ахарн', Ph.farmer], ['Гончар из Бутад', Ph.potter], { sheet2: 'V01_potter_walk_sheet' }); // v31 (волна 4, 4.1): две реплики на экран // v33-3: обе фигуры
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    await this.say('V02_choregos_walk_sheet', 'Хорег из Лакиад', Ph.choregos, this.note(Ph.note));
     await this.demesScheme(); // v29 (волна 3): T03 — схема «город / побережье / равнина»
     await this.libation(); // v26: T04 — возлияние со здравицей у статуй героев (строки 32–39), чаша в сумку
     const C = this.K.candidates;
@@ -315,10 +314,10 @@ export class Game {
     const L = this.B.libation; if (!L) return;
     await this.facesOn(); // v42-2: подсказка вместе с репликой → перед ней. // v27 (v27-1): с первого поступка у сумки — три лица
     S.hideTalk(); this._sp = undefined;
-    // v42-3: спиной → лицом к герою
-    S.backdrop('map_agora', [HERO, far('V01_farmer_walk_sheet', 52, 34, 20, { row: 0, col: 0, flip: true, id: 'farmer' }), far('V01_potter_walk_sheet', 60, 34, 20, { row: 0, col: 0, flip: true, id: 'potter' }), far('V02_choregos_walk_sheet', 68, 34, 20, { row: 0, col: 0, flip: true, id: 'choregos' }), R('V03c_tribal_elder_walk_sheet', 91.5, 46, { id: 'elder' })], { dim: 1 });
-    // v42-3: окно → облачко у говорящего
-    await this.own42('elder', 'Старший филы', L.elder, { over: 'Утро · у статуй героев', pos: 'left' });
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    S.backdrop('map_agora', [HERO, far('V01_farmer_walk_sheet', 52, 34, 20, { row: 2 }), far('V01_potter_walk_sheet', 60, 34, 20, { row: 2 }), far('V02_choregos_walk_sheet', 68, 34, 20, { row: 2 }), R('V03c_tribal_elder_walk_sheet', 91.5)], { dim: 1 });
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    await this.line('Старший филы', L.elder, { over: 'Утро · у статуй героев', pos: 'left' });
     S.hideTalk();
     const r = await S.dragTo({ cls: 'cup', head: { pos: 'left', over: 'Утро · у статуй героев', text: esc('Старший возлил и передал чашу тебе.'), hint: 'Куда обратишь чашу? Перетащи её — или нажми чашу, потом место.' }, // текст задания — ИИ
       items: [{ id: 'cup', x: 24, y: 62, w: 9, cls: 'thing', html: `<div class="thing"><img src="${S.asset('V07_cup')}" alt=""><span>Чаша</span></div>` }],
@@ -327,8 +326,8 @@ export class Game {
     if (t === 'all') await ui.notice(esc(`Ты: «${L.options.all}»`), 2600); // v41: ждёт нажатия
     // v35 (сессия 5, 21-й скрин Златы — «герой просто поменялся после чаши, так быть не должно»): сцену не перестраиваем — старший остаётся справа,
     // свои — в той же кучке; отвечает тот, кто стоит в кучке (облачко — к нему). Было: this.libSpeaker3?.(who) — крупно справа вставал отвечающий (ляпы 7.1).
-    // v42-3: окно → облачко у говорящего
-    const [who, text] = L.react[t]; await this.own42({ all: 'farmer', gods: 'choregos', silent: 'elder' }[t], who, text, { pos: 'left' });
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    const [who, text] = L.react[t]; await this.line(who, text, { pos: 'left' });
     await this.line('', 'Чаша обходит своих и возвращается к тебе.', { pos: 'left' }); // подпись — ИИ
     await this.take('cup', { over: 'Утро · у статуй героев', x: 36, y: 56 }); // T33.cup (строка 39) // v26: x/y — чаша не на головах филы; «статуи» — не на старшем справа
     this._sp = undefined; S.backdrop(null, [], { over: true });
@@ -340,8 +339,8 @@ export class Game {
   async meatShare() {
     const M = this.B.meat; if (!M) return;
     S.hideTalk(); this._sp = undefined;
-    // v42-3: безымянная фигура → сосед
-    const set = right => S.backdrop('map_temple', [HERO, far('V06_priest_walk_sheet', 40, 30, 14, { row: 2 }), R(right, 91.5, 46, { id: 'neighbor' })], { dim: 1 });
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    const set = right => S.backdrop('map_temple', [HERO, far('V06_priest_walk_sheet', 40, 30, 14, { row: 2 }), R(right, 91.5)], { dim: 1 });
     set('V01_farmer_walk_sheet');
     const r = await S.dragTo({ cls: 'meat', head: { over: 'Шествие · после жертвы', who: 'Жрец Диониса', text: esc(M.priest), tag: 'не подтверждено', note: 'Как делили мясо после жертвы, в исследовании команды не разобрано.', hint: 'Возьми свою долю: передай блюдо соседу или оставь себе кусок получше. Перетащи блюдо — или нажми его, потом соседа или себя.' }, // подсказка — ИИ
       items: [{ id: 'meat', x: 50, y: 58, w: 10, cls: 'thing', html: `<div class="thing">${ITEM_IMG.meat}<span>Блюдо с мясом</span></div>` }], // подпись блюда — ИИ
@@ -349,8 +348,8 @@ export class Game {
     const t = r ? r.target : 'cancel'; this.f.choices.meat = t; this.save(); this.nod(SIDE_W.meat[t]); // v27 (v27-1)
     const [who, text] = M.react[t];
     if (t !== 'share') set(t === 'best' ? 'V01_potter_walk_sheet' : 'V02_choregos_walk_sheet');
-    // v42-3: окно → облачко у говорящего
-    await this.own42('neighbor', who, text, { pos: 'left' });
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    await this.line(who, text, { pos: 'left' });
     if (t === 'share' && M.share_cap) await this.line('', M.share_cap, { pos: 'left' });
     if (t !== 'cancel') await this.take('meat', { over: 'Шествие · после жертвы' }); // T33.meat (строка 87)
   }
@@ -360,13 +359,13 @@ export class Game {
   async seats() {
     const T = this.B.theatre; if (!T) return;
     S.hideTalk(); this._sp = undefined;
-    // v42-3: безымянная фигура → земледелец
-    S.backdrop('theatre_acropolis_view', [far('V01_farmer_walk_sheet', 30, 14, 15, { row: 0, col: 2, id: 'farmer' })]); // v33-3 (вид: люди): стоит лицом, а не «идёт на месте» (ляпы 11.3) — кадра «машет» в листе нет // v26 (v26-5): выше — подпись места не закрывает земледельца
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    S.backdrop('theatre_acropolis_view', [far('V01_farmer_walk_sheet', 30, 14, 15, { row: 0, col: 2 })]); // v33-3 (вид: люди): стоит лицом, а не «идёт на месте» (ляпы 11.3) — кадра «машет» в листе нет // v26 (v26-5): выше — подпись места не закрывает земледельца
     await S.spots({ cls: 'seats', head: { pos: 'right', over: 'Театр Диониса · перед состязанием', text: 'Где сядешь? Найди на склоне своих.', hint: 'Нажми место на скамьях.' }, // задание — ИИ
       check: id => id === 'own' || ({ front: 'Не сюда: в первом ряду сидит жрец Диониса.', council: 'Не сюда: у Совета свой сектор.' }[id]), spots: [ // пересказ T12.3 — ИИ
         { id: 'front', x: 25, y: 69, w: 24, h: 7, label: 'Первый ряд' }, /* v26 (v26-6): y 70 → 69 — рамка не заходит на «Где машет земледелец» */ { id: 'council', x: 16, y: 49, w: 20, h: 11, label: 'Сектор Совета' }, { id: 'own', x: 30, y: 81.5, w: 20, h: 17, cls: 'lbot', label: this.B._ai_vid3?.seats_label || 'Где земледелец' }] }); /* v33-3: в текстах сцены он не машет — метка «Где земледелец» (Злата 16.12: «если в текстах — машет, оставить, иначе заменить») */
-    // v42-3: окно → облачко у говорящего
-    await this.own42('farmer', 'Земледелец из Ахарн', T.farmer, { pos: 'right', ...this.note(T.note1) });
+    // v42-9: как в v41 — обычное окно (Злата 17.12)
+    await this.line('Земледелец из Ахарн', T.farmer, { pos: 'right', ...this.note(T.note1) });
     for (const n of [T.note2, T.note3].filter(Boolean)) { const m = this.note(n); await S.talk({ over: 'Справка', text: `${m.tag ? `<span class="badge">${esc(m.tag)}</span> ` : ''}${esc(m.note)}`, pos: 'right' }) }
   }
 
