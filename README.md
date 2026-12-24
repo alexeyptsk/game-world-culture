@@ -7,3 +7,5 @@
 ## Ссылка на игру
 
 https://alexeyptsk.github.io/game-world-culture/game/
+
+[WBS, бэклог и Kanban-доска](https://alexeyptsk.github.io/game-world-culture/)
